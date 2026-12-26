@@ -92,6 +92,9 @@ Necesita Discord abierto en el PC, con la actividad compartida, y PowerShell 7 c
 - [¿Por qué tarda la primera carga?](#por-qué-tarda-la-primera-carga)
 - [¿Por qué se preparan los shaders otra vez?](#por-qué-se-preparan-los-shaders-otra-vez)
 - [¿Por qué falta shader-replace o falla el comando prepare?](#por-qué-falta-shader-replace-o-falla-el-comando-prepare)
+- [¿Por qué faltan complementos al copiar una partida?](#por-qué-faltan-complementos-al-copiar-una-partida)
+- [¿Qué pruebo si no oigo la lluvia?](#qué-pruebo-si-no-oigo-la-lluvia)
+- [¿Qué hago si la imagen se distorsiona solo con DLSS Equilibrado?](#qué-hago-si-la-imagen-se-distorsiona-solo-con-dlss-equilibrado)
 - [¿Cómo recupero mis teclas de la 1.x?](#cómo-recupero-mis-teclas-de-la-1x)
 - [¿Hace falta Alt en los minijuegos?](#hace-falta-alt-en-los-minijuegos)
 - [¿Cómo vuelvo a tercera persona?](#cómo-vuelvo-a-tercera-persona)
@@ -155,6 +158,18 @@ Un motor, una tarjeta o un driver nuevos, otra resolución u otros ajustes gráf
 ### ¿Por qué falta shader-replace o falla el comando prepare?
 
 Los dos avisos salen al usar un launcher antiguo con un motor 2.x. Actualiza el launcher. Si añadiste el motor como carpeta, instálalo otra vez con **Añadir ZIP local** y el ZIP original.
+
+### ¿Por qué faltan complementos al copiar una partida?
+
+La partida guarda tu progreso. El launcher comprueba por separado si **Ultimate Edition** y **Vice City Pack** tienen su propio paquete instalado en la carpeta del juego seleccionada. Revisa la ruta y el estado de ambos antes de tocar la partida. No necesitas ejecutar órdenes de PowerShell de los comentarios. Si detecta los dos paquetes, indica en [#32](https://github.com/DKSus17/Suspect/issues/32) qué objeto falta. No subas tu partida.
+
+### ¿Qué pruebo si no oigo la lluvia?
+
+Anota la **Salida de sonido** actual, selecciona **Estéreo** y reinicia el juego. Cuando llueva, sal a pie a la calle y comprueba si oyes el tráfico y la lluvia. El estéreo usa los dos canales delanteros. Así puedes comprobar si influye la distribución de los altavoces. Después puedes recuperar el modo anterior y reiniciar. Indica en [#36](https://github.com/DKSus17/Suspect/issues/36) el resultado y el modo original.
+
+### ¿Qué hago si la imagen se distorsiona solo con DLSS Equilibrado?
+
+En [#37](https://github.com/DKSus17/Suspect/issues/37), al cambiar a **Calidad** o **Rendimiento** desapareció la distorsión en la 2.4.0 a 1080p con una RTX 4060 Ti. Es una solución provisional observada en un equipo. Para ayudarnos a identificar la causa, mantén Equilibrado y la misma resolución, desactiva la **generación de fotogramas**, reinicia y compara la misma escena. Cuéntanos si sigue pasando y vuelve al modo que te funcionaba.
 
 ### ¿Cómo recupero mis teclas de la 1.x?
 
