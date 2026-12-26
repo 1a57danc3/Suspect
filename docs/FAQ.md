@@ -10,6 +10,7 @@
 | --- | --- |
 | **Install and update** | [Which engine am I running?](#which-engine-am-i-running)<br>[How do I upgrade?](#how-do-i-upgrade)<br>[Does the launcher update itself?](#does-the-launcher-update-itself)<br>[Will I lose my saves when I upgrade?](#will-i-lose-my-saves-when-i-upgrade)<br>[Can I bring my settings from another launcher?](#can-i-bring-my-settings-from-another-launcher)<br>[Can I start from Steam or the desktop?](#can-i-start-from-steam-or-the-desktop)<br>[How do I change the language?](#how-do-i-change-the-language)<br>[Can I play on Linux?](#can-i-play-on-linux)<br>[How do I update the Linux launcher from 1.1.0?](#how-do-i-update-the-linux-launcher-from-110) |
 | **Shaders** | [Why is the first launch taking so long?](#why-is-the-first-launch-taking-so-long)<br>[Why is the game preparing shaders again?](#why-is-the-game-preparing-shaders-again)<br>[Why do I see a missing shader-replace folder or an unknown prepare command?](#why-do-i-see-a-missing-shader-replace-folder-or-an-unknown-prepare-command) |
+| **Troubleshooting** | [Missing add-ons after a save transfer](#why-are-add-ons-missing-after-i-copy-a-save)<br>[Missing rain audio](#what-can-i-try-if-rain-is-silent)<br>[Distorted picture in DLSS Balanced](#what-if-only-dlss-balanced-distorts-the-picture) |
 | **Controls** | [Where are the in-game controls?](#where-are-the-in-game-controls)<br>[Can I play on a controller without accidental mouse input?](#can-i-play-on-a-controller-without-accidental-mouse-input)<br>[My keys changed after updating from 1.x. How do I get them back?](#my-keys-changed-after-updating-from-1x-how-do-i-get-them-back)<br>[Do I need Alt for fishing or lockpicking?](#do-i-need-alt-for-fishing-or-lockpicking)<br>[How do I get back to third person?](#how-do-i-get-back-to-third-person) |
 | **Picture** | [What do I need for DLSS 5?](#what-do-i-need-for-dlss-5)<br>[Why do bright signs look washed out or multicolored with DLSS 5?](#why-do-bright-signs-look-washed-out-or-multicolored-with-dlss-5)<br>[Where is Beer RR?](#where-is-beer-rr)<br>[Does the FSR provider change DLSS?](#does-the-fsr-provider-change-dlss)<br>[Why does F10 show two resolutions?](#why-does-f10-show-two-resolutions)<br>[My ultrawide HUD is centered or the output size is wrong](#my-ultrawide-hud-is-centered-or-the-output-size-is-wrong)<br>[Does turning off Frame Generation help with flicker?](#does-turning-off-frame-generation-help-with-flicker)<br>[What can I try if shadows flicker at 4K?](#what-can-i-try-if-shadows-flicker-at-4k)<br>[How can I check for trails with DLSS?](#how-can-i-check-for-trails-with-dlss)<br>[How can I check for jitter in first person?](#how-can-i-check-for-jitter-in-first-person)<br>[How can I report changes in road detail while driving?](#how-can-i-report-changes-in-road-detail-while-driving) |
 | **Performance** | [Which performance profile should I pick on an 8 GB card?](#which-performance-profile-should-i-pick-on-an-8-gb-card)<br>[Why do the FPS counters differ?](#why-do-the-fps-counters-differ)<br>[Should I limit the game to P-cores?](#should-i-limit-the-game-to-p-cores) |
@@ -92,6 +93,20 @@ A new engine, GPU or driver, a new resolution or different graphics settings can
 ### Why do I see a missing shader-replace folder or an unknown prepare command?
 
 Both messages come from an old launcher with a 2.x engine. Update the launcher. If you added the engine as a folder, install it again with **Add local ZIP** and the original ZIP.
+
+## Troubleshooting
+
+### Why are add-ons missing after I copy a save?
+
+A save carries your progress. The launcher checks the selected game folder for **Ultimate Edition** and **Vice City Pack** separately. Each needs its own installed package. Check the folder and the status of both add-ons before changing the save. You do not need to run PowerShell commands from comments. If the launcher detects both packages but items are missing, report which item is missing in [#32](https://github.com/DKSus17/Suspect/issues/32). Keep your save private.
+
+### What can I try if rain is silent?
+
+Note your current **Sound output**, select **Stereo** and restart the game. Listen outside on foot during rain. Can you hear traffic as well as rain? Stereo uses the two front channels. This comparison checks speaker routing. You can restore your previous mode and restart afterwards. Please share the result and original mode in [#36](https://github.com/DKSus17/Suspect/issues/36).
+
+### What if only DLSS Balanced distorts the picture?
+
+In [#37](https://github.com/DKSus17/Suspect/issues/37), switching to **Quality** or **Performance** cleared the distortion at 1080p on an RTX 4060 Ti in 2.4.0. This is a workaround on one PC. To help narrow down the cause, keep Balanced and the same resolution, turn off **Frame Generation**, restart and check the same scene. Report whether the distortion remains, then return to the working mode.
 
 ## Controls
 
