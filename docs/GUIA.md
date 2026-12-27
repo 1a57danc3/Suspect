@@ -171,6 +171,9 @@ Necesita Discord abierto en el PC, con la actividad compartida, y PowerShell 7 c
 - [¿Por qué faltan complementos al copiar una partida?](#por-qué-faltan-complementos-al-copiar-una-partida)
 - [¿Qué pruebo si no oigo la lluvia?](#qué-pruebo-si-no-oigo-la-lluvia)
 - [¿Qué hago si la imagen se distorsiona solo con DLSS Equilibrado?](#qué-hago-si-la-imagen-se-distorsiona-solo-con-dlss-equilibrado)
+- [¿Dónde están los PNG del modo foto?](#dónde-están-los-png-del-modo-foto)
+- [¿Por qué salto con Mayús en vez de correr?](#por-qué-salto-con-mayús-en-vez-de-correr)
+- [¿Elegir el archivo de MFG Unlocker confirma que se ha cargado?](#elegir-el-archivo-de-mfg-unlocker-confirma-que-se-ha-cargado)
 - [¿Cómo recupero mis teclas de la 1.x?](#cómo-recupero-mis-teclas-de-la-1x)
 - [¿Hace falta Alt en los minijuegos?](#hace-falta-alt-en-los-minijuegos)
 - [¿Cómo vuelvo a tercera persona?](#cómo-vuelvo-a-tercera-persona)
@@ -255,7 +258,26 @@ Anota la **Salida de sonido** actual, selecciona **Estéreo** y reinicia el jueg
 
 ### ¿Qué hago si la imagen se distorsiona solo con DLSS Equilibrado?
 
-En [#37](https://github.com/DKSus17/Suspect/issues/37), al cambiar a **Calidad** o **Rendimiento** desapareció la distorsión en la 2.4.0 a 1080p con una RTX 4060 Ti. Es una solución provisional observada en un equipo. Para ayudarnos a identificar la causa, mantén Equilibrado y la misma resolución, desactiva la **generación de fotogramas**, reinicia y compara la misma escena. Cuéntanos si sigue pasando y vuelve al modo que te funcionaba.
+En [#37](https://github.com/DKSus17/Suspect/issues/37), a un jugador de la 2.4.0 le fallaba **Equilibrado** y le funcionaban **Calidad** y **Rendimiento**. A otro le fallaba **Calidad** y le funcionaban **Equilibrado** y **Ultra calidad**. Mantén la resolución, elige un modo que funcione y reinicia. Si puedes repetir el fallo, indica con qué modo ocurre tras reiniciar y comparte su código de ajustes. La causa sigue en estudio. Conserva la caché de shaders.
+
+### ¿Dónde están los PNG del modo foto?
+
+Abre **Ajustes → Carpetas → Capturas**. Classic guarda las capturas del modo foto como `photo-*.png`. Esta carpeta no exporta las fotos que ya tenías en el álbum del móvil del juego. La petición de galería y exportación en grupo está en [#43](https://github.com/DKSus17/Suspect/issues/43).
+
+### ¿Por qué salto con Mayús en vez de correr?
+
+El juego y Suspect tienen distribuciones independientes. Para saltar con Espacio, correr con Mayús y agacharte con Ctrl, usa una de estas combinaciones. Los nombres son los del launcher de Windows.
+
+| Mando en el menú del juego | Suspect 3.0.0 Classic | Suspect 2.4.0 |
+| --- | --- | --- |
+| Predeterminado | Teclas de PC | Clásica |
+| Clásico | Las de versiones anteriores | Estándar |
+
+Si personalizaste la distribución Estándar en la 2.4.0, mantén **La tuya** y prueba primero a cambiar solo el mando del juego a **Clásico**. Guarda una copia de tus teclas antes de aplicar otra distribución. Si tras reiniciar sigue apareciendo un icono incorrecto, indica en [#45](https://github.com/DKSus17/Suspect/issues/45) la acción, la tecla que aparece y la que funciona.
+
+### ¿Elegir el archivo de MFG Unlocker confirma que se ha cargado?
+
+El launcher puede mostrar la versión del archivo antes de arrancar el motor. En las RTX 20 y 30 con la 2.4.0, revisa el generador de fotogramas, el ajuste de MFG Unlocker y si tienes Frame Warp activo. Con la configuración habitual del launcher, Frame Warp impide cargar el complemento externo. El motor reconoce el nombre original de la DLL en su carpeta `mfg`. Evita duplicarla. Para [#48](https://github.com/DKSus17/Suspect/issues/48) basta con el mensaje de arranque correspondiente, sin rutas personales.
 
 ### ¿Cómo recupero mis teclas de la 1.x?
 
