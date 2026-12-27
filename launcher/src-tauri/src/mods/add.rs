@@ -2040,7 +2040,12 @@ mod tests {
         // A later run of Native, whose log the launcher adds to its own; other logs are no runs.
         let profile = std::env::var("USERPROFILE").unwrap();
         let masked = |name: &str| at(name).replace(&profile, &format!("{}<user>", &profile[..=profile.rfind('\\').unwrap()]));
-        assert!(masked("bad.dll").contains(r"\<user>\"), "the temporary folder is below the profile: {}", masked("bad.dll"));
+        // Where the temporary folder is not below the profile, as on GitHub's runners, those paths have nothing to
+        // mask: so the name of the profile is tried by itself too.
+        assert_eq!(
+            said_of(r"x: mod loaded mod_name=a path=C:\Users\<user>\mods\a.asi").unwrap().0,
+            key(Path::new(&format!(r"C:\Users\{}\mods\a.asi", &profile[profile.rfind('\\').unwrap() + 1..])))
+        );
         let native = format!(
             "steps done\n\
              2026-12-27T02:00:00.000000Z  INFO darner_pc::mods: mods: folders read: {}\n\
