@@ -4,10 +4,10 @@
 Windows x64 &nbsp; · &nbsp; Game 1.0.2.1 &nbsp; · &nbsp; NVIDIA graphics &nbsp; · &nbsp; AMD and Intel: Suspect Native only</p>
 
 <p align="center">
-  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/v/release/DKSus17/Suspect?label=release&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Latest release"></a>
-  <a href="https://github.com/DKSus17/Suspect/releases"><img src="https://img.shields.io/github/downloads/DKSus17/Suspect/total?label=asset%20downloads&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Total release asset downloads"></a>
-  <a href="https://github.com/DKSus17/Suspect"><img src="https://img.shields.io/github/stars/DKSus17/Suspect?label=stars&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="GitHub stars"></a>
-  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/release-date/DKSus17/Suspect?label=released&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Latest release date"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/v/release/DKSus17/Suspect?label=release&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Latest release"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases"><img src="https://img.shields.io/github/downloads/DKSus17/Suspect/total?label=asset%20downloads&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Total release asset downloads"></a>
+  <a href="https://github.com/DKSus17/Suspect"><img src="https://img.shields.io/github/stars/DKSus17/Suspect?label=stars&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/release-date/DKSus17/Suspect?label=released&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Latest release date"></a>
 </p>
 
 <p align="center"><a href="LEEME.md">Español</a> &nbsp; · &nbsp; <a href="https://dksus17.github.io/Suspect/">Official website</a> &nbsp; · &nbsp; <a href="#get-started">Install</a> &nbsp; · &nbsp; <a href="#whats-new-in-300">What's new</a> &nbsp; · &nbsp; <a href="#import-a-vodka-save">Import VODKA saves</a> &nbsp; · &nbsp; <a href="docs/COMPATIBILITY.md">Compatibility</a> &nbsp; · &nbsp; <a href="docs/GALLERY.md">Gallery</a> &nbsp; · &nbsp; <a href="TEST_RESULTS.md">Test results</a> &nbsp; · &nbsp; <a href="docs/FAQ.md">FAQ</a></p>
@@ -137,9 +137,17 @@ Nobody has tried 3.0.0 on Linux yet.
 
 These are the features of Suspect Classic and of the launcher. Suspect Native has its own menu inside the game, on **F1**, and the launcher's pages of options, controls and benchmarks say that they are Classic's while Native is in use. The **Mods** page is for both.
 
+<<<<<<< HEAD
+| [![First page of the 3.0.0 launcher: the engine, Native or Classic, the graphics card and the Play button](docs/media/v3.0.0/play.webp)](docs/media/v3.0.0/play.webp) | [![Graphics page of the 3.0.0 launcher: picture mode, textures, ray tracing and view distance](docs/media/v3.0.0/graphics.webp)](docs/media/v3.0.0/graphics.webp) |
+=======
 | [![Graphics page of the 2.2.1 launcher: picture mode, textures, ray tracing and view distance](docs/media/v2.2.1/graphics.webp)](docs/media/v2.2.1/graphics.webp) | [![NVIDIA settings page of the 2.2.1 launcher: DLSS, Ray Reconstruction, Reflex and frame generation](docs/media/v2.2.1/nvidia.webp)](docs/media/v2.2.1/nvidia.webp) |
+>>>>>>> origin/main
 | :---: | :---: |
-| **Graphics** | **Graphics → NVIDIA settings** |
+| **Play** | **Graphics → Quality** |
+| [![Advanced tab of Graphics in the 3.0.0 launcher: upscaler, Ray Reconstruction, DLSS 5 and latency mode](docs/media/v3.0.0/nvidia.webp)](docs/media/v3.0.0/nvidia.webp) | [![Mods page of the 3.0.0 launcher: drop a ZIP, a folder or .asi and .dll files](docs/media/v3.0.0/mods.webp)](docs/media/v3.0.0/mods.webp) |
+| **Graphics → Advanced** | **Mods** |
+
+The pictures have sample data. [All the pages of the launcher](docs/GALLERY.md)
 
 *Launcher 2.2.1 with sample data. [See the gallery](docs/GALLERY.md).*
 

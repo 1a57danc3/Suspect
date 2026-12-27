@@ -4,10 +4,10 @@
 Windows x64 &nbsp; · &nbsp; Juego 1.0.2.1 &nbsp; · &nbsp; Gráficas NVIDIA &nbsp; · &nbsp; AMD e Intel: solo Suspect Native</p>
 
 <p align="center">
-  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/v/release/DKSus17/Suspect?label=release&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Latest release"></a>
-  <a href="https://github.com/DKSus17/Suspect/releases"><img src="https://img.shields.io/github/downloads/DKSus17/Suspect/total?label=asset%20downloads&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Total release asset downloads"></a>
-  <a href="https://github.com/DKSus17/Suspect"><img src="https://img.shields.io/github/stars/DKSus17/Suspect?label=stars&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="GitHub stars"></a>
-  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/release-date/DKSus17/Suspect?label=released&amp;labelColor=161D25&amp;color=B6FA38&amp;style=flat" alt="Latest release date"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/v/release/DKSus17/Suspect?label=release&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Latest release"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases"><img src="https://img.shields.io/github/downloads/DKSus17/Suspect/total?label=asset%20downloads&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Total release asset downloads"></a>
+  <a href="https://github.com/DKSus17/Suspect"><img src="https://img.shields.io/github/stars/DKSus17/Suspect?label=stars&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/DKSus17/Suspect/releases/latest"><img src="https://img.shields.io/github/release-date/DKSus17/Suspect?label=released&amp;labelColor=091727&amp;color=9AE2FF&amp;style=flat" alt="Latest release date"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> &nbsp; · &nbsp; <a href="https://dksus17.github.io/Suspect/">Web oficial</a> &nbsp; · &nbsp; <a href="#instalación-y-actualización">Instalación</a> &nbsp; · &nbsp; <a href="#novedades-de-la-300">Novedades</a> &nbsp; · &nbsp; <a href="#importar-una-partida-de-vodka">Importar de VODKA</a> &nbsp; · &nbsp; <a href="docs/GUIA.md#preguntas-frecuentes">Preguntas frecuentes</a> &nbsp; · &nbsp; <a href="docs/GALLERY.md">Galería</a> &nbsp; · &nbsp; <a href="TEST_RESULTS.md">Pruebas</a></p>
@@ -136,9 +136,17 @@ Nadie ha probado todavía la 3.0.0 en Linux.
 
 Esto es lo que tienen Suspect Classic y el launcher. Suspect Native tiene su propio menú dentro del juego, en **F1**, y las páginas del launcher con opciones, controles y benchmarks dicen que son de Classic mientras Native está en uso. La página **Mods** es de los dos.
 
+<<<<<<< HEAD
+| [![Primera página del launcher 3.0.0: el motor, Native o Classic, la tarjeta gráfica y el botón Jugar](docs/media/v3.0.0/play-es.webp)](docs/media/v3.0.0/play-es.webp) | [![Página Gráficos del launcher 3.0.0: modo de imagen, texturas, trazado de rayos y distancia de visión](docs/media/v3.0.0/graphics-es.webp)](docs/media/v3.0.0/graphics-es.webp) |
+=======
 | [![Página Gráficos del launcher 2.2.1: modo de imagen, texturas, trazado de rayos y distancia de visión](docs/media/v2.2.1/graphics-es.webp)](docs/media/v2.2.1/graphics-es.webp) | [![Página Ajustes NVIDIA del launcher 2.2.1: DLSS, Ray Reconstruction, Reflex y generación de fotogramas](docs/media/v2.2.1/nvidia-es.webp)](docs/media/v2.2.1/nvidia-es.webp) |
+>>>>>>> origin/main
 | :---: | :---: |
-| **Gráficos** | **Gráficos → Ajustes NVIDIA** |
+| **Jugar** | **Gráficos → Calidad** |
+| [![Pestaña Avanzado de Gráficos en el launcher 3.0.0: escalador, Ray Reconstruction, DLSS 5 y modo de latencia](docs/media/v3.0.0/nvidia-es.webp)](docs/media/v3.0.0/nvidia-es.webp) | [![Página Mods del launcher 3.0.0: suelta un ZIP, una carpeta o archivos .asi y .dll](docs/media/v3.0.0/mods-es.webp)](docs/media/v3.0.0/mods-es.webp) |
+| **Gráficos → Avanzado** | **Mods** |
+
+Las imágenes llevan datos de ejemplo. [Todas las páginas del launcher](docs/GALLERY.md)
 
 *Launcher 2.2.1 con datos de ejemplo. [Ver la galería](docs/GALLERY.md).*
 
