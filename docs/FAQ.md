@@ -14,6 +14,7 @@ Suspect 3.0.0 has two engines, Suspect Native and Suspect Classic. Where an answ
 | **Mods** | [How do I install a mod?](#how-do-i-install-a-mod)<br>[Do I have to move my mods after an update?](#do-i-have-to-move-my-mods-after-an-update)<br>[Where is the Insert menu from 2.x?](#where-is-the-insert-menu-from-2x) |
 | **Shaders** | [Why is the first launch taking so long?](#why-is-the-first-launch-taking-so-long)<br>[Why is the game preparing shaders again?](#why-is-the-game-preparing-shaders-again)<br>[Why do I see a missing shader-replace folder or an unknown prepare command?](#why-do-i-see-a-missing-shader-replace-folder-or-an-unknown-prepare-command) |
 | **Troubleshooting** | [Missing add-ons after a save transfer](#why-are-add-ons-missing-after-i-copy-a-save)<br>[Missing rain audio](#what-can-i-try-if-rain-is-silent)<br>[Distorted picture in DLSS Balanced](#what-if-only-dlss-balanced-distorts-the-picture) |
+| **Launcher and controls** | [Photo Mode PNGs](#where-are-my-photo-mode-pngs)<br>[Jump and sprint are swapped](#why-does-shift-jump-instead-of-sprinting)<br>[MFG Unlocker status](#does-selecting-an-mfg-unlocker-file-mean-it-loaded) |
 | **Controls** | [Where are the in-game controls?](#where-are-the-in-game-controls)<br>[Can I play on a controller without accidental mouse input?](#can-i-play-on-a-controller-without-accidental-mouse-input)<br>[My keys changed after updating from 1.x. How do I get them back?](#my-keys-changed-after-updating-from-1x-how-do-i-get-them-back)<br>[Do I need Alt for fishing or lockpicking?](#do-i-need-alt-for-fishing-or-lockpicking)<br>[How do I get back to third person?](#how-do-i-get-back-to-third-person) |
 | **Picture** | [What do I need for DLSS 5?](#what-do-i-need-for-dlss-5)<br>[Why do bright signs look washed out or multicolored with DLSS 5?](#why-do-bright-signs-look-washed-out-or-multicolored-with-dlss-5)<br>[Where is Beer RR?](#where-is-beer-rr)<br>[Does the FSR provider change DLSS?](#does-the-fsr-provider-change-dlss)<br>[Why does F10 show two resolutions?](#why-does-f10-show-two-resolutions)<br>[My ultrawide HUD is centered or the output size is wrong](#my-ultrawide-hud-is-centered-or-the-output-size-is-wrong)<br>[Does turning off Frame Generation help with flicker?](#does-turning-off-frame-generation-help-with-flicker)<br>[What can I try if shadows flicker at 4K?](#what-can-i-try-if-shadows-flicker-at-4k)<br>[How can I check for trails with DLSS?](#how-can-i-check-for-trails-with-dlss)<br>[How can I check for jitter in first person?](#how-can-i-check-for-jitter-in-first-person)<br>[How can I report changes in road detail while driving?](#how-can-i-report-changes-in-road-detail-while-driving) |
 | **Performance** | [Which performance profile should I pick on an 8 GB card?](#which-performance-profile-should-i-pick-on-an-8-gb-card)<br>[Why do the FPS counters differ?](#why-do-the-fps-counters-differ)<br>[Should I limit the game to P-cores?](#should-i-limit-the-game-to-p-cores) |
@@ -133,7 +134,26 @@ Note your current **Sound output**, select **Stereo** and restart the game. List
 
 ### What if only DLSS Balanced distorts the picture?
 
-In [#37](https://github.com/DKSus17/Suspect/issues/37), switching to **Quality** or **Performance** cleared the distortion at 1080p on an RTX 4060 Ti in 2.4.0. This is a workaround on one PC. To help narrow down the cause, keep Balanced and the same resolution, turn off **Frame Generation**, restart and check the same scene. Report whether the distortion remains, then return to the working mode.
+In [#37](https://github.com/DKSus17/Suspect/issues/37), one player on 2.4.0 saw distortion in **Balanced** and cleared it with **Quality** or **Performance**. Another saw it in **Quality** and cleared it with **Balanced** or **Ultra Quality**. Keep the resolution fixed, pick a working mode and restart. If you can reproduce it, tell us which mode fails after a restart and share its settings code. The cause is still open. Keep your shader cache.
+
+### Where are my Photo Mode PNGs?
+
+Open **Settings → Folders → Screenshots**. Classic saves Photo Mode captures there as `photo-*.png`. This folder does not export the existing in-game phone album. The gallery and bulk export request is tracked in [#43](https://github.com/DKSus17/Suspect/issues/43).
+
+### Why does Shift jump instead of sprinting?
+
+The game and Suspect have separate layouts. For Space to jump, Shift to sprint and Ctrl to crouch, use one of these pairs. The names below are from the Windows launcher.
+
+| In-game controller scheme | Suspect 3.0.0 Classic | Suspect 2.4.0 |
+| --- | --- | --- |
+| Default | PC keys | Classic |
+| Classic | Earlier versions’ | Standard |
+
+If you customized Standard in 2.4.0, keep **Your own** and try changing just the game's controller scheme to **Classic** first. Back up your bindings before applying another preset. If a prompt still shows the wrong key after restarting, report the action, the key shown and the key that works in [#45](https://github.com/DKSus17/Suspect/issues/45).
+
+### Does selecting an MFG Unlocker file mean it loaded?
+
+The launcher can show the file's version before the engine runs. On RTX 20 and 30 cards in 2.4.0, check the selected frame generator, the MFG Unlocker setting and whether Frame Warp is on. Frame Warp excludes the external unlocker in the normal launcher setup. The original DLL name works in the engine's `mfg` folder. Avoid duplicate copies. For [#48](https://github.com/DKSus17/Suspect/issues/48), share just the relevant startup message with personal paths removed.
 
 ## Controls
 
