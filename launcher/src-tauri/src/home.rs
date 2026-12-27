@@ -209,6 +209,10 @@ pub struct Config {
     pub keys_told: bool,
     /// What Native plays with (`native.rs`): "" (keyboard, mouse and controller), "keys" or "pad". Classic's is in its own options.
     pub native_controls: String,
+    /// The add-ons (`addons.rs`) turned on or off for Native; one that is not here is as Classic has it, or on when its package is there.
+    pub native_addons: BTreeMap<String, bool>,
+    /// Whether Discord shows Native; as Classic has it while nothing is said here.
+    pub native_discord: Option<bool>,
     /// What a later version keeps here and this one does not know: handed back as it was.
     #[serde(flatten)]
     pub later: BTreeMap<String, serde_json::Value>,
@@ -244,6 +248,8 @@ impl Default for Config {
             radio_told: false,
             keys_told: false,
             native_controls: String::new(),
+            native_addons: BTreeMap::new(),
+            native_discord: None,
             later: BTreeMap::new(),
         }
     }

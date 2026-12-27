@@ -83,9 +83,11 @@ for release in data["releases"]:
                     "README.txt", "LEEME.txt", "SHA256SUMS.txt", "stable.json", "stable.json.sig"}
         if int(tag[1:].split(".")[0]) >= 3:
             # Suspect's names from 3.0.0 on. The launcher keeps the name of before too: 1.x and 2.x update from it.
-            required = {"Suspect-Launcher.exe", "VIctory-Suspect-Launcher.exe", f"Suspect-Classic-{tag[1:]}.zip",
+            required = {"Suspect-Launcher.exe", "VIctory-Suspect-Launcher.exe",
                         f"Suspect-{tag}-source.zip", f"Suspect-{tag}-licenses.zip",
                         "README.txt", "LEEME.txt", "SHA256SUMS.txt", "stable.json", "stable.json.sig"}
+            if not any(re.fullmatch(r"Suspect-Classic-[0-9.]+\.zip", item["name"]) for item in release["files"]):
+                raise ValueError(f"Incomplete {tag} release: no Suspect Classic")
         missing = required.difference(item["name"] for item in release["files"])
         if missing:
             raise ValueError(f"Incomplete {tag} release: {sorted(missing)}")

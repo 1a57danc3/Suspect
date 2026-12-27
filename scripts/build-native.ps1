@@ -1,14 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds Suspect Native: Darner (git.gtahub.st/TrustNo1/Darner, GPL-3.0-or-later) with Suspect's identity (its
-# name, icon, colours and texts: native\identity.patch, put on a release tag of Darner's and committed), into dist\native\v<version>\Suspect-Native-<version>.exe with
+# name, icon, colours and texts: native\identity.patch, put on a release tag of Darner's, and then native\switches.py and native\names.py, which give its switches and all it is made of our name: committed), into dist\native\v<version>\Suspect-Native-<version>.exe with
 # SHA256SUMS.txt, build-info.json, SOURCE.txt and Darner's licence and credits. First `native\` (the game's Windows
-# program's parts), then the program with those parts and Microsoft's Direct3D runtime inside (its apps\darner\build.rs).
+# program's parts), then the program with those parts and Microsoft's Direct3D runtime inside (its apps\suspect\build.rs).
 # Nothing of a game goes in: Darner makes that on the player's PC. That is also why this build carries no list of the
-# game's pipelines (DARNER_NATIVE_LIST), which Darner's own releases do: such a list is made from the game. Without it
+# game's pipelines (SUSPECT_NATIVE_NATIVE_LIST), which Darner's own releases do: such a list is made from the game. Without it
 # the first session compiles its draw pipelines while playing, and the start after it prepares them once.
 #
 # -Source   the checkout of Darner: a release tag with our commits on it, and nothing uncommitted. To make one:
-#           git clone --branch <tag> https://git.gtahub.st/TrustNo1/Darner; git am <this repository>\native\identity.patch
+#           git clone --branch <tag> https://git.gtahub.st/TrustNo1/Darner; git am <this repository>\native\vibration.patch
+#           <this repository>\native\identity.patch (the first is Darner's own, of a later release);
+#           python -I <this repository>\native\switches.py <checkout>; git commit -am "The switches have our name";
+#           python -I <this repository>\native\names.py <checkout>; cargo update --workspace --offline, there and in its
+#           native\; git add -A; git commit -m "What it is made of has our name"
 # -Version  Suspect Native's own number (3.0.0), the one the player reads. Darner's tag stays in build-info.json,
 #           SOURCE.txt and the notices, as where it comes from. Every one that is published has a number of its own.
 # -D3D12    a folder with Microsoft's D3D12Core.dll (Agility SDK, the version Darner's parts.rs asks for) and, for a
@@ -36,12 +40,13 @@ if ($LASTEXITCODE -or $tag -notmatch '^v\d{4}\.\d{2}\.\d{2}\.\d{2}$') { throw "t
 if (@(& git -C $Source status --porcelain | Where-Object { $_ -ne '?? native/target/' }).Count) { throw 'the checkout has uncommitted changes: the source that goes with the program is what is committed' }
 # The icon comes with the second of the patch's commits, the About page's last words with the seventh, and
 # the last one takes Darner's name out of the online page.
-if (-not (Test-Path -LiteralPath (Join-Path $Source 'apps\darner\victory-suspect.ico')) -or
-    -not (Select-String -LiteralPath (Join-Path $Source 'native\crates\darner-pc\src\panels\f1\studio.rs') -SimpleMatch 'row("SUSPECT NATIVE"' -CaseSensitive -Quiet) -or
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'apps\suspect\victory-suspect.ico')) -or
+    -not (Select-String -LiteralPath (Join-Path $Source 'native\crates\suspect-pc\src\panels\f1\studio.rs') -SimpleMatch 'row("SUSPECT NATIVE"' -CaseSensitive -Quiet) -or
     (Select-String -LiteralPath (Join-Path $Source 'locales\en.json') -SimpleMatch 'Darner' -CaseSensitive -Quiet)) { throw 'the checkout has not the whole identity of ours: native\identity.patch is not on it' }
+if (-not (Select-String -LiteralPath (Join-Path $Source 'apps\suspect\build.rs') -SimpleMatch '"SUSPECT_NATIVE_BUILD"' -CaseSensitive -Quiet)) { throw 'the checkout has Darner''s names: native\switches.py and native\names.py were not run on it' }
 $commit = (& git -C $Source rev-parse "$tag^{commit}").Trim()
 $head = (& git -C $Source rev-parse HEAD).Trim()
-$saved = @{ N = $env:DARNER_NATIVE_DIR; D = $env:DARNER_D3D12_DIR; B = $env:DARNER_BUILD; I = $env:DARNER_BUILD_ID; L = $env:DARNER_NATIVE_LIST; E = $env:DARNER_EMBED_DLSS5; W = $env:DARNER_EMBED_LATEWARP; F = $env:CARGO_ENCODED_RUSTFLAGS; R = $env:RUSTFLAGS }
+$saved = @{ N = $env:SUSPECT_NATIVE_NATIVE_DIR; D = $env:SUSPECT_NATIVE_D3D12_DIR; B = $env:SUSPECT_NATIVE_BUILD; I = $env:SUSPECT_NATIVE_BUILD_ID; L = $env:SUSPECT_NATIVE_NATIVE_LIST; E = $env:SUSPECT_NATIVE_EMBED_DLSS5; W = $env:SUSPECT_NATIVE_EMBED_LATEWARP; F = $env:CARGO_ENCODED_RUSTFLAGS; R = $env:RUSTFLAGS }
 # Built from a drive letter that stands for the checkout while this runs: Darner's code keeps the folder it was built in
 # (CARGO_MANIFEST_DIR) and Opus's C code its own (__FILE__), and no flag below changes those two. Darner looks for that
 # folder on the player's PC too: first the letters that are seldom a network drive, which may be slow to answer.
@@ -57,39 +62,39 @@ try {
     $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $home_ '.cargo' }
     $rustHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $home_ '.rustup' }
     $env:RUSTFLAGS = $null
-    $env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$Source=/source/darner", "--remap-path-prefix=$root=/source/darner", "--remap-path-prefix=$cargoHome=/cargo", "--remap-path-prefix=$rustHome=/rustup", '-C', 'link-arg=/PDBALTPATH:%_PDB%') -join [char]0x1f
+    $env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$Source=/source/suspect-native", "--remap-path-prefix=$root=/source/suspect-native", "--remap-path-prefix=$cargoHome=/cargo", "--remap-path-prefix=$rustHome=/rustup", '-C', 'link-arg=/PDBALTPATH:%_PDB%') -join [char]0x1f
     # (NVIDIA's files are never carried: the player's own, or the fetch they ask for.)
-    $env:DARNER_EMBED_DLSS5 = $null; $env:DARNER_EMBED_LATEWARP = $null; $env:DARNER_NATIVE_LIST = $null
+    $env:SUSPECT_NATIVE_EMBED_DLSS5 = $null; $env:SUSPECT_NATIVE_EMBED_LATEWARP = $null; $env:SUSPECT_NATIVE_NATIVE_LIST = $null
     # (What the game's program says it is: in its log, and in F1 where it says its version. Without it: "dev".)
-    $env:DARNER_BUILD_ID = $Version
+    $env:SUSPECT_NATIVE_BUILD_ID = $Version
     Push-Location -LiteralPath "${root}native"
     try {
-        & cargo build --release --locked -p darner-native
+        & cargo build --release --locked -p suspect-native-maker
         if ($LASTEXITCODE) { throw "cargo build of native failed ($LASTEXITCODE)" }
     } finally { Pop-Location }
-    $env:DARNER_NATIVE_DIR = Join-Path $Source 'native\target\release'
-    $env:DARNER_D3D12_DIR = (Resolve-Path -LiteralPath $D3D12).Path
-    $env:DARNER_BUILD = $Version
+    $env:SUSPECT_NATIVE_NATIVE_DIR = Join-Path $Source 'native\target\release'
+    $env:SUSPECT_NATIVE_D3D12_DIR = (Resolve-Path -LiteralPath $D3D12).Path
+    $env:SUSPECT_NATIVE_BUILD = $Version
     Push-Location -LiteralPath $root
     try {
-        & cargo build --release --locked -p darner
-        if ($LASTEXITCODE) { throw "cargo build of darner failed ($LASTEXITCODE)" }
+        & cargo build --release --locked -p suspect-native
+        if ($LASTEXITCODE) { throw "cargo build of the program failed ($LASTEXITCODE)" }
     } finally { Pop-Location }
 } finally {
     if ([IO.Directory]::Exists($root)) { & subst "${letter}:" /d }
-    $env:DARNER_NATIVE_DIR = $saved.N; $env:DARNER_D3D12_DIR = $saved.D; $env:DARNER_BUILD = $saved.B; $env:DARNER_BUILD_ID = $saved.I; $env:DARNER_NATIVE_LIST = $saved.L; $env:DARNER_EMBED_DLSS5 = $saved.E; $env:DARNER_EMBED_LATEWARP = $saved.W
+    $env:SUSPECT_NATIVE_NATIVE_DIR = $saved.N; $env:SUSPECT_NATIVE_D3D12_DIR = $saved.D; $env:SUSPECT_NATIVE_BUILD = $saved.B; $env:SUSPECT_NATIVE_BUILD_ID = $saved.I; $env:SUSPECT_NATIVE_NATIVE_LIST = $saved.L; $env:SUSPECT_NATIVE_EMBED_DLSS5 = $saved.E; $env:SUSPECT_NATIVE_EMBED_LATEWARP = $saved.W
     $env:CARGO_ENCODED_RUSTFLAGS = $saved.F; $env:RUSTFLAGS = $saved.R
 }
 $out = Join-Path $repo ("dist\native\v$Version" + $(if ($Label) { "-$Label" }))
 New-Item -ItemType Directory -Force (Join-Path $out 'licenses') | Out-Null
 $name = "Suspect-Native-$version.exe"
 $exe = Join-Path $out $name
-Copy-Item -LiteralPath (Join-Path $Source 'target\release\darner.exe') -Destination $exe -Force
+Copy-Item -LiteralPath (Join-Path $Source 'target\release\suspect-native.exe') -Destination $exe -Force
 # Darner's own papers, and those of what is compiled into the program with a licence of its own (Menyoo DX12's part of
 # the online play, D3D12 Memory Allocator, NVIDIA Image Scaling, libdeflate, Opus, Hustler, the panels' typeface Inter). One that is gone stops the build.
 $papers = 'LICENSE', 'NOTICE.md', 'CREDITS.md', 'THIRD-PARTY-NOTICES.md', 'native\LICENSE', 'native\truekeys\LICENSE', 'native\truekeys\THIRD-PARTY.md',
-    'crates\darner-coop\LICENSE-MIT', 'crates\darner-gpu\d3d12ma\LICENSE.txt', 'crates\darner-gpu\d3d12ma\NOTICES.txt',
-    'native\crates\darner-pc\shaders\nis\LICENSE.txt', 'native\third-party\libdeflate-1.27\COPYING', 'native\third-party\opus-1.5.2\COPYING',
+    'crates\suspect-coop\LICENSE-MIT', 'crates\suspect-gpu\d3d12ma\LICENSE.txt', 'crates\suspect-gpu\d3d12ma\NOTICES.txt',
+    'native\crates\suspect-pc\shaders\nis\LICENSE.txt', 'native\third-party\libdeflate-1.27\COPYING', 'native\third-party\opus-1.5.2\COPYING',
     'assets\fonts\Inter-LICENSE.txt'
 foreach ($paper in $papers) {
     $from = Join-Path $Source $paper
@@ -106,8 +111,8 @@ spec = importlib.util.spec_from_file_location("licences", repo / "scripts" / "cr
 licences = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(licences)
 licences.PROGRAMS = [
-    ("Suspect Native, the program", str(source / "Cargo.toml"), "darner", [], "crates-native.txt"),
-    ("Suspect Native, the game's Windows program inside it", str(source / "native" / "Cargo.toml"), "darner-native", [], "crates-native-game.txt"),
+    ("Suspect Native, the program", str(source / "Cargo.toml"), "suspect-native", [], "crates-native.txt"),
+    ("Suspect Native, the game's Windows program inside it", str(source / "native" / "Cargo.toml"), "suspect-native-maker", [], "crates-native-game.txt"),
 ]
 sys.argv = ["crate-licenses.py", str(repo), str(out)]
 licences.main()
@@ -130,11 +135,11 @@ $sourceSha = (Get-FileHash -LiteralPath (Join-Path $out $sourceName) -Algorithm 
 # (The script that made the program belongs to its source too: it is not in Darner's tree. Among the licences, which is
 # where package-release.ps1 takes them and SOURCE.txt from.)
 Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $out 'licenses\build-native.ps1') -Force
-[IO.File]::WriteAllText((Join-Path $out 'SOURCE.txt'), "SUSPECT NATIVE $version, a program of Suspect, is a modified version of Darner $tag (commit $commit, https://git.gtahub.st/TrustNo1/Darner), by TrustNo1 and the Darner contributors, GPL-3.0-or-later.`nModified by the Suspect project, which is not Darner's: its names (program, windows, logs, texts), the look of its windows and menus, its icon and version resource; its version number, which is Suspect's own; a start without its own window for Suspect's launcher; no question to Darner's site about new versions; its list of folders and its achievements kept under the folder DARNER_HOME names; mods see their host as darner.exe, as they did; with DARNER_MODS_DIR set, those in %LOCALAPPDATA%\darner\mods are not loaded. NOTICE.md, among the licences that come with this file, says so with the date.`nIts complete source, with those changes, comes with this release: $sourceName (commit $head of the checkout: Darner $tag with native\identity.patch of https://github.com/DKSus17/Suspect on it). build-native.ps1, among those licences too, built it: cargo build --release --locked, first in native\, then of the program, with DARNER_BUILD and DARNER_BUILD_ID set to $Version and Microsoft's D3D12Core.dll from the Agility SDK.`n")
+[IO.File]::WriteAllText((Join-Path $out 'SOURCE.txt'), "SUSPECT NATIVE $version, a program of Suspect, is a modified version of Darner $tag (commit $commit, https://git.gtahub.st/TrustNo1/Darner), by TrustNo1 and the Darner contributors, GPL-3.0-or-later.`nModified by the Suspect project, which is not Darner's: its names (program, windows, logs, texts), the look of its windows and menus, its icon and version resource; its version number, which is Suspect's own; the names of its switches (SUSPECT_NATIVE_ and the rest, DARNER_ in Darner) and of its crates, libraries and folders (suspect and the rest, darner in Darner); a start without its own window for Suspect's launcher; no question to Darner's site about new versions; the vibration of Xbox pads as Darner put it right in v2026.12.26.01; its list of folders and its achievements kept under the folder SUSPECT_NATIVE_HOME names; mods see their host as darner.exe, as they did; nothing is read from or written to a Darner of the player's own (%LOCALAPPDATA%\darner). NOTICE.md, among the licences that come with this file, says so with the date.`nIts complete source, with those changes, comes with this release: $sourceName (commit $head of the checkout: Darner $tag with native\vibration.patch (two commits of Darner's own) and native\identity.patch of https://github.com/DKSus17/Suspect on it, and native\switches.py and native\names.py run after it). build-native.ps1, among those licences too, built it: cargo build --release --locked, first in native\, then of the program, with SUSPECT_NATIVE_BUILD and SUSPECT_NATIVE_BUILD_ID set to $Version and Microsoft's D3D12Core.dll from the Agility SDK.`n")
 $info = [ordered]@{ project = 'suspect-native'; darner = $tag; commit = $commit; head = $head; version = $version; size = $size; sha256 = $sha; built = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
 [IO.File]::WriteAllText((Join-Path $out 'build-info.json'), ($info | ConvertTo-Json))
 if ($Release) {
-    $pin = [ordered]@{ tag = "v$Version"; version = $version; url = "https://github.com/DKSus17/Suspect/releases/download/$Release/$name"; size = $size; sha256 = $sha; min_launcher = '3.0.0' }
+    $pin = [ordered]@{ tag = "v$Version"; version = $version; url = "https://github.com/DKSus17/Suspect/releases/download/$Release/$name"; size = $size; sha256 = $sha; min_launcher = '3.0.1' }
     [IO.File]::WriteAllText((Join-Path $repo 'launcher\src-tauri\native-release.json'), (($pin | ConvertTo-Json) + "`n"))
 }
 Write-Output "NATIVE=$exe"

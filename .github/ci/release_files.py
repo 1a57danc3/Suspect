@@ -41,12 +41,15 @@ def version():
     engine = tomllib.loads(Path("engine/Cargo.toml").read_text("utf8"))["workspace"]["package"]["version"]
     launcher = tomllib.loads(Path("launcher/src-tauri/Cargo.toml").read_text("utf8"))["package"]["version"]
     ui = json.loads(Path("launcher/src-tauri/tauri.conf.json").read_text("utf8"))["version"]
-    tag = "v" + engine
+    tag = "v" + launcher
     npm = json.loads(Path("launcher/package.json").read_text("utf8"))
     lock = json.loads(Path("launcher/package-lock.json").read_text("utf8"))
     check(TAG.fullmatch(tag) and len(tag) <= 64
-          and engine == launcher == ui == npm["version"] == lock["version"] == lock["packages"][""]["version"],
-          "Engine, launcher, Tauri and npm must agree on the version")
+          and launcher == ui == npm["version"] == lock["version"] == lock["packages"][""]["version"],
+          "Launcher, Tauri and npm must agree on the version")
+    # A release that does not change Suspect Classic keeps it as it was, with its number: nobody downloads it again.
+    number = lambda v: [int(n) for n in v.split("-")[0].split(".")]
+    check(TAG.fullmatch("v" + engine) and number(engine) <= number(launcher), "The engine is of a later version than the launcher")
     if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF", "").startswith("refs/tags/"):
         check(os.environ["GITHUB_REF"] == "refs/tags/" + tag, "Tag does not match the source version")
     return tag

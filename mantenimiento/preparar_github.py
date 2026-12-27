@@ -349,7 +349,9 @@ def prepare(a):
             for o in m["engines"] + classic:
                 need(o["tag"] != e["tag"] or o["exe_sha256"] == e["exe_sha256"], f"El motor {e['version']} ya está publicado con otro programa. Quien lo tenga no podría cambiarlo: súbele la versión.")
                 need(order(o["version"]) <= order(e["version"]), f"En la lista ya hay un motor más nuevo ({o['version']})")
-            classic = [e] + [o for o in classic if o["tag"] != e["tag"]]
+            # El mismo motor que ya estaba sigue con su dirección: quien lo tiene no baja nada.
+            same = next((o for o in classic if o["tag"] == e["tag"] and o["sha256"] == e["sha256"]), e)
+            classic = [same] + [o for o in classic if o["tag"] != e["tag"]]
         if classic:
             m["classic"] = classic
 
@@ -357,8 +359,8 @@ def prepare(a):
         natives = [n for n in sums if n.startswith("Suspect-Native-") and n.endswith(".exe")]
         need(len(natives) <= 1, "La release trae más de un Suspect Native")
         if natives:
-            need("launcher" in m and order(m["launcher"]["version"]) >= order("3.0.0"), "Suspect Native pide el launcher 3.0.0 y la lista no lo ofrece")
-            m["native"] = dict(entry(release, natives[0], sums[natives[0]], natives[0][len("Suspect-Native-"):-len(".exe")], tag), min_launcher="3.0.0")
+            need("launcher" in m and order(m["launcher"]["version"]) >= order("3.0.1"), "Suspect Native pide el launcher 3.0.1 y la lista no lo ofrece")
+            m["native"] = dict(entry(release, natives[0], sums[natives[0]], natives[0][len("Suspect-Native-"):-len(".exe")], tag), min_launcher="3.0.1")
             had = old.get("native")
             need(not had or had["sha256"] == m["native"]["sha256"] or order(had["version"]) < order(m["native"]["version"]),
                  f"Suspect Native {m['native']['version']} ya está publicado con otro programa, o hay uno más nuevo: súbele la versión.")

@@ -191,7 +191,7 @@ function optionControl(row, now, pick, list) {
     }
     // A 0 that stands for something is said in words: the box is empty then.
     const none = WORD_TEXT[`${row.id}=0`] && wordOf(row, '0');
-    return h('span', { class: 'o-number' }, h('input', { type: 'number', min: Math.min(row.min, ...row.choices.map(Number)), max: row.max, step: row.step, value: none && now === '0' ? '' : now, placeholder: none, onchange: (e) => pick(fit(e.target.value)) }), unitOf(row) && h('span', { class: 'note' }, unitOf(row)));
+    return h('span', { class: 'o-number', style: `--unit:${unitOf(row).length}` }, h('input', { type: 'number', min: Math.min(row.min, ...row.choices.map(Number)), max: row.max, step: row.step, value: none && now === '0' ? '' : now, placeholder: none, onchange: (e) => pick(fit(e.target.value)) }), unitOf(row) && h('span', { class: 'note' }, unitOf(row)));
   }
   const words = [...(row.default === '' ? [''] : []), ...row.choices];
   // Buttons side by side, unless their words would not fit in the row.

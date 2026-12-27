@@ -58,6 +58,8 @@ pub struct Saves {
     copies: Vec<Copy>,
     /// Why the last copy after a session could not be made; empty when it could.
     failed: String,
+    /// The saved games of the other engine, which [`bring`] puts here.
+    pub other: Vec<Slot>,
 }
 
 /// Where the saves and their copies are.
@@ -315,6 +317,16 @@ fn copies(p: &Places) -> Vec<Copy> {
 }
 
 pub fn list(p: &Places) -> Saves {
+    Saves {
+        slots: slots(p),
+        copies: copies(p),
+        failed: played::failed(p),
+        other: Vec::new(),
+    }
+}
+
+/// The saved games, the newest first.
+pub fn slots(p: &Places) -> Vec<Slot> {
     let mut slots: Vec<Slot> = containers(&p.saves)
         .iter()
         .filter_map(|c| {
@@ -330,11 +342,7 @@ pub fn list(p: &Places) -> Saves {
         })
         .collect();
     slots.sort_by_key(|s| std::cmp::Reverse(s.modified));
-    Saves {
-        slots,
-        copies: copies(p),
-        failed: played::failed(p),
-    }
+    slots
 }
 
 fn remove_containers(p: &Places, which: impl Fn(&str) -> bool) -> Result<usize, String> {
@@ -410,6 +418,29 @@ fn restore(p: &Places, id: &str) -> Result<(), String> {
     let done = swap();
     let _ = std::fs::remove_dir_all(if done.is_ok() { &before } else { &next });
     done
+}
+
+/// Puts the saved games of the other engine in the place of these, which are copied to the library first. Both engines
+/// keep them the same way, and those of `from` are only read. The game's own settings stay each engine's; one that has
+/// none yet takes these.
+pub fn bring(p: &Places, from: &Places, in_use: &dyn Fn() -> bool) -> Result<(), String> {
+    let _held = hold(p)?;
+    if in_use() {
+        return Err("running".into());
+    }
+    if slots(from).is_empty() {
+        return Err("no_saves".into());
+    }
+    let id = import_dir(p, &from.saves, "From the other engine")?;
+    let done = restore(p, &id);
+    // The other engine still has them.
+    let _ = safe::take_away(&p.library.join(id));
+    done?;
+    let settings = |p: &Places| p.saves.with_file_name("storage");
+    if plain_dir(&settings(from)) && !settings(p).exists() {
+        let _ = copy_tree(&settings(from), &settings(p));
+    }
+    Ok(())
 }
 
 /// Deletes a copy of the library for good (the player confirmed it in the page).
@@ -726,6 +757,45 @@ mod tests {
         restore(&p, &kept.id).unwrap();
         assert_eq!(text(&p, SLOT).as_deref(), Some("two"));
         std::fs::remove_dir_all(p.library.parent().unwrap().parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn the_saved_games_go_from_one_engine_to_the_other_and_back() {
+        let s = crate::home::scratch::Scratch::new("both-engines");
+        let (classic, native) = (places(&s.0.root), crate::native::saves(&s.0));
+        let write = |p: &Places, container: &str, version: &str, what: &str| {
+            let v = p.saves.join(DEFAULT_USER).join(DEFAULT_SERVICE).join(container).join(version);
+            std::fs::create_dir_all(&v).unwrap();
+            std::fs::write(v.join("0"), what).unwrap();
+        };
+        let read = |p: &Places, container: &str, version: &str| std::fs::read_to_string(p.saves.join(DEFAULT_USER).join(DEFAULT_SERVICE).join(container).join(version).join("0")).ok();
+        let (player, settings) = ("Player~333dc56ddffd8ea0", "SettingsProfileSettings~0b4e25fca06268d0");
+        let no = || false;
+        assert_eq!(bring(&native, &classic, &no).unwrap_err(), "no_saves");
+        for (container, what) in [(SLOT, "one"), (player, "me"), (settings, "classic's")] {
+            write(&classic, container, "v3", what);
+        }
+        assert_eq!(bring(&native, &classic, &|| true).unwrap_err(), "running");
+        assert!(slots(&native).is_empty());
+
+        // To Native, which has none: all of it, and no copy of nothing.
+        bring(&native, &classic, &no).unwrap();
+        assert_eq!([SLOT, player, settings].map(|c| read(&native, c, "v3").unwrap()), ["one", "me", "classic's"]);
+        assert!(list(&native).copies.is_empty());
+
+        // Played on in Native, and back: Classic's goes to its copies, whatever the versions' numbers; its settings stay.
+        std::fs::remove_dir_all(native.saves.join(DEFAULT_USER).join(DEFAULT_SERVICE).join(SLOT)).unwrap();
+        write(&native, SLOT, "v2", "two");
+        write(&native, settings, "v9", "native's");
+        bring(&classic, &native, &no).unwrap();
+        assert_eq!((read(&classic, SLOT, "v2").as_deref(), read(&classic, SLOT, "v3")), (Some("two"), None));
+        assert_eq!((read(&classic, settings, "v3").as_deref(), read(&classic, settings, "v9")), (Some("classic's"), None));
+        assert_eq!(read(&native, SLOT, "v2").as_deref(), Some("two"), "only read");
+        let kept = list(&classic).copies;
+        assert_eq!((kept.len(), kept[0].kind), (1, "safety"));
+        assert!(list(&native).copies.is_empty(), "each engine has its own copies");
+        restore(&classic, &kept[0].id).unwrap();
+        assert_eq!(read(&classic, SLOT, "v3").as_deref(), Some("one"));
     }
 
     #[test]

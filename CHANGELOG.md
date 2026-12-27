@@ -6,7 +6,20 @@
 
 Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
 
-[v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+[v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.0.1
+
+The launcher and Suspect Native. Suspect Classic stays at 3.0.0, the same file.
+
+- **Add-ons with Suspect Native** — The launcher now tells it which add-ons you have. In 3.0.0 it looked for them and only told Suspect Classic, so the game never got Ultimate Edition or Vice City Pack as yours with Native. One whose own package is in the game folder is on by itself, and one turned on for Classic is on for Native too. What was turned on in Native's F1 menu is kept and added to.
+- **Switches in the launcher** — With Suspect Native in use, **Settings → Additional content** has a switch for each add-on. It needs no Suspect Classic on the PC.
+- **Saved games between engines** — **Library → Saved games** is now of the engine in use, and brings those of the other one: from Classic to Native and from Native to Classic, whenever you want. The ones it replaces are copied first, and each engine keeps the game's own settings. In 3.0.0 it was only from Classic to Native, and only while Native had none.
+- **Copies of Native's saved games** — One each time you finish playing with Suspect Native, as with Classic, with the same ways to go back, make your own, import and start over.
+- **Vibration of Xbox controllers with Suspect Native** — A car's engine no longer keeps the controller shaking at full strength, and the triggers rest while the map is open.
+- **Discord with Suspect Native** — Your profile shows that you are playing Suspect, as with Classic, without PowerShell. **Settings → Show on Discord** turns it off.
+- **Number boxes** — The unit no longer covers the number in the settings.
+- **Launcher and Native go together** — Launcher 3.0.1 starts Suspect Native 3.0.1 or later, and Native 3.0.1 asks for that launcher. Update the launcher first.
 
 ## v3.0.0
 

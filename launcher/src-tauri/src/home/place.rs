@@ -28,7 +28,7 @@ const CHOSEN: &str = "home.txt";
 const ENV: &str = "SUSPECT_HOME";
 const ENV_BEFORE: &str = "VICTORY_SUSPECT_HOME";
 /// Native's programs and its helpers, under every name they have had (`native.rs`): with Classic's, the games.
-const NATIVE_NAMES: [&str; 4] = ["suspect-native.exe", "victory-suspect-native.exe", "darner.exe", "darner-native.exe"];
+const NATIVE_NAMES: [&str; 5] = ["suspect-native.exe", "suspect-native-maker.exe", "victory-suspect-native.exe", "darner.exe", "darner-native.exe"];
 
 /// What Spotify Radio, which launchers of 2.x installed, leaves in its version's folder until its own installer takes it
 /// out, or while that is half done. It changed files of the game, and noted there the whole path of this version's

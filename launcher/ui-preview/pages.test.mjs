@@ -363,7 +363,7 @@ for (const [query, text] of [
   assert.match(modal.textContent, new RegExp(`${played}, .*20\\d\\d.*\\d:\\d\\d`));
   await modal.querySelectorAll('button').at(-1).fire('click');
   await answered;
-  assert.deepEqual(JSON.parse(JSON.stringify(w.calls.filter(([name]) => name === 'saves_do'))), [['saves_do', { what: 'restore', id: 'play-2-0' }]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(w.calls.filter(([name]) => name === 'saves_do'))), [['saves_do', { native: false, what: 'restore', id: 'play-2-0' }]]);
 
   await w.go('play');
   assert.ok(w.main.textContent.includes('11\u00a0GB free and the game takes about 18\u00a0GB'), 'the memory that is left and what the game takes');
@@ -1463,23 +1463,29 @@ const button = (label) => later.main.querySelectorAll('button').find((b) => b.te
   await same.go('play');
   assert.ok(same.main.textContent.includes(same.words.v_news_both[0].split('{0}')[0]) && !same.main.textContent.includes(same.words.v_news_native[0].split('{0}')[0]));
 
-  // Classic's saved games for SUSPECT NATIVE, which has none yet: offered there alone, copied when the player asks, and then gone.
-  const saved = await open('?engines=native&nativesaves');
-  saved.use('en');
-  await saved.go('saves');
-  assert.ok(saved.main.textContent.includes(saved.words.ns_sub[0]));
-  await pressOf(saved, 'ns_bring').fire('click');
-  assert.equal(count(saved, 'native_bring_saves'), 1);
-  assert.ok(!pressOf(saved, 'ns_bring') && saved.document.getElementById('toasts').textContent.includes(saved.words.ns_done[0]));
-  assert.equal(saved.errorText('native:no_saves_to_bring'), saved.words.eng_fail_no_saves_to_bring[0]);
-  for (const query of ['?engines&nativesaves', '?engines=native']) {
+  // Each engine has its own saved games, and those of the other are brought when the player asks: at once where there are
+  // none, and after a question where some are replaced.
+  for (const [query, native, here, there, asks] of [['?engines=native', true, 'NATIVE', 'CLASSIC', false], ['?engines=native&nativesaves', true, 'NATIVE', 'CLASSIC', true], ['?engines&nativesaves', false, 'CLASSIC', 'NATIVE', true]]) {
     const w = await open(query);
     w.use('en');
     await w.go('saves');
-    assert.ok(!pressOf(w, 'ns_bring') && !w.main.textContent.includes(w.words.ns_sub[0]), query);
-    assert.equal(count(w, 'native_saves'), query.includes('=native') ? 1 : 0, 'Classic is not asked about it');
-    assert.equal(count(w, 'native_bring_saves'), 0);
+    const text = (key) => w.words[key][0].replaceAll('{0}', `SUSPECT ${there}`).replaceAll('{1}', `SUSPECT ${here}`);
+    assert.ok(w.main.textContent.includes(text('ns_sub').split('(')[0]) && w.main.textContent.includes(`SUSPECT ${here}`), query);
+    assert.deepEqual({ ...w.calls.filter(([name]) => name === 'saves_list').at(-1)[1] }, { native }, query);
+    const done = [...w.main.querySelectorAll('button')].find((b) => b.textContent === text('ns_bring')).fire('click');
+    if (asks) {
+      await new Promise((r) => setTimeout(r));
+      assert.ok(w.document.getElementById('modal').textContent.includes(text('ns_q')), query);
+      assert.equal(count(w, 'saves_do'), 0, 'not before the answer');
+      await [...w.document.querySelectorAll('#modal button')].find((b) => b.textContent === w.words.v_use[0]).fire('click');
+    }
+    await done;
+    assert.deepEqual({ ...w.calls.filter(([name]) => name === 'saves_do').at(-1)[1] }, { native, what: 'bring', id: '' }, query);
   }
+  const alone = await open('?engines');
+  alone.use('en');
+  await alone.go('saves');
+  assert.ok(!alone.main.querySelector('[data-focus=other-saves]'), 'Native has none');
 
   // Before playing with SUSPECT NATIVE: the program's line of its card, of any maker, and what it warns of and goes on with.
   const warned = await open('?engines=native&amd&norebar&olddriver');
@@ -1530,6 +1536,28 @@ const button = (label) => later.main.querySelectorAll('button').find((b) => b.te
     assert.deepEqual([last(native, 'save_config').config.native_controls, pressed(native)], [kept, mode]);
   }
   assert.ok(!native.calls.some((c) => c[0] === 'controls_look' || c[0] === 'settings_change'), 'Classic is not touched');
+  // SUSPECT NATIVE's add-ons have a switch each, kept by the launcher: the one found is on, and says so only while it is.
+  const owned = await open('?engines=native&later&dlc');
+  owned.use('en');
+  await owned.go('settings');
+  const on = () => ['ultimate', 'vice_city'].filter((key) => at(owned, `dlc-${key}`).checked);
+  assert.deepEqual(on(), ['ultimate']);
+  assert.ok(owned.main.textContent.includes('The game is told that you own it.'));
+  for (const [key, to] of [['vice_city', true], ['ultimate', false]]) {
+    at(owned, `dlc-${key}`).checked = to;
+    await at(owned, `dlc-${key}`).fire('change');
+  }
+  assert.deepEqual(last(owned, 'save_config').config.native_addons, { vice_city: true, ultimate: false });
+  await owned.go('settings');
+  assert.deepEqual(on(), ['vice_city']);
+  // What Discord shows of it is said here too: on, until it is turned off.
+  assert.equal(at(owned, 'native-discord').checked, true);
+  at(owned, 'native-discord').checked = false;
+  await at(owned, 'native-discord').fire('change');
+  assert.equal(last(owned, 'save_config').config.native_discord, false);
+  await owned.go('settings');
+  assert.ok(!at(owned, 'native-discord').checked);
+  assert.ok(!owned.main.textContent.includes('The game is told that you own it.') && !owned.calls.some((c) => c[0] === 'settings_change'));
   const older = await open('?engines');
   await older.go('play');
   assert.equal(at(older, 'controls-auto'), null, 'an engine of before these options');

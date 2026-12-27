@@ -30,7 +30,7 @@ pub const PROJECT: &str = "victory-suspect";
 pub const RELEASES: &str = "https://github.com/DKSus17/Suspect/releases/download/";
 /// The engine this launcher came out with. It needs no manifest: its size and SHA-256 are in the program.
 const ENGINE: &str = include_str!("../engine-release.json");
-/// The same for Suspect Native: Darner's program as this project built it.
+/// The same for Suspect Native.
 const NATIVE: &str = include_str!("../native-release.json");
 /// The public keys (hex, one a line, `#` comments). Empty until the publisher makes theirs.
 const KEYS: &str = include_str!("../update-keys.txt");
@@ -85,7 +85,7 @@ pub struct Manifest {
     /// in `engines`, so it is empty everywhere else.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub classic: Vec<Release>,
-    /// Darner's program for Suspect Native (`native.rs`), with releases of its own. An earlier launcher does not read it.
+    /// Suspect Native's program (`native.rs`), with releases of its own. An earlier launcher does not read it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub native: Option<Release>,
     #[serde(default)]
@@ -119,7 +119,7 @@ pub fn own_native() -> Option<Release> {
     native_address(&r, RELEASES).then_some(r)
 }
 
-/// Darner's program for Suspect Native: one file of ours, `Suspect-Native-<version>.exe`, whose SHA-256 is the program's.
+/// Suspect Native's program: one file of ours, `Suspect-Native-<version>.exe`, whose SHA-256 is the program's.
 fn native_address(r: &Release, base: &str) -> bool {
     let version = r.version.strip_prefix('v').unwrap_or(&r.version);
     let as_launcher = |before: &str| Release { url: format!("{before}/{}", home::LAUNCHER_NAMES[0]), ..r.clone() };

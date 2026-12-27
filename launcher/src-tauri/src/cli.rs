@@ -169,7 +169,7 @@ fn act(a: &Asked) -> Result<Value, String> {
                 .collect();
             Ok(json!({ "versions": each }))
         }
-        // Darner's program for Suspect Native, from a file (`--label` says which release it is), and the engine of the next starts.
+        // Suspect Native's program, from a file (`--label` says which release it is), and the engine of the next starts.
         "add-native" => serde_json::to_value(crate::native::install(&home, Path::new(&a.value), &a.label)?).map_err(|e| e.to_string()),
         "engine" => {
             if ![crate::native::NATIVE, crate::native::CLASSIC].contains(&a.value.as_str()) {

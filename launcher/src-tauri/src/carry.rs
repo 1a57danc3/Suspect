@@ -278,18 +278,32 @@ pub fn document(home: &Home, cfg: &Config) -> Result<UnifiedDoc, String> {
     Ok(doc)
 }
 
+/// What `[addons]` calls one of `addons::KNOWN`.
+pub fn addon_key(known: &str) -> Option<&'static str> {
+    match known {
+        "ultimate" => Some("ultimate_edition"),
+        "vice_city" => Some("vice_city_pack"),
+        _ => None,
+    }
+}
+
 /// The add-ons whose package is in the player's game files (`addons.rs`) are on until the player says otherwise.
 fn own_addons(doc: &mut UnifiedDoc, cfg: &Config) {
     for found in crate::addons::look(Path::new(&cfg.game_dir)).iter().filter(|f| f.state == "installed") {
-        let key = match found.key {
-            "ultimate" => "ultimate_edition",
-            "vice_city" => "vice_city_pack",
-            _ => continue,
-        };
+        let Some(key) = addon_key(found.key) else { continue };
         if doc.get("addons", key).is_none() {
             doc.set("addons", key, UnifiedValue::Bool(true));
         }
     }
+}
+
+/// `[addons]` as [`document`] has it, for Native: it starts also when that file cannot be read.
+pub fn addons_said(home: &Home, cfg: &Config) -> UnifiedDoc {
+    document(home, cfg).unwrap_or_else(|_| {
+        let mut doc = UnifiedDoc::new();
+        own_addons(&mut doc, cfg);
+        doc
+    })
 }
 
 const ROUTE: &str = "neural_rendering_route";

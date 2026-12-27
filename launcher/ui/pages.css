@@ -207,9 +207,11 @@
 .o-back:hover{color:var(--accent);background:var(--hover)}
 .o-range input[type=range]{width:220px}
 .o-number{position:relative;display:inline-flex;align-items:center;gap:8px}
-.o-number>.note{position:absolute;inset-inline-end:14px;pointer-events:none}
+.o-number>.note{position:absolute;inset-inline-end:30px;pointer-events:none}
 /* La cifra termina en la columna de los valores, antes de su «›»; al pasar por la fila se ve que ahí se escribe */
 .o-number input{appearance:textfield;padding-inline-end:30px}
+/* La unidad va detrás de la cifra, a la que se le deja su sitio según las letras que tenga */
+.o-number:has(>.note) input{padding-inline-end:calc(38px + var(--unit)*.55em)}
 :is(.opt,.g-row):hover .o-number input:not(:focus){border-color:var(--line)}
 .o-number input::-webkit-inner-spin-button{display:none}
 .o-number input:placeholder-shown+.note{display:none}

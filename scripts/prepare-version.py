@@ -12,9 +12,10 @@ sys.path.insert(0, str(ROOT / ".github/ci"))
 from release_files import TAG, check, version
 
 
-def prepare(target):
+def prepare(target, engine=True):
     os.chdir(ROOT)
     old = version()[1:]
+    was = tomllib.loads(Path("engine/Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
     check(TAG.fullmatch("v" + target) and len(target) < 64, "Use a version such as 1.2.0 or 1.2.0-beta.1")
     check(target != old, "This version is already set")
     # The Linux launcher had versions of its own up to 1.1.0, and may be at the target before the others.
@@ -31,7 +32,7 @@ def prepare(target):
         check(total == count, f"Unexpected layout in {name}")
         changes[path] = new
 
-    for folder, now in [("engine", old)] + [(name + "/src-tauri", now) for name, now in launchers]:
+    for folder, now in [("engine", was)] * engine + [(name + "/src-tauri", now) for name, now in launchers]:
         replace(folder + "/Cargo.toml", now, r'^(version = ")', 1)
         lock = folder + "/Cargo.lock"
         packages = tomllib.loads(Path(lock).read_text(encoding="utf8"))["package"]
@@ -65,4 +66,6 @@ def prepare(target):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("version", help="e.g. 1.2.0-beta.1")
-    prepare(cli.parse_args().version.removeprefix("v"))
+    cli.add_argument("--keep-engine", action="store_true", help="Suspect Classic does not change: it keeps its number")
+    args = cli.parse_args()
+    prepare(args.version.removeprefix("v"), not args.keep_engine)

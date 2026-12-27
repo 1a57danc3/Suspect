@@ -1,7 +1,7 @@
 From 801f090d59d423c7822eb7da3feb425add922c3a Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:53 +0100
-Subject: [PATCH 1/8] Folders: an installation named by DARNER_HOME keeps its
+Subject: [PATCH 1/9] Folders: an installation named by DARNER_HOME keeps its
  own list of folders and achievements
 
 Both are copied once from Darner's own folder, which stays as it is. Without the variable nothing changes.
@@ -165,7 +165,7 @@ index 60e99fd..19cc35f 100644
 From 8d48e648a3d8e5eec7f56337909391d3eebe7a2f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:53 +0100
-Subject: [PATCH 2/8] The program is SUSPECT NATIVE: its name, icon, version
+Subject: [PATCH 2/9] The program is SUSPECT NATIVE: its name, icon, version
  resource, and the windows before the game
 
 The window that prepares the game and the profile picker are drawn anew, in Inter. DARNER_PRELOAD_WINDOW=0 starts without the window, for a launcher that shows the progress itself.
@@ -14213,7 +14213,7 @@ HcmV?d00001
 From 8d416560f03c92d839bf3e1484aadbb170369b40 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:54 +0100
-Subject: [PATCH 3/8] Native: the game's program says SUSPECT NATIVE, and
+Subject: [PATCH 3/9] Native: the game's program says SUSPECT NATIVE, and
  DARNER_MODS_DIR leaves out the mods of Darner's own install
 
 Mods still see their host as darner.exe, and no question goes to Darner's site about new versions.
@@ -14966,7 +14966,7 @@ index 4a29f5c..8895c10 100644
 From 1331e860465c6b5fcc2a7f815671b00bc64cd0b0 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:54 +0100
-Subject: [PATCH 4/8] Native: the panels have one theme of their own: F1, the
+Subject: [PATCH 4/9] Native: the panels have one theme of their own: F1, the
  monitor, achievements, notices and waiting
 
 Texts that have no key in the locales are said in Spanish by panels/words.rs.
@@ -23798,7 +23798,7 @@ index 0000000..e103cee
 From fb2ebce7c330f9b06f13d448427c15a91ec98051 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:54 +0100
-Subject: [PATCH 5/8] Locales: the texts name SUSPECT NATIVE, most of the
+Subject: [PATCH 5/9] Locales: the texts name SUSPECT NATIVE, most of the
  Spanish ones are translated, and one option is said as one
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -33907,7 +33907,7 @@ index bd8e813..45a8bd1 100644
 From 6e1df8d1ced316d8dc924688d45fe3aa9ef16e3e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:43:55 +0100
-Subject: [PATCH 6/8] Docs: the notice of a modified version, Inter's licence,
+Subject: [PATCH 6/9] Docs: the notice of a modified version, Inter's licence,
  and the variables this version adds or reads differently
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -34030,7 +34030,7 @@ index 64d7539..20d42e9 100644
 From 41118d9bf44df7cd5e2ab9ae0677663fca931c83 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 02:27:24 +0100
-Subject: [PATCH 7/8] Native: F1's About says SUSPECT NATIVE and both dates of
+Subject: [PATCH 7/9] Native: F1's About says SUSPECT NATIVE and both dates of
  the changes, and our name has its capital in the frame generation list
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -34249,7 +34249,7 @@ index d99a2c6..35f018c 100644
 From 8ca8422262371653a48974f94ca8a661faceb1ed Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 09:15:02 +0100
-Subject: [PATCH 8/8] Darner is named in the credits alone, and our number is
+Subject: [PATCH 8/9] Darner is named in the credits alone, and our number is
  3.0.0
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -34451,6 +34451,33 @@ index d9d99e4..d6c8ab7 100644
          "online.join_password": "Join by password",
          "online.join_password.about": "Type a lobby's password to join it: the password finds the host's private lobby.",
          "online.no_session": "Not in a session",
+-- 
+2.56.0.windows.4
+
+
+From b70aecb720c24230041713dc6bfe790fa678ea5b Mon Sep 17 00:00:00 2001
+From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:33:38 +0100
+Subject: [PATCH 9/9] Docs: the notice is of 3.0.1, and says that the switches
+ have our name
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ NOTICE.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/NOTICE.md b/NOTICE.md
+index 89bd4ee..cd4743b 100644
+--- a/NOTICE.md
++++ b/NOTICE.md
+@@ -1,6 +1,6 @@
+ # Notices and credits
+ 
+-> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.0.0, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.25.01` as changed by the Suspect project on 2026-12-26 and 2026-12-27. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; a start without its own window, for Suspect's launcher (`DARNER_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `DARNER_HOME` names; no question to Darner's site about new versions; mods see their host as `darner.exe`, as they did; with `DARNER_MODS_DIR` set, those in `%LOCALAPPDATA%\darner\mods` are not loaded. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, unchanged, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
++> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.0.1, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.25.01` as changed by the Suspect project on 2026-12-26 and 2026-12-27. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; the names of its switches, `SUSPECT_NATIVE_` and the rest where Darner's are `DARNER_*`; a start without its own window, for Suspect's launcher (`DARNER_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `DARNER_HOME` names; no question to Darner's site about new versions; mods see their host as `darner.exe`, as they did; with `DARNER_MODS_DIR` set, those in `%LOCALAPPDATA%\darner\mods` are not loaded. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, unchanged, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
+ 
+ Darner is free software under the **GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). This file is the one place where the projects Darner's code comes from are named. Elsewhere in the code and docs they are called "the original base", "an earlier fork" or "an earlier project".
+ 
 -- 
 2.56.0.windows.4
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The player's own mods: one folder of ours, `mods`, that both engines load (Classic by `SUSPECT_MODS_DIR`, Native by
-//! `DARNER_MODS_DIR`). This launcher has no mod inside and fetches none; the player's own go in and out by [`add`].
+//! `SUSPECT_NATIVE_MODS_DIR`). This launcher has no mod inside and fetches none; the player's own go in and out by [`add`].
 //!
 //! Launchers up to 2.4.0 did. The first menu they had went into `mods`: it is taken out once ([`retire`]), moved below
 //! the home's `backups`, never deleted. The last one went beside an engine's program and stays there for whoever still
@@ -36,7 +36,7 @@ pub struct State {
     pub unlocker: Option<Unlocker>,
     /// Each `winmm.dll` beside Native's two programs, by its whole path. A start without mods has it too: Windows loads
     /// the one beside the game's program before anything of the engine runs, and the engine the other one before it
-    /// looks at `DARNER_NO_MODS` (`load_winmm` of its `mods.rs`). It is told, and never touched.
+    /// looks at `SUSPECT_NATIVE_NO_MODS` (`load_winmm` of its `mods.rs`). It is told, and never touched.
     pub winmm: Vec<String>,
     /// The versions that still have Spotify Radio ([`home::has_radio`]): deleted with it, the game stays changed.
     pub radio: Vec<String>,
@@ -617,7 +617,7 @@ mod tests {
         let change = hold(&s.0, true).unwrap();
         assert_eq!((hold(&s.0, false).unwrap_err(), hold(&s.0, true).unwrap_err()), ("mods_busy".into(), "mods_busy".into()));
         // Native does not start over it, whatever is to be started.
-        assert_eq!(crate::native::play(&s.0, &Default::default(), &|_| {}).map(drop).unwrap_err(), "mods_busy");
+        assert_eq!(crate::native::play(&s.0, &Default::default(), None, &|_| {}).map(drop).unwrap_err(), "mods_busy");
         drop(change);
         assert!(hold(&s.0, false).is_ok());
         // Another program that looks at the file for a moment stops no change.

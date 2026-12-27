@@ -16,7 +16,7 @@ For Suspect 3.0.0. Where a section does not name Suspect Native, it is about Sus
 
 ## The engine download failed
 
-Download [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip). In **Library → Versions → Add local ZIP**, choose it without extracting it. Source and license ZIPs cannot be installed as engines.
+Download [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/Suspect-Classic-3.0.0.zip). In **Library → Versions → Add local ZIP**, choose it without extracting it. Source and license ZIPs cannot be installed as engines.
 
 ## The data folder after updating to 3.0.0
 
@@ -31,7 +31,7 @@ Since 3.0.0 the data folder is `%LOCALAPPDATA%\Suspect`, unless you [chose anoth
 - **It says that a folder named `Suspect` is in the way.** There was already a `%LOCALAPPDATA%\Suspect` with no installation in it: of another program, or left by a launcher that was opened before your folder was there. Your data stays in `VIctorySuspect`, and the launcher says so at every start. Open that folder with the button, check that nothing of yours is in it, and delete it or rename it.
 - **Both `Suspect` and `VIctorySuspect` have data.** `Suspect` has an installation that no 3.0.0 launcher has used yet: for example, you renamed the folder by hand and a 2.x launcher then made `VIctorySuspect` again. The launcher uses `VIctorySuspect` and changes neither. Close it, look at both, and delete or rename the one you do not want: the launcher uses the one that is left.
 - **It says that an earlier launcher has made `VIctorySuspect` again.** A 2.x launcher was opened after the move. What you set or played with it is in that folder, and is not used here. The message goes away when you delete or rename that folder.
-- **A 2.x launcher shows an empty installation.** It looks in `%LOCALAPPDATA%\VIctorySuspect`, which now has another name. Nothing is lost: your data is in `%LOCALAPPDATA%\Suspect`. Update that launcher from inside, or replace `VIctory-Suspect-Launcher.exe` with the [new file of that name](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe). To go on using a 2.x launcher, see [how to go back](INSTALLATION.md#new-names-in-300).
+- **A 2.x launcher shows an empty installation.** It looks in `%LOCALAPPDATA%\VIctorySuspect`, which now has another name. Nothing is lost: your data is in `%LOCALAPPDATA%\Suspect`. Update that launcher from inside, or replace `VIctory-Suspect-Launcher.exe` with the [new file of that name](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe). To go on using a 2.x launcher, see [how to go back](INSTALLATION.md#new-names-in-300).
 
 ## The first launch takes very long or stops
 
@@ -67,8 +67,8 @@ This can only happen with the 1.2.0 engine: the 2.x engines do not have the opti
 
 ## Discord activity is missing or unexpected
 
-- To turn off Rich Presence, use **Settings → General → Discord Rich Presence**. Also check the activity detection settings in Discord itself.
-- To use it, open Discord Desktop with activity sharing on. Check that PowerShell 7 is there by running `Get-Command pwsh.exe` in PowerShell. This integration is optional.
+- To turn off Rich Presence, use **Settings → Show on Discord** with Suspect Native, and **Settings → General → Discord Rich Presence** with Suspect Classic. Also check the activity detection settings in Discord itself.
+- To use it, open Discord Desktop with activity sharing on. With Suspect Classic, check too that PowerShell 7 is there by running `Get-Command pwsh.exe` in PowerShell. This integration is optional.
 - [What it can show](FAQ.md#what-does-discord-show).
 
 ## The FPS counters disagree

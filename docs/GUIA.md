@@ -2,7 +2,7 @@
 
 [Inicio](../LEEME.md)  ·  [Guías en inglés](README.md)  ·  [Descargas](https://github.com/DKSus17/Suspect/releases)
 
-# Guía de Suspect 3.0.0
+# Guía de Suspect 3.0.1
 
 [Descarga](#descarga) · [Instalación](#instalación) · [Actualizar](#actualizar) · [Gráficos](#gráficos) · [Mods](#mods) · [Controles](#menús-y-controles) · [Discord](#privacidad-en-discord) · [Preguntas](#preguntas-frecuentes) · [Problemas](#si-tienes-problemas) · [English](INSTALLATION.md)
 
@@ -15,14 +15,14 @@ Suspect 3.0.0 es un solo launcher con dos motores: **Suspect Native**, que es un
 
 No hace falta que busques los datos de tu tarjeta: el launcher se lo pregunta a ella y dice, para cada motor, si puede funcionar y, si no, por qué. Donde esta guía habla de F10, de las opciones del motor o de sus shaders, habla de Suspect Classic. Suspect Native tiene su propio menú dentro del juego, en **F1**.
 
-| Archivo de la [v3.0.0](https://github.com/DKSus17/Suspect/releases/tag/v3.0.0) | Para qué sirve |
+| Archivo de la [v3.0.1](https://github.com/DKSus17/Suspect/releases/tag/v3.0.1) | Para qué sirve |
 | --- | --- |
-| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Launcher.exe) | Empieza por aquí si es una instalación nueva. El launcher descarga el motor que elijas, Suspect Native o Suspect Classic. |
-| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) | El mismo launcher, byte a byte, con el nombre que tenía hasta la 2.4.0. Úsalo para [sustituir a mano un launcher anterior](#actualizar). También es el archivo que descargan los launchers 2.x para actualizarse. |
-| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Solo si quieres instalar Suspect Classic a mano. Pesa unos 380 MB. No lo extraigas. |
-| `Suspect-Native-3.0.0.exe` | Suspect Native 3.0.0, una versión modificada de otro proyecto libre ([créditos](../LEEME.md#créditos)), con la identidad de Suspect. El launcher lo descarga, lo comprueba y lo pone en su sitio él solo. Su código fuente va aparte, en `Suspect-Native-3.0.0-source.zip`. |
-| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/SHA256SUMS.txt) | Para comprobar que una descarga es el archivo publicado. |
-| Archivos que acaban en `-source.zip` o `-licenses.zip` | Para leer o compilar el código y revisar las licencias: `Suspect-v3.0.0-source.zip` y `Suspect-v3.0.0-licenses.zip`. No se pueden instalar como motor. |
+| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/Suspect-Launcher.exe) | Empieza por aquí si es una instalación nueva. El launcher descarga el motor que elijas, Suspect Native o Suspect Classic. |
+| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe) | El mismo launcher, byte a byte, con el nombre que tenía hasta la 2.4.0. Úsalo para [sustituir a mano un launcher anterior](#actualizar). También es el archivo que descargan los launchers 2.x para actualizarse. |
+| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/Suspect-Classic-3.0.0.zip) | Solo si quieres instalar Suspect Classic a mano. Pesa unos 380 MB. No lo extraigas. |
+| `Suspect-Native-3.0.1.exe` | Suspect Native 3.0.1, una versión modificada de otro proyecto libre ([créditos](../LEEME.md#créditos)), con la identidad de Suspect. El launcher lo descarga, lo comprueba y lo pone en su sitio él solo. Su código fuente va aparte, en `Suspect-Native-3.0.1-source.zip`. |
+| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/SHA256SUMS.txt) | Para comprobar que una descarga es el archivo publicado. |
+| Archivos que acaban en `-source.zip` o `-licenses.zip` | Para leer o compilar el código y revisar las licencias: `Suspect-v3.0.1-source.zip` y `Suspect-v3.0.1-licenses.zip`. No se pueden instalar como motor. |
 
 Los archivos de las versiones hasta la 2.4.0 conservan los nombres con los que se publicaron, como `VIctory-Suspect-Engine-2.4.0.zip`.
 
@@ -58,7 +58,7 @@ Antes de nada, haz una copia en **Biblioteca → Partidas → Hacer una copia**.
 
 **Desde la 1.2.0 o una posterior.** Actualiza primero el launcher. Tras el reinicio, abre **Biblioteca → Versiones**, instala el motor Classic y comprueba que la **v3.0.0** pone **En uso**, o instala Suspect Native, o las dos cosas. Todo lo de Classic se conserva: sus versiones, ajustes, partidas, tus propios mods, cachés e historial de sesiones. Los mods que ponía el launcher 2.x, como el menú de Insert, [no vienen con el motor 3.0.0](#si-tenías-los-mods-del-launcher-2x).
 
-**Desde una anterior, o a mano.** Cierra el juego y el launcher, sustituye `VIctory-Suspect-Launcher.exe` por el [archivo de ese mismo nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) e instala tu motor en **Biblioteca → Versiones**. Tus accesos directos, tus anclajes y tu entrada de Steam siguen valiendo, porque el archivo conserva su nombre. `Suspect-Launcher.exe` es el mismo programa, para instalaciones nuevas. Si lo pones junto a un `VIctory-Suspect-Launcher.exe` anterior, el launcher lo dice y ofrece sustituirlo por esta versión, porque tus accesos directos y Steam pueden seguir abriendo el anterior.
+**Desde una anterior, o a mano.** Cierra el juego y el launcher, sustituye `VIctory-Suspect-Launcher.exe` por el [archivo de ese mismo nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe) e instala tu motor en **Biblioteca → Versiones**. Tus accesos directos, tus anclajes y tu entrada de Steam siguen valiendo, porque el archivo conserva su nombre. `Suspect-Launcher.exe` es el mismo programa, para instalaciones nuevas. Si lo pones junto a un `VIctory-Suspect-Launcher.exe` anterior, el launcher lo dice y ofrece sustituirlo por esta versión, porque tus accesos directos y Steam pueden seguir abriendo el anterior.
 
 - Conserva tu carpeta de datos. Tiene tus partidas, tus ajustes y tus shaders.
 - Si vienes de la 1.x, revisa tus teclas en F10. El launcher puede [recuperar las que tenías](#cómo-recupero-mis-teclas-de-la-1x).
@@ -80,7 +80,7 @@ Desde la 3.0.0 el proyecto se llama Suspect, y su carpeta y sus programas tienen
 
 **Para volver a un launcher 2.x**, cierra antes el juego y el launcher 3.x: un launcher 2.x no sabe cuándo hay un juego 3.0 en marcha. Después, o renombra `%LOCALAPPDATA%\Suspect` a `VIctorySuspect`, o define la variable de entorno `VICTORY_SUSPECT_HOME` con la ruta completa de `%LOCALAPPDATA%\Suspect`. Un launcher 2.x no instala motores 3.0.
 
-**Para cambiar de motor**, elige el otro en la primera página o en **Biblioteca → Versiones**. Cada motor tiene sus propios archivos, cachés, ajustes y partidas. Native empieza sin partidas: **Biblioteca → Partidas** ofrece copiarle las de Classic mientras no tiene ninguna, así que no se sobrescribe nada.
+**Para cambiar de motor**, elige el otro en la primera página o en **Biblioteca → Versiones**. Cada motor tiene sus propios archivos, cachés, ajustes y partidas. **Biblioteca → Partidas** puede traer las del otro motor, en los dos sentidos: antes se guarda una copia de las que sustituye.
 
 ## Gráficos
 
@@ -153,9 +153,9 @@ Estas son las teclas de Suspect Classic. Suspect Native tiene su propio menú, e
 
 ## Privacidad en Discord
 
-Si lo permites, Discord puede mostrar que estás jugando, tu personaje, cómo te mueves, la zona aproximada y tus estrellas de búsqueda. Para apagarlo, usa la opción de Discord en **Ajustes → General**. Discord tiene además su propia detección de actividad, con su propio ajuste.
+Si lo permites, Discord muestra que juegas a Suspect, con qué motor y desde hace cuánto. Para apagarlo en el launcher: **Ajustes → Mostrar en Discord** con Suspect Native, y la opción de Discord de **Ajustes → General** con Suspect Classic. Discord tiene además su propia detección de actividad, con su propio ajuste.
 
-Necesita Discord abierto en el PC, con la actividad compartida, y PowerShell 7 como `pwsh.exe` en `PATH`. El juego funciona sin ello.
+Necesita Discord abierto en el PC, con la actividad compartida. Suspect Classic necesita además PowerShell 7 como `pwsh.exe` en `PATH`. El juego funciona sin ello.
 
 ## Preguntas frecuentes
 
@@ -375,7 +375,7 @@ Desde la 3.0.0 la carpeta de datos es `%LOCALAPPDATA%\Suspect`, salvo que hayas 
 - **Dice que una carpeta llamada `Suspect` impide el traslado.** Ya había una `%LOCALAPPDATA%\Suspect` sin ninguna instalación dentro: de otro programa, o la que dejó un launcher que se abrió antes de que tu carpeta estuviera ahí. Tus datos siguen en `VIctorySuspect`, y el launcher lo dice en cada arranque. Abre esa carpeta con el botón, comprueba que no tiene nada tuyo y bórrala o cámbiale el nombre.
 - **Hay datos en `Suspect` y en `VIctorySuspect`.** `Suspect` tiene una instalación que ningún launcher 3.0.0 ha usado todavía: por ejemplo, renombraste la carpeta a mano y un launcher 2.x volvió a crear `VIctorySuspect`. El launcher usa `VIctorySuspect` y no cambia ninguna de las dos. Ciérralo, mira las dos y borra o renombra la que no quieras: el launcher usa la que quede.
 - **Dice que un launcher antiguo ha vuelto a crear `VIctorySuspect`.** Se abrió un launcher 2.x después del traslado. Lo que hayas configurado o jugado con él está en esa carpeta, y aquí no se usa. El aviso desaparece cuando borras o renombras esa carpeta.
-- **Un launcher 2.x muestra una instalación vacía.** Busca en `%LOCALAPPDATA%\VIctorySuspect`, que ahora tiene otro nombre. No se ha perdido nada: tus datos están en `%LOCALAPPDATA%\Suspect`. Actualiza ese launcher desde dentro, o sustituye `VIctory-Suspect-Launcher.exe` por el [archivo nuevo de ese nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe). Para seguir usando un launcher 2.x, mira [cómo volver](#nombres-nuevos-en-la-300).
+- **Un launcher 2.x muestra una instalación vacía.** Busca en `%LOCALAPPDATA%\VIctorySuspect`, que ahora tiene otro nombre. No se ha perdido nada: tus datos están en `%LOCALAPPDATA%\Suspect`. Actualiza ese launcher desde dentro, o sustituye `VIctory-Suspect-Launcher.exe` por el [archivo nuevo de ese nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe). Para seguir usando un launcher 2.x, mira [cómo volver](#nombres-nuevos-en-la-300).
 
 La guía de Linux y la solución de sus problemas están [en inglés](TROUBLESHOOTING.md#the-game-will-not-start-on-linux).
 

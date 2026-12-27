@@ -44,7 +44,7 @@ The launcher tells you when there is a new version. Update it with its button in
 
 No, if you keep your data folder. In 3.0.0 the launcher changes its name from `%LOCALAPPDATA%\VIctorySuspect` to `%LOCALAPPDATA%\Suspect` by itself, without copying anything, with your saves inside. The launcher also backs up new or changed saves after each session. To go back to an earlier copy, open **Library → Saved games** and choose **Use this copy**. Before trying mods, press **Make a copy** there.
 
-Each engine has its own saved games. Classic's are never touched by Native. Native starts with none, and **Library → Saved games** offers to copy Classic's to it while it has none, so nothing is written over. Both engines keep saved games in the same layout, but that is not a tested guarantee.
+Each engine has its own saved games. **Library → Saved games** shows those of the engine in use and can bring those of the other one, from Classic to Native and from Native to Classic. The ones it replaces are copied first, and the other engine's are only read.
 
 ### Can I bring my settings from another launcher?
 
@@ -267,11 +267,11 @@ Start with the default CPU affinity and leave Hyper-Threading or SMT enabled if 
 
 ### What does Discord show?
 
-If you allow it, Discord can show that you are playing, your character, how you travel, the approximate district and your wanted stars. Its text follows the Windows language where supported.
+If you allow it, Discord shows that you are playing Suspect, with which engine and for how long.
 
-To turn it off, use **Settings → General → Discord Rich Presence** in the launcher. Discord also has its own activity detection, with its own switch.
+To turn it off in the launcher: **Settings → Show on Discord** with Suspect Native, and **Settings → General → Discord Rich Presence** with Suspect Classic. Discord also has its own activity detection, with its own switch.
 
-It needs Discord Desktop with activity sharing on, and PowerShell 7 as `pwsh.exe` on `PATH`. The game works without it.
+It needs Discord Desktop with activity sharing on. Suspect Classic also needs PowerShell 7 as `pwsh.exe` on `PATH`. The game works without it.
 
 ### How do I send a session report?
 

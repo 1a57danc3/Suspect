@@ -1282,7 +1282,7 @@ PAGES.bench = async () => {
 
 async function savesDo(what, id, question, danger) {
   if (question && !(await ask(question, { danger, yes: say(danger ? 'yes_delete' : what === 'start_over' ? 'saves_start_over' : 'v_use') }))) return;
-  if ((await attempt('saves_do', { what, id: id || '' })) !== undefined) toast(say('done'));
+  if ((await attempt('saves_do', { native: nativeOn(), what, id: id || '' })) !== undefined) toast(say('done'));
   draw();
 }
 
@@ -1327,31 +1327,26 @@ function copiesPanel(s) {
 const copyFailed = (s) => s.failed && h('ul', { class: 'checks' }, h('li', { class: 'warn-c' }, icon('warn'), h('span', null, say('saves_play_failed', s.failed))));
 
 PAGES.saves = async () => {
-  const s = (await attempt('saves_list')) || { slots: [], copies: [] };
-  // SUSPECT NATIVE has no game of its own yet and Classic has: the player may have a copy of them. Classic's are only read.
-  const toBring = nativeOn() && (await call('native_saves').catch(() => false)) === true;
+  // Those of the engine in use. The other one's are only read, to put them here when the player asks.
+  const s = (await attempt('saves_list', { native: nativeOn() })) || { slots: [], copies: [], other: [] };
+  const [here, there] = nativeOn() ? [ENGINES.native, ENGINES.classic] : [ENGINES.classic, ENGINES.native];
   const bring = async (options) => {
     const path = await T.dialog.open(options);
     if (path) await savesDo('import', path);
   };
-  const bringPanel = toBring && h('section', { class: 'panel state is-empty', id: 'native-saves' }, icon('saves'), h('span', { class: 'eyebrow' }, ENGINES.native), h('b', null, say('saves_none').replace(/[.。]$/, '')), h('p', { class: 'note' }, say('ns_sub')), btn(say('ns_bring'), async () => {
-    if ((await attempt('native_bring_saves')) === undefined) return;
-    toast(say('ns_done'));
-    await draw();
-  }, 'primary', { disabled: gameBusy(), 'data-focus': 'native-saves' }));
-  // The games listed below are SUSPECT CLASSIC's: under SUSPECT NATIVE they are neither shown nor changed.
-  if (nativeOn()) return [head('saves'), h('div', { class: 'stack lib' }, bringPanel, classicNote(!bringPanel))];
+  const other = s.other.length > 0 && rowPanel(there, say('ns_sub', there, here, when(s.other[0].modified)),
+    btn(say('ns_bring', there), () => savesDo('bring', '', s.slots.length ? say('ns_q', there, here) : ''), s.slots.length ? '' : 'primary', { disabled: gameBusy(), 'data-focus': 'other-saves' }));
   // Always in sight, at the foot of the panel.
   const keys = h('div', { class: 'g-actions' }, btn(say('saves_keep'), async () => {
     const name = await dialog(say('saves_copy_name'), { input: '' });
     if (name != null) await savesDo('keep', name);
   }, 'primary', { disabled: !s.slots.length }), btn(say('saves_import_zip'), () => bring({ filters: [{ name: 'ZIP', extensions: ['zip'] }] }), 'quiet'), btn(say('saves_import'), () => bring({ directory: true }), 'quiet'));
   if (!s.slots.length && !s.copies.length) return [head('saves'), h('div', { class: 'stack lib' },
-    h('section', { class: 'panel state is-empty' }, icon('saves'), h('b', null, say('saves_none').replace(/[.。]$/, '')), h('p', { class: 'note' }, say('saves_copies_sub')), copyFailed(s)), keys)];
+    h('section', { class: 'panel state is-empty' }, icon('saves'), h('span', { class: 'eyebrow' }, here), h('b', null, say('saves_none').replace(/[.。]$/, '')), h('p', { class: 'note' }, say('saves_copies_sub')), copyFailed(s)), other, keys)];
   return [head('saves'), h('div', { class: 'stack lib' },
-    panel(null, null, partHead(say('saves_now'), s.slots.length > 0 && btn(say('saves_start_over'), () => savesDo('start_over', '', say('saves_q_start')), 'quiet')),
+    panel(null, null, partHead(`${say('saves_now')} \u00b7 ${here}`, s.slots.length > 0 && btn(say('saves_start_over'), () => savesDo('start_over', '', say('saves_q_start')), 'quiet')),
       s.slots.length ? h('div', { class: 'tw' }, h('table', null, s.slots.map((x) => h('tr', null, h('td', null, h('bdi', null, x.name)), h('td', { class: 'note' }, when(x.modified)), h('td', { class: 'r note' }, bytes(x.bytes)), h('td', { class: 'r' }, btn(say('yes_delete'), () => savesDo('delete_slot', x.id, say('saves_q_slot', x.name), true), 'quiet danger')))))) : h('p', { class: 'note' }, say('saves_none'))),
-    copiesPanel(s), keys)];
+    other, copiesPanel(s), keys)];
 };
 
 /** A folder: where it is, what is said of it, the ways to it, and what is done with it. */
@@ -2041,12 +2036,27 @@ PAGES.news = async () => {
     panel(say('news_local'), null, h('ul', { class: 'checks' }, ['news_l7', 'news_l1', 'news_l2', 'news_l3', 'news_l4', 'news_l5', 'news_l6'].map((k) => h('li', { class: k === 'news_l6' ? 'info-c' : 'ok-c' }, icon(k === 'news_l6' ? 'info' : 'ok'), h('span', null, say(k)))))))];
 };
 
+/** What Discord shows of SUSPECT NATIVE, which this launcher tells it. Classic has its own option, and does it itself. */
+const discordRow = () => optionRow(say('o_discord_presence'), say('s_discord_sub'), h('input', { type: 'checkbox', class: 'switch', checked: S.boot.native_discord, 'data-focus': 'native-discord', onchange: (e) => {
+  const now = e.target.checked;
+  return saveAndReload((c) => { c.native_discord = now; });
+} }));
+
 /** The add-ons as the player's own game files show them; nothing here checks a licence. */
 function addonsPanel() {
   const b = S.boot;
   const why = (a) => (a.state === 'installed' ? say('dlc_found_in', a.folder) : !b.game_ok && a.state === 'not_found' ? say('dlc_why_no_game') : say(`dlc_why_${a.state}`));
   const tag = (a) => h('span', { class: `tag ${a.state === 'installed' ? 'on' : ''}`, style: 'justify-self:end' }, say(a.state === 'installed' ? 'dlc_installed' : 'dlc_not_detected'));
-  return panel(say('dlc_title'), say('dlc_sub'), b.addons.map((a) => optionRow(say(`dlc_${a.key}`), why(a), tag(a))),
+  // SUSPECT NATIVE's have a switch here, kept apart from Classic's file: that engine may not be on this PC.
+  const native = nativeOn();
+  const on = (a) => b.native_addons.includes(a.key);
+  const owned = OPTION_TEXT['addons.ultimate_edition'][spanish() ? 2 : 1];
+  const note = (a) => (!native ? why(a) : a.state !== 'installed' ? `${why(a)} ${owned}` : on(a) ? why(a) : owned);
+  const pick = (a) => h('input', { type: 'checkbox', class: 'switch', checked: on(a), disabled: gameBusy(), 'data-focus': `dlc-${a.key}`, onchange: (e) => {
+    const now = e.target.checked;
+    return saveAndReload((c) => { c.native_addons = { ...c.native_addons, [a.key]: now }; });
+  } });
+  return panel(say('dlc_title'), say('dlc_sub'), b.addons.map((a) => optionRow(say(`dlc_${a.key}`), note(a), native ? pick(a) : tag(a))),
     h('p', { class: 'note', style: 'margin-top:12px' }, say('dlc_licence')));
 }
 
@@ -2077,7 +2087,7 @@ const languageSelect = (attrs) => h('select', { ...attrs, onchange: async (event
   h('option', { value: code, selected: code === (cfg().lang || ''), dir: 'auto', lang: code || lang }, name)));
 
 const launcherPanel = () => panel(say('s_launcher'), null, optionRow(say('s_language'), null, languageSelect({ id: 'launcher-language' })),
-  optionRow(say('s_game'), cfg().game_dir || say('s_game_none'), btn(say('choose'), chooseGame)), !toml() && !nativeOn() && toggle('skip_intro', 's_skip'), toggle('close_to_game', 's_min'), S.boot.updates_configured && toggle('check_updates', 's_updates'),
+  optionRow(say('s_game'), cfg().game_dir || say('s_game_none'), btn(say('choose'), chooseGame)), !toml() && !nativeOn() && toggle('skip_intro', 's_skip'), toggle('close_to_game', 's_min'), nativeOn() && discordRow(), S.boot.updates_configured && toggle('check_updates', 's_updates'),
   // How the window itself looks and moves: the launcher's own, kept with its settings.
   toggle('intro', 's_intro', 's_intro_t'), toggle('reduced_motion', 's_motion', 's_motion_t'),
   optionRow(say('s_quality'), say('s_quality_t'), choice(cfg().ui_quality || 'auto', ['auto', 'full', 'light'], (v) => say(`uiq_${v}`), (v) => saveAndReload((c) => { c.ui_quality = v; }), null)));

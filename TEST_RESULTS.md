@@ -1,4 +1,21 @@
-**Windows v3.0.0** · [Setup](docs/v3.0.0/release/README.txt) · [Changes](docs/v3.0.0/release/notes.md) · [Español](docs/v3.0.0/release/notas.md)
+**Windows v3.0.1** · [Setup](docs/v3.0.1/release/README.txt) · [Changes](docs/v3.0.1/release/notes.md) · [Español](docs/v3.0.1/release/notas.md)
+
+## v3.0.1
+
+Suspect Classic is the same file as in 3.0.0, and its results are below. The automatic tests of the launcher pass: 565, with no failure. Another 10 are not run by themselves. No frame rate was measured.
+
+These were done in the game on December 27, 2026, on our one PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB.
+
+| What | Result |
+| --- | --- |
+| Suspect Native: update from 3.0.0 | From the launcher's window. The game was not prepared again, the 3,365 textures of earlier runs were used, and what had been chosen was kept. |
+| Saved games from Classic to Native, and from Native to Classic | A game well into the story, both ways. The files were byte for byte the same after the copy, and each engine loaded it at the same point. |
+| The character's skin in that saved game | Not drawn, in either engine. Suspect Native 3.0.0 does the same with it, without mods, without add-ons and with Ray Reconstruction off. The cause is not known. A new game, with Lucia, was drawn whole. |
+| Copies of Native's saved games | One was made after each session. |
+| Add-ons with Suspect Native | With the switch on, the game asked for Ultimate Edition and was told that it is owned. With it off, that it is not. Whether its content shows was not checked. |
+| A mod from a ZIP | Added in the launcher and loaded by Suspect Native. |
+| Discord with Suspect Native | Discord took the game's name, the engine and the picture. |
+| Vibration of Xbox controllers | Checked against the game's own program, with a test. Nobody has tried it with the controller in the hand. |
 
 ## v3.0.0
 

@@ -2048,10 +2048,10 @@ mod tests {
         );
         let native = format!(
             "steps done\n\
-             2026-12-27T02:00:00.000000Z  INFO darner_pc::mods: mods: folders read: {}\n\
-             2026-12-27T02:00:00.000000Z  WARN darner_pc::mods: mod failed to load mod_name=My Mod path={} error=193\n\
-             2026-12-27T02:00:00.000000Z  INFO darner_pc::mods: mod loaded mod_name=bad path={}\n\
-             2026-12-27T02:00:00.000000Z  INFO darner_pc::mods: mod left to its plugin host mod_name=left path={} host={}\n",
+             2026-12-27T02:00:00.000000Z  INFO suspect_pc::mods: mods: folders read: {}\n\
+             2026-12-27T02:00:00.000000Z  WARN suspect_pc::mods: mod failed to load mod_name=My Mod path={} error=193\n\
+             2026-12-27T02:00:00.000000Z  INFO suspect_pc::mods: mod loaded mod_name=bad path={}\n\
+             2026-12-27T02:00:00.000000Z  INFO suspect_pc::mods: mod left to its plugin host mod_name=left path={} host={}\n",
             home.mods().display(), masked("MY MOD.asi").replace("mods", "Mods"), masked("bad.dll"), masked("left.asi"), masked("ViceHook.dll")
         );
         let later = |path: &Path, s: u64| fs::File::options().append(true).open(path).unwrap().set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(s)).unwrap();

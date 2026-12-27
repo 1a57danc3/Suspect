@@ -5,7 +5,7 @@
 //! processor and the RAM. Read with Windows' own APIs, read-only; nothing is sent anywhere.
 //!
 //! Two engines, two answers ([`Features::classic`], [`Features::native`]): the Classic engine (`victory-suspect.exe`)
-//! is for NVIDIA's cards, Darner Native asks for what a card can do and not for who made it. Neither answer depends
+//! is for NVIDIA's cards, Suspect Native asks for what a card can do and not for who made it. Neither answer depends
 //! on the other.
 
 use serde::Serialize;
@@ -196,7 +196,7 @@ pub struct Card {
     /// Enhanced barriers. `None`: Windows' own Direct3D is too old to be asked (Windows 10), so neither this nor
     /// the highest shader model is the card's last word: an engine brings a newer Direct3D of its own.
     pub enhanced_barriers: Option<bool>,
-    /// The processor writes the card's memory in place (GPU upload heaps, which need Resizable BAR). Darner Native
+    /// The processor writes the card's memory in place (GPU upload heaps, which need Resizable BAR). Suspect Native
     /// runs without, by copies: never a reason to stop.
     pub rebar: bool,
 }
@@ -209,7 +209,7 @@ pub struct Features {
     pub verdict: &'static str,
     /// Whether the Classic engine runs here: "ok", or why not ([`classic_verdict`]).
     pub classic: &'static str,
-    /// Whether Darner Native runs here: "ok", or why not ([`native_verdict`]).
+    /// Whether Suspect Native runs here: "ok", or why not ([`native_verdict`]).
     pub native: &'static str,
     /// What each engine does on the card it would draw with ([`classic_can`], [`native_can`]); empty where it
     /// does not run. Ids: "dlss_sr", "dlaa", "ray_reconstruction", "reflex", "dlss_fg", "dlss_mfg", "fsr_sr",
@@ -237,7 +237,7 @@ pub struct Features {
 pub struct Pc {
     /// The card the Classic engine will use: the dedicated NVIDIA one with the most memory. Only ever NVIDIA's.
     pub card: Option<Card>,
-    /// The card Darner Native would draw with, of any maker ([`pick_native`]): the same as `card` on most PCs with
+    /// The card Suspect Native would draw with, of any maker ([`pick_native`]): the same as `card` on most PCs with
     /// an NVIDIA card, and there on a PC without one. It stays among `others` when it is not `card`.
     pub native_card: Option<Card>,
     pub others: Vec<Card>,
@@ -260,7 +260,7 @@ pub struct Pc {
 }
 
 impl Pc {
-    /// The card an engine draws with: Darner Native's (`native`) or the Classic engine's.
+    /// The card an engine draws with: Suspect Native's (`native`) or the Classic engine's.
     pub fn card_for(&self, native: bool) -> Option<&Card> {
         if native { self.native_card.as_ref() } else { self.card.as_ref() }
     }
@@ -276,10 +276,10 @@ pub fn pick(cards: &[Card]) -> Option<usize> {
     cards.iter().enumerate().filter(|(_, c)| c.vendor == NVIDIA).max_by_key(|(i, c)| (c.vram_mb, std::cmp::Reverse(*i))).map(|(i, _)| i)
 }
 
-/// The card Darner Native would draw with, as it chooses itself (Darner v2026.12.25.01,
+/// The card Suspect Native would draw with, as it chooses itself (Darner v2026.12.25.01,
 /// `native/crates/darner-pc/src/render/card.rs`, `cards` and `make`): the first that can do all it asks, in the
 /// order Windows gives a game its cards in, whoever made it. Where none can, the first of that order, so that what
-/// it lacks can be said. A card the player chose inside Darner (`DARNER_ADAPTER`) is not known here.
+/// it lacks can be said. A card the player chose inside Darner (`SUSPECT_NATIVE_ADAPTER`) is not known here.
 pub fn pick_native(cards: &[Card]) -> Option<usize> {
     cards.iter().enumerate().min_by_key(|(i, c)| (native_verdict(Some(*c)) != "ok", c.preference, *i)).map(|(i, _)| i)
 }
@@ -312,7 +312,7 @@ pub fn classic_verdict(card: Option<&Card>, any: bool) -> &'static str {
     }
 }
 
-/// Whether Darner Native runs on a card: "ok", or the first reason it does not. These are its own five questions
+/// Whether Suspect Native runs on a card: "ok", or the first reason it does not. These are its own five questions
 /// (Darner v2026.12.25.01, `native/crates/darner-pc/src/render/card.rs`, `Can::lacks`, and the same in
 /// `apps/darner/src/native/card.rs`), asked of a device of feature level 12_0, with no maker named anywhere:
 ///
@@ -376,7 +376,7 @@ pub fn classic_can(c: &Card, hags: Option<bool>) -> Vec<&'static str> {
     can
 }
 
-/// What Darner Native does on a card it runs on (Darner v2026.12.25.01, `native/crates/darner-pc/src`): DLSS on
+/// What Suspect Native does on a card it runs on (Darner v2026.12.25.01, `native/crates/darner-pc/src`): DLSS on
 /// RTX cards and FSR on any card as upscalers (`panels/f1/base/settings.rs`, `upscaler`), DLSS's frame generation
 /// on RTX 40 and 50 and FSR's at 2x on any card (`frame_generator`, `render/generate.rs`), Reflex on NVIDIA's
 /// alone (`render/reflex.rs`), ray tracing from DXR 1.1 on (`render/card.rs`, `traces`) and Ray Reconstruction
@@ -403,7 +403,7 @@ pub fn features(card: Option<&Card>, hags: Option<bool>) -> Features {
     verdicts(card, card, hags)
 }
 
-/// `classic`: the Classic engine's card ([`pick`]); `native`: Darner Native's ([`pick_native`]). The fields from
+/// `classic`: the Classic engine's card ([`pick`]); `native`: Suspect Native's ([`pick_native`]). The fields from
 /// before 3.0.0 (`dlss` to `neural_rendering`) are the Classic engine's on its card, as they were.
 pub fn verdicts(classic: Option<&Card>, native: Option<&Card>, hags: Option<bool>) -> Features {
     let (runs, runs_native) = (classic_verdict(classic, native.is_some()), native_verdict(native));
@@ -543,7 +543,7 @@ unsafe fn ask<T: Copy>(device: &ID3D12Device, feature: D3D12_FEATURE, mut data: 
 
 /// Fills in what Direct3D 12 says of the card (a device is made and dropped at once).
 const WINDOWS_NT: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
-/// The first Windows whose own Direct3D 12 answers for what Darner Native asks of a card.
+/// The first Windows whose own Direct3D 12 answers for what Suspect Native asks of a card.
 pub const WINDOWS_24H2: u32 = 26100;
 
 fn windows_build() -> u32 {

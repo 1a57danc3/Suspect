@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! What is looked at before PLAY, from facts read on this PC alone. Only what cannot work stops a
 //! start: the game already runs, there is no card the engine that is to start can run on (the Classic
-//! engine: one of NVIDIA's; Darner Native: any card that can do what it asks), no engine, or the
+//! engine: one of NVIDIA's; Suspect Native: any card that can do what it asks), no engine, or the
 //! game folder lacks a file the game cannot start without. The rest is said and the player decides.
 
 use crate::engine::Installed;
@@ -55,7 +55,7 @@ pub fn checks(f: &Facts) -> Vec<Check> {
     checks_for(f, false)
 }
 
-/// The checks for a start with one engine: Darner Native (`native`) or the Classic one. Each is asked about its own
+/// The checks for a start with one engine: Suspect Native (`native`) or the Classic one. Each is asked about its own
 /// card ([`Pc::card_for`]) and stopped by its own answer alone ([`Pc::verdict_for`]): a PC without an NVIDIA card is
 /// told so for the Classic engine, and nothing of the kind for Native.
 ///
@@ -121,7 +121,7 @@ pub fn checks_for(f: &Facts, native: bool) -> Vec<Check> {
     if let Some(c) = card.filter(|c| c.budget_mb > 0 && c.budget_mb * 100 < c.vram_mb * 75) {
         say("vram_taken", "warn", c.budget_mb.to_string());
     }
-    // What Darner Native says of its card itself and goes on with. Never more than a warning.
+    // What Suspect Native says of its card itself and goes on with. Never more than a warning.
     if let Some(c) = card.filter(|_| native && f.pc.features.native == "ok") {
         // It copies what the processor writes to the card instead, which is slower (Darner, `render/card.rs`, `make`).
         // (Before Windows 11 24H2 its Direct3D cannot say, and "no" there is not of the card's firmware.)

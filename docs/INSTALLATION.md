@@ -8,14 +8,14 @@
 
 ## Choose your download
 
-| File in [v3.0.0](https://github.com/DKSus17/Suspect/releases/tag/v3.0.0) | When to use it |
+| File in [v3.0.1](https://github.com/DKSus17/Suspect/releases/tag/v3.0.1) | When to use it |
 | --- | --- |
-| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Launcher.exe) | Start here if this is a new installation. The launcher downloads the engine you choose, Suspect Native or Suspect Classic. |
-| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) | The same launcher, byte for byte, under the name it had up to 2.4.0. Use it to [replace an earlier launcher by hand](#upgrade-or-switch-engines). It is also the file that the launchers of 2.x download to update themselves. |
-| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Only to install Suspect Classic by hand. It is about 380 MB. Do not extract it. |
-| `Suspect-Native-3.0.0.exe` | Suspect Native 3.0.0, a modified version of another free project (GPL-3.0-or-later, [credits](../README.md#license-and-notices)), with Suspect's identity. The launcher downloads it, checks it and puts it in its place by itself. |
-| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/SHA256SUMS.txt) | To check that a download is the published file. |
-| Archives ending in `-source.zip` or `-licenses.zip` | To read or build the source and review the licenses: `Suspect-v3.0.0-source.zip` and `Suspect-v3.0.0-licenses.zip`. `Suspect-Native-3.0.0-source.zip` is the source of Suspect Native, apart from ours. They cannot be installed as engines. |
+| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/Suspect-Launcher.exe) | Start here if this is a new installation. The launcher downloads the engine you choose, Suspect Native or Suspect Classic. |
+| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe) | The same launcher, byte for byte, under the name it had up to 2.4.0. Use it to [replace an earlier launcher by hand](#upgrade-or-switch-engines). It is also the file that the launchers of 2.x download to update themselves. |
+| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/Suspect-Classic-3.0.0.zip) | Only to install Suspect Classic by hand. It is about 380 MB. Do not extract it. |
+| `Suspect-Native-3.0.1.exe` | Suspect Native 3.0.1, a modified version of another free project (GPL-3.0-or-later, [credits](../README.md#license-and-notices)), with Suspect's identity. The launcher downloads it, checks it and puts it in its place by itself. |
+| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/SHA256SUMS.txt) | To check that a download is the published file. |
+| Archives ending in `-source.zip` or `-licenses.zip` | To read or build the source and review the licenses: `Suspect-v3.0.1-source.zip` and `Suspect-v3.0.1-licenses.zip`. `Suspect-Native-3.0.1-source.zip` is the source of Suspect Native, apart from ours. They cannot be installed as engines. |
 
 The files of the versions up to 2.4.0 keep the names they were published with, such as `VIctory-Suspect-Engine-2.4.0.zip`.
 
@@ -115,7 +115,7 @@ First make a copy in **Library → Saved games → Make a copy**.
 
 **From v1.2.0 or newer.** Update the launcher first. After it restarts, open **Library → Versions**, install the Classic engine and check that **v3.0.0** says **In use**, or install Suspect Native, or both. Everything of Classic stays: its versions, settings, saved games, your own mods, caches and session history. The mods that the 2.x launcher put in, like the menu on Insert, [do not come with the 3.0.0 engine](#if-you-had-the-mods-of-the-2x-launcher).
 
-**From an earlier version, or by hand.** Close the game and the launcher, replace `VIctory-Suspect-Launcher.exe` with the [file of that same name](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) and install your engine in **Library → Versions**. Your shortcuts, your pins and your Steam entry go on working, because the file keeps its name. `Suspect-Launcher.exe` is the same program for new installations. If you put it beside an earlier `VIctory-Suspect-Launcher.exe`, the launcher says so and offers to replace that one with this version, because your shortcuts and Steam may still open the earlier one.
+**From an earlier version, or by hand.** Close the game and the launcher, replace `VIctory-Suspect-Launcher.exe` with the [file of that same name](https://github.com/DKSus17/Suspect/releases/download/v3.0.1/VIctory-Suspect-Launcher.exe) and install your engine in **Library → Versions**. Your shortcuts, your pins and your Steam entry go on working, because the file keeps its name. `Suspect-Launcher.exe` is the same program for new installations. If you put it beside an earlier `VIctory-Suspect-Launcher.exe`, the launcher says so and offers to replace that one with this version, because your shortcuts and Steam may still open the earlier one.
 
 - Keep your data folder. It has your saves, your settings and your shaders.
 - If you come from 1.x, check your keys in F10. The launcher can [bring back the ones you had](FAQ.md#my-keys-changed-after-updating-from-1x-how-do-i-get-them-back).
@@ -137,7 +137,7 @@ Since 3.0.0 the project is called Suspect, and its folder and its programs have 
 
 **To go back to a 2.x launcher**, close the game and the 3.x launcher first: a 2.x launcher does not know when a 3.0 game is running. Then either rename `%LOCALAPPDATA%\Suspect` to `VIctorySuspect`, or set the environment variable `VICTORY_SUSPECT_HOME` to the full path of `%LOCALAPPDATA%\Suspect`. A 2.x launcher does not install 3.0 engines.
 
-**To change engine**, choose the other one on the first page or in **Library → Versions**. Each engine keeps its own files, caches, settings and saved games. Native starts with no saved games: **Library → Saved games** offers to copy Classic's to it while it has none, so nothing is written over.
+**To change engine**, choose the other one on the first page or in **Library → Versions**. Each engine keeps its own files, caches, settings and saved games. **Library → Saved games** can bring those of the other engine, in both directions: the ones it replaces are copied first.
 
 ---
 

@@ -6,10 +6,10 @@
 //! `native\` beside itself), starts the game's own program `native\suspect-native.exe` without pipes and ends some ten seconds
 //! after the game began. The game may start itself again from its menu, and what was not compiled before play is made
 //! by `suspect-native.exe native-later` once the game is closed. So a session here lasts while a program runs from
-//! `native\suspect-native.exe` that no helper of Darner's started, and not while the program we started does.
+//! `native\suspect-native.exe` that no helper of its own started, and not while the program we started does.
 //!
 //! Everything of Native lies in `<home>\native`: the program, what it makes, and its own data, cache and logs
-//! (`home\`, given as `DARNER_HOME`), apart from Classic's. Its switches are `DARNER_*`; none is taken from the PC's
+//! (`home\`, given as `SUSPECT_NATIVE_HOME`), apart from Classic's. Its switches are `SUSPECT_NATIVE_*`; none is taken from the PC's
 //! own environment. The way a launcher hands a start on and tells how far it is was first done for this engine by
 //! Polka (`native/apps/game/src/polka_core.rs`).
 
@@ -23,14 +23,19 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+use suspect_settings_core::toml::{UnifiedDoc, UnifiedValue};
 
 pub const NATIVE: &str = "native";
 pub const CLASSIC: &str = "classic";
 /// Native's program, and the name of the game's program it makes (its `PROGRAM`).
 const STARTER: &str = "suspect-native.exe";
-/// What both were called before: in the builds of 3.0.0 before it had this name, and Darner's own. An install of
+/// What both were called before: in the builds of 3.0.0 before it had this name, and its own. An install of
 /// then is one to replace, not none.
 const STARTER_BEFORE: [&str; 2] = ["victory-suspect-native.exe", "darner.exe"];
+/// The first with the switches a start gives (`plan`): one before it would not find its own folders by them.
+const FIRST: &str = "v3.0.1";
+/// Two of the files one before it made beside the game's program, which have other names now.
+const PARTS_BEFORE: [&str; 2] = ["darner_native.dll", "darner-native.exe"];
 const NOTE: &str = "suspect-native.json";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// How long a game that started itself again (F1's restart) may take to be there once the one before is gone.
@@ -44,17 +49,17 @@ fn starter(home: &Home) -> PathBuf {
     dir(home).join(STARTER)
 }
 
-/// The game's own program, which Darner makes from the player's copy.
+/// The game's own program, which Native makes from the player's copy.
 fn program(home: &Home) -> PathBuf {
     dir(home).join(NATIVE).join(STARTER)
 }
 
-/// Darner's folder: its data (saved games, settings), cache and logs.
-pub fn darner_home(home: &Home) -> PathBuf {
+/// Native's folder: its data (saved games, settings), cache and logs.
+pub fn native_home(home: &Home) -> PathBuf {
     dir(home).join("home")
 }
 
-/// What the launcher wrote beside Darner's program when it put it there.
+/// What the launcher wrote beside Native's program when it put it there.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct Note {
@@ -62,25 +67,34 @@ pub struct Note {
     pub version: String,
     pub exe_sha256: String,
     pub installed: u64,
-    /// The program there is the one from before it had our name: no start runs it, and [`install`] replaces it.
+    /// The program there is from before [`FIRST`]: no start runs it, and [`install`] replaces it.
     /// Never written down.
     #[serde(skip)]
     pub old: bool,
 }
 
 pub fn installed(home: &Home) -> Option<Note> {
-    let old = !starter(home).is_file();
-    (!old || STARTER_BEFORE.iter().any(|before| dir(home).join(before).is_file())).then(|| Note { old, ..std::fs::read(dir(home).join(NOTE)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default() })
+    let ours = starter(home).is_file();
+    (ours || STARTER_BEFORE.iter().any(|before| dir(home).join(before).is_file())).then(|| {
+        let note: Note = std::fs::read(dir(home).join(NOTE)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        Note { old: !ours || too_old(&note.version), ..note }
+    })
+}
+
+/// Whether the release `tag` is from before [`FIRST`].
+pub fn too_old(tag: &str) -> bool {
+    let key = engine::version_key(tag);
+    key.0 >= 2000 || key < engine::version_key(FIRST)
 }
 
 /// Whether an install noted as `noted` is no later than the release `tag`. The builds of 3.0.0 before it had a number of
-/// ours were noted by the date of the Darner they are made from (`v2026.12.25.01`): earlier than any number.
+/// ours were noted by the date of the Native they are made from (`v2026.12.25.01`): earlier than any number.
 pub fn no_later_than(noted: &str, tag: &str) -> bool {
     let noted = engine::version_key(noted);
     noted.0 >= 2000 || noted <= engine::version_key(tag)
 }
 
-/// The program a start runs: the one with our name.
+/// The program a start runs: [`FIRST`] or a later one.
 fn usable(home: &Home) -> Result<Note, String> {
     match installed(home) {
         Some(note) if note.old => Err("native:old_engine".into()),
@@ -89,12 +103,12 @@ fn usable(home: &Home) -> Result<Note, String> {
     }
 }
 
-/// Puts a `suspect-native.exe` in Native's place, whole or not at all, and notes which it is. What Darner made beside the one
+/// Puts a `suspect-native.exe` in Native's place, whole or not at all, and notes which it is. What Native made beside the one
 /// before stays: it makes again only what another version needs. So does all of `home\` (saved games, settings, cache
 /// and logs), also of an install from before the program had our name.
 pub fn install(home: &Home, from: &Path, version: &str) -> Result<Note, String> {
     use sha2::Digest;
-    // Darner's own helper may still run from this very file, making pipelines behind a closed game: it is told to
+    // its own helper may still run from this very file, making pipelines behind a closed game: it is told to
     // stop, and a file that is still in use is not written over.
     stop_later(home);
     if running() || compiling(home) {
@@ -107,12 +121,30 @@ pub fn install(home: &Home, from: &Path, version: &str) -> Result<Note, String> 
     std::fs::create_dir_all(dir(home)).map_err(|e| e.to_string())?;
     home::write_atomic(&starter(home), &bytes)?;
     // (Before it had this name, both programs were called so.)
-    for old in STARTER_BEFORE.iter().flat_map(|before| [dir(home).join(before), dir(home).join(NATIVE).join(before)]) {
+    for old in STARTER_BEFORE.iter().flat_map(|before| [dir(home).join(before), dir(home).join(NATIVE).join(before)]).chain(PARTS_BEFORE.map(|part| dir(home).join(NATIVE).join(part))) {
         let _ = std::fs::remove_file(old);
     }
+    choices_of_before(home);
     let note = Note { version: version.into(), exe_sha256: hex::encode(sha2::Sha256::digest(&bytes)), installed: home::now(), old: false };
     home::write_atomic(&dir(home).join(NOTE), serde_json::to_string(&note).map_err(|e| e.to_string())?.as_bytes())?;
     Ok(note)
+}
+
+/// What was chosen by the name a choice had before [`FIRST`] (`fg_backend = darner`) stays chosen by the one it has now.
+fn choices_of_before(home: &Home) {
+    let own = native_home(home);
+    for folder in [own.join("data").join(engine::TITLE), own.join("data"), own] {
+        for file in std::fs::read_dir(folder).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "ini")) {
+            let Ok(text) = std::fs::read_to_string(&file) else { continue };
+            let now: String = text.split_inclusive('\n').map(|line| match line.split_once('=') {
+                Some((key, value)) if value.trim() == "darner" => format!("{key}={}", value.replace("darner", "suspect")),
+                _ => line.to_string(),
+            }).collect();
+            if now != text {
+                let _ = home::write_atomic(&file, now.as_bytes());
+            }
+        }
+    }
 }
 
 // ---- which engine ----
@@ -127,7 +159,7 @@ pub struct Info {
     pub gpu: String,
     /// A release to install, or a newer one than the one here, is known (lib.rs says).
     pub offered: bool,
-    /// Installed, but the program from before it had our name: to be replaced before it plays (`native_update`).
+    /// Installed, but from before [`FIRST`]: to be replaced before it plays (`native_update`).
     pub old: bool,
 }
 
@@ -173,9 +205,9 @@ pub fn active(home: &Home, cfg: &Config, pc: &Pc) -> &'static str {
 
 // ---- a start ----
 
-/// What Darner's own fetch leaves, all of which have to be there for Darner to take the folder (`nvidia_files.rs` and
+/// What its own fetch leaves, all of which have to be there for Native to take the folder (`nvidia_files.rs` and
 /// `fsr_files.rs` of its `render`, `FETCHED`): a fetch that was cut leaves some, and is asked for again.
-/// (Ray Reconstruction's is ours to ask for: a fetch from before Darner fetched it lacks it.)
+/// (Ray Reconstruction's is ours to ask for: a fetch from before Native fetched it lacks it.)
 const FETCHED_NVIDIA: [&str; 9] = ["sl.interposer.dll", "sl.common.dll", "sl.dlss.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll", "nvngx_dlss.dll", "nvngx_dlssg.dll", "nvngx_dlssd.dll"];
 const FETCHED_AMD: [&str; 3] = ["amd_fidelityfx_loader_dx12.dll", "amd_fidelityfx_upscaler_dx12.dll", "amd_fidelityfx_framegeneration_dx12.dll"];
 
@@ -199,26 +231,52 @@ pub fn lend(home: &Home, pc: &Pc) {
 /// Ray Reconstruction is on in a new install on an RTX card that has its file, as in Classic: the one line of Native's own
 /// settings, while there is no such file. What it lacks Native has at its default, and the player's file is never touched.
 fn first_settings(home: &Home, pc: &Pc) {
-    let file = save_places(home).1.join("settings.ini");
+    let file = saves(home).saves.with_file_name("settings.ini");
     if pc.card.as_ref().is_some_and(|c| c.arch.rtx()) && lent(home).join("dlss").join("nvngx_dlssd.dll").is_file() && !file.exists() {
         let _ = home::write_atomic(&file, b"[picture]\nray_reconstruction = on\n");
     }
 }
 
-/// NVIDIA's files that this launcher has (Streamline 2.14.16, the release Darner fetches itself), lent or in a Classic
+/// NVIDIA's files that this launcher has (Streamline 2.14.16, the release Native fetches itself), lent or in a Classic
 /// version: the folder of the DLSS models and Streamline's.
 fn nvidia_files(home: &Home) -> Option<(PathBuf, Option<PathBuf>)> {
     std::iter::once(lent(home)).chain(engine::installed(home).into_iter().map(|i| home.versions().join(i.tag))).find(|v| v.join("dlss").join("nvngx_dlss.dll").is_file()).map(|v| {
         let streamline = v.join("streamline");
-        // Darner takes a named folder only whole (`render/streamline.rs`): one with a part missing turns frame
+        // Native takes a named folder only whole (`render/streamline.rs`): one with a part missing turns frame
         // generation off instead of looking further.
         let whole = ["sl.interposer.dll", "sl.common.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll", "nvngx_dlssg.dll"].iter().all(|f| streamline.join(f).is_file());
         (v.join("dlss"), whole.then_some(streamline))
     })
 }
 
+/// The add-ons (`addons.rs`) that are on for Native: as said for it, or else as Classic has them, where one whose package is in
+/// the player's game files is on by itself. Never one neither found nor turned on.
+pub fn addons_on(home: &Home, cfg: &Config) -> Vec<&'static str> {
+    addons_in(&crate::carry::addons_said(home, cfg), cfg)
+}
+
+fn addons_in(doc: &UnifiedDoc, cfg: &Config) -> Vec<&'static str> {
+    let classic = |key: &str| crate::carry::addon_key(key).and_then(|k| doc.get("addons", k)?.as_bool()).unwrap_or(false);
+    crate::addons::KNOWN.iter().map(|k| k.0).filter(|key| cfg.native_addons.get(*key).copied().unwrap_or_else(|| classic(key))).collect()
+}
+
+/// Their store ids, and those of others the player gave Classic (`extra_ids`).
+fn owned_addons(home: &Home, cfg: &Config) -> Vec<String> {
+    let doc = crate::carry::addons_said(home, cfg);
+    let on = addons_in(&doc, cfg);
+    let mut ids: Vec<String> = crate::addons::KNOWN.iter().filter(|k| on.contains(&k.0)).filter_map(|k| k.1.map(str::to_string)).collect();
+    if let Some(UnifiedValue::Array(more)) = doc.get("addons", "extra_ids") {
+        ids.extend(more.iter().filter_map(|id| id.as_str()).map(str::trim).filter(|id| !id.is_empty()).map(str::to_string));
+    }
+    ids
+}
+/// Whether Discord is told of Native: as said for it, or else as Classic has it (on, until it is turned off there).
+pub fn discord_on(home: &Home, cfg: &Config) -> bool {
+    cfg.native_discord.unwrap_or_else(|| crate::carry::document(home, cfg).ok().and_then(|doc| doc.get("suspect", "discord_presence").map(|v| v.as_bool() != Some(false) && v.as_str() != Some("off"))).unwrap_or(true))
+}
+
 /// The start of Native with the player's choices. A start without a console cannot be asked whether NVIDIA's files
-/// may be fetched, so Darner only says that they are missing: it is given those this launcher has.
+/// may be fetched, so Native only says that they are missing: it is given those this launcher has.
 pub fn plan(home: &Home, cfg: &Config, pc: &Pc) -> Result<Start, String> {
     let note = usable(home)?;
     let game = Path::new(&cfg.game_dir).join(GAME_EXE);
@@ -230,37 +288,41 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc) -> Result<Start, String> {
     if !console.is_empty() {
         args.extend(["--console".to_string(), console.to_string()]);
     }
-    let dhome = darner_home(home);
+    let dhome = native_home(home);
     let mut env = BTreeMap::new();
-    env.insert("DARNER_HOME".to_string(), dhome.display().to_string());
-    env.insert("DARNER_GAME_DIR".to_string(), cfg.game_dir.clone());
-    // Named, so that the cache folder a Darner of the player's own chose (`%LOCALAPPDATA%\darner\folders.txt`) is not ours.
-    env.insert("DARNER_CACHE_DIR".to_string(), dhome.join("cache-next").display().to_string());
+    env.insert("SUSPECT_NATIVE_HOME".to_string(), dhome.display().to_string());
+    env.insert("SUSPECT_NATIVE_GAME_DIR".to_string(), cfg.game_dir.clone());
+    // Named, so that what another install of it chose for this PC is not taken for ours.
+    env.insert("SUSPECT_NATIVE_CACHE_DIR".to_string(), dhome.join("cache-next").display().to_string());
     // This launcher says when there is a newer one.
-    env.insert("DARNER_UPDATE_CHECK".to_string(), "0".to_string());
+    env.insert("SUSPECT_NATIVE_UPDATE_CHECK".to_string(), "0".to_string());
     // And shows the work before the game itself: Native opens no window of its own for it, and takes "play now" and
     // "leave" by two files instead of its buttons (`play`).
-    env.insert("DARNER_PRELOAD_WINDOW".to_string(), "0".to_string());
-    // The folder of the Mods page. Named, so that the mods of a Darner of the player's own (`%LOCALAPPDATA%\darner\mods`)
-    // are not loaded too, which that page does not show.
-    env.insert("DARNER_MODS_DIR".to_string(), home.mods().display().to_string());
+    env.insert("SUSPECT_NATIVE_PRELOAD_WINDOW".to_string(), "0".to_string());
+    // The folder of the Mods page, and no other.
+    env.insert("SUSPECT_NATIVE_MODS_DIR".to_string(), home.mods().display().to_string());
     if !cfg.lang.is_empty() {
-        env.insert("DARNER_LANGUAGE".to_string(), cfg.lang.clone());
+        env.insert("SUSPECT_NATIVE_LANGUAGE".to_string(), cfg.lang.clone());
     }
     // Without a choice nothing is said, and Native's own menu decides. Both are said with one: what that menu kept would be
     // added to a choice said by half, and leave neither the keyboard nor the controller.
     let (keys, no_pads) = match cfg.native_controls.as_str() { "keys" => ("1", "1"), "pad" => ("0", "0"), _ => ("", "") };
     if !keys.is_empty() {
-        env.insert("DARNER_MNK".to_string(), keys.to_string());
-        env.insert("DARNER_NO_PADS".to_string(), no_pads.to_string());
+        env.insert("SUSPECT_NATIVE_MNK".to_string(), keys.to_string());
+        env.insert("SUSPECT_NATIVE_NO_PADS".to_string(), no_pads.to_string());
+    }
+    // Added to what the player turned on in Native's own menu. (Its `DLC_OWNED` would be in the place of that.)
+    let owned = owned_addons(home, cfg);
+    if !owned.is_empty() {
+        env.insert("SUSPECT_NATIVE_OWNED".to_string(), owned.join(","));
     }
     let fetched = whole(&dhome.join("nvidia-sdk").join("Streamline").join("bin").join("x64"), &FETCHED_NVIDIA);
     if pc.card.as_ref().is_some_and(|c| c.vendor == crate::gpu::NVIDIA) {
         // (Those lent go before a fetch: they have the DLSS 5 model too.)
         if let Some((models, streamline)) = nvidia_files(home).filter(|(models, _)| !fetched || models.starts_with(lent(home))) {
-            env.insert("DARNER_DLSS_PATH".to_string(), models.display().to_string());
+            env.insert("SUSPECT_NATIVE_DLSS_PATH".to_string(), models.display().to_string());
             if let Some(streamline) = streamline {
-                env.insert("DARNER_STREAMLINE_DIR".to_string(), streamline.display().to_string());
+                env.insert("SUSPECT_NATIVE_STREAMLINE_DIR".to_string(), streamline.display().to_string());
             }
         }
     }
@@ -284,8 +346,8 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc) -> Result<Start, String> {
     })
 }
 
-/// Microsoft's Direct3D runtime beside Darner's program, where its build carries none and none is there: the one a
-/// Classic version has (Darner takes it only if it is the version its game's program asks Windows for).
+/// Microsoft's Direct3D runtime beside Native's program, where its build carries none and none is there: the one a
+/// Classic version has (Native takes it only if it is the version its game's program asks Windows for).
 fn runtime(home: &Home) {
     let to = dir(home).join("D3D12").join("D3D12Core.dll");
     let from = || engine::installed(home).into_iter().map(|i| home.versions().join(i.tag).join("D3D12").join("D3D12Core.dll")).find(|f| f.is_file());
@@ -297,7 +359,7 @@ fn runtime(home: &Home) {
 /// Whether a start would first make the game's programs from the player's files (the long work of a first start).
 pub fn first_start(home: &Home) -> bool {
     let made = dir(home).join(NATIVE);
-    // (A pack Darner found damaged is made again.)
+    // (A pack Native found damaged is made again.)
     !made.join("render.pack").is_file() || made.join("render.pack.damaged").is_file()
 }
 
@@ -307,7 +369,7 @@ fn spawn(start: &Start, log: &Path) -> Result<Child, String> {
     let mut c = Command::new(&start.exe);
     for (k, _) in std::env::vars_os() {
         let name = k.to_string_lossy().to_ascii_uppercase();
-        if ["DARNER_", "HUSTLER_", "POLKA_"].iter().any(|p| name.starts_with(p)) {
+        if ["SUSPECT_NATIVE_", "HUSTLER_", "POLKA_"].iter().any(|p| name.starts_with(p)) {
             c.env_remove(&k);
         }
     }
@@ -321,8 +383,8 @@ fn spawn(start: &Start, log: &Path) -> Result<Child, String> {
     c.spawn().map_err(|e| format!("native:start_failed:{STARTER}: {e}"))
 }
 
-/// How far the work before the game is, in a line Darner prints for its own window:
-/// `step <step> <steps> <label> <done> <total>[ <made> <of>]` (`apps/darner/src/preload_ui.rs`, `step_line`). `done` of
+/// How far the work before the game is, in a line Native prints for its own window:
+/// `step <step> <steps> <label> <done> <total>[ <made> <of>]` (`apps/suspect/src/preload_ui.rs`, `step_line`). `done` of
 /// `total` is by what the work costs; the pipelines made and to make follow where it compiles some. The second answer
 /// is that work by its cost, which the step's pace is measured by ([`Pace`]).
 fn step_of(line: &str) -> Option<(Progress, (u64, u64))> {
@@ -340,7 +402,7 @@ fn step_of(line: &str) -> Option<(Progress, (u64, u64))> {
     Some((Progress { state: "preparing", stage, part: small(part), parts: small(parts), done: made, total: of, percent, engine: NATIVE, ..Progress::default() }, (done.min(total), total)))
 }
 
-/// The pace of the step Darner is at, measured by its own lines since it began (`rate.rs`): the work by what it costs
+/// The pace of the step Native is at, measured by its own lines since it began (`rate.rs`): the work by what it costs
 /// says how long the step still takes, the things it counts how many are made a second. Each step is timed alone and
 /// from nothing: the next one is work of another kind, and its time is not this one's.
 struct Pace {
@@ -374,49 +436,29 @@ pub fn play_now() {
     PLAY_NOW.store(true, Ordering::SeqCst);
 }
 
-/// Where Darner's start says its own log is (`log            <file>`): the game's is beside it, `<name>-native.log`.
+/// Where Native's start says its own log is (`log            <file>`): the game's is beside it, `<name>-native.log`.
 fn game_log_of(line: &str) -> Option<PathBuf> {
     let at = PathBuf::from(line.strip_prefix("log ")?.trim());
     let stem = at.file_stem()?.to_string_lossy().into_owned();
     (at.is_absolute() && at.extension().is_some_and(|e| e == "log")).then(|| at.with_file_name(format!("{stem}-native.log")))
 }
 
-/// Why a start did not come to the game: the last of what Darner said, in its own words. During `run` it writes
-/// everything to its standard output (`apps/darner/src/play_log.rs`); a failed preparation says `failed: <why>`.
+/// Why a start did not come to the game: the last of what Native said, in its own words. During `run` it writes
+/// everything to its standard output (`apps/suspect/src/play_log.rs`); a failed preparation says `failed: <why>`.
 fn why(log: &Path) -> String {
     let read = |at: &Path| std::fs::read(at).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
     let text = format!("{}\n{}", read(log), read(&engine::with_end(log, ".stdout.log")));
     let failed = text.lines().rev().find_map(|l| l.trim().strip_prefix("failed: ")).map(str::to_string);
     let mut last: Vec<&str> = text.lines().rev().map(str::trim).filter(|l| !l.is_empty()).take(4).collect();
     last.reverse();
-    let mut said = ours(&failed.unwrap_or_else(|| last.join(" ")));
+    let mut said = failed.unwrap_or_else(|| last.join(" "));
     if let Some((at, _)) = said.char_indices().nth(600) {
         said.truncate(at);
     }
     said
 }
 
-/// What Native says, as the player reads it: the program has our name, whatever a line of its own still calls it or
-/// a file of it. Its switches (`DARNER_*`) keep theirs: they are what one sets. The log keeps its own words.
-fn ours(said: &str) -> String {
-    const NAME: &str = "darner";
-    let mut out = String::with_capacity(said.len());
-    let mut from = 0;
-    for (at, _) in said.to_ascii_lowercase().match_indices(NAME) {
-        let (word, rest) = (&said[at..at + NAME.len()], &said[at + NAME.len()..]);
-        out.push_str(&said[from..at]);
-        out.push_str(match word {
-            "DARNER" if rest.starts_with('_') => word,
-            "DARNER" => "SUSPECT NATIVE",
-            "darner" => "suspect-native",
-            _ => "Suspect Native",
-        });
-        from = at + NAME.len();
-    }
-    out + &said[from..]
-}
-
-/// The game among the running programs: one from the game's program that no helper of Darner's started. `has` says
+/// The game among the running programs: one from the game's program that no helper of Native's started. `has` says
 /// whether a process is from a file. `starter` is the start we follow, whose own child the game is; the pipelines are
 /// compiled by that same program of the game, started by a helper (`suspect-native.exe native-prepare` before the game,
 /// `native-later` behind it), and a game that starts itself again is its own child. One of an install from before
@@ -448,6 +490,11 @@ impl Held {
         use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE};
         // SAFETY: a plain call; the handle is closed when this is dropped.
         unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE, false, id) }.ok().map(Held)
+    }
+
+    fn id(&self) -> u32 {
+        // SAFETY: our handle.
+        unsafe { windows::Win32::System::Threading::GetProcessId(self.0) }
     }
 
     fn file(&self) -> Option<PathBuf> {
@@ -496,7 +543,7 @@ pub(crate) fn running_among(home: &Home, all: &[Running]) -> bool {
     all.iter().any(named) && game_among(all, &has_file, &program(home), &starter(home), None).is_some()
 }
 
-/// Whether Darner is making pipelines behind a game that was closed: its helper (`suspect-native.exe native-later`) is still
+/// Whether Native is making pipelines behind a game that was closed: its helper (`suspect-native.exe native-later`) is still
 /// there while no start of ours is. The next start stops it itself. (Its lock file is not tried: a hold of ours, however
 /// short, would make a helper that starts just then believe another one has the work.)
 pub fn compiling(home: &Home) -> bool {
@@ -504,8 +551,8 @@ pub fn compiling(home: &Home) -> bool {
     engine::processes().iter().any(|p| named(p) && has_file(p.id, &dir(home).join(&p.name)))
 }
 
-/// Has that work behind a closed game stop, before the other engine's game starts on the same card: by Darner's own
-/// sign for it (`native\preparing.stop`, `apps/darner/src/native/prepare.rs`), which ends its compiler within seconds.
+/// Has that work behind a closed game stop, before the other engine's game starts on the same card: by its own
+/// sign for it (`native\preparing.stop`, `apps/suspect/src/native/prepare.rs`), which ends its compiler within seconds.
 /// What is made is kept, and the next start of Native goes on from there.
 pub fn stop_later(home: &Home) {
     if !compiling(home) {
@@ -521,7 +568,7 @@ pub fn stop_later(home: &Home) {
     }
 }
 
-/// NVIDIA's and AMD's own files, which are no part of Darner: whether each is where a start finds it.
+/// NVIDIA's and AMD's own files, which are no part of Native: whether each is where a start finds it.
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
 pub struct Files {
     pub dlss: bool,
@@ -531,7 +578,7 @@ pub struct Files {
 }
 
 pub fn files(home: &Home, arch: Arch) -> Files {
-    let dhome = darner_home(home);
+    let dhome = native_home(home);
     let beside = |folder: &str, file: &str| dir(home).join(folder).join(file).is_file();
     Files {
         dlss: whole(&dhome.join("nvidia-sdk").join("Streamline").join("bin").join("x64"), &FETCHED_NVIDIA) || beside("dlss", "nvngx_dlss.dll") || nvidia_files(home).is_some(),
@@ -540,7 +587,7 @@ pub fn files(home: &Home, arch: Arch) -> Files {
     }
 }
 
-/// Has Darner fetch NVIDIA's ("dlss") or AMD's ("fsr") files from their makers' own GitHub, with its checks (NVIDIA's
+/// Has Native fetch NVIDIA's ("dlss") or AMD's ("fsr") files from their makers' own GitHub, with its checks (NVIDIA's
 /// signature, the SHA-256 of AMD's tested copies): `suspect-native.exe get-dlss` / `get-fsr`. A start from a launcher cannot
 /// ask for them itself. Blocking; Cancel ends it.
 pub fn fetch(home: &Home, what: &str, arch: Arch) -> Result<Files, String> {
@@ -552,11 +599,11 @@ pub fn fetch(home: &Home, what: &str, arch: Arch) -> Result<Files, String> {
     let _busy = engine::Busy::take()?;
     let _ = engine::cancelled();
     let note = usable(home)?;
-    for folder in [home.logs(), darner_home(home)] {
+    for folder in [home.logs(), native_home(home)] {
         std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
     }
     let log = home.logs().join(engine::log_name("native-files.log"));
-    let env = BTreeMap::from([("DARNER_HOME".to_string(), darner_home(home).display().to_string())]);
+    let env = BTreeMap::from([("SUSPECT_NATIVE_HOME".to_string(), native_home(home).display().to_string())]);
     let start = Start { root: dir(home), exe: starter(home), exe_sha256: note.exe_sha256, env, args: vec![command.to_string()], ..Start::default() };
     let mut child = spawn(&start, &log)?;
     let status = loop {
@@ -577,47 +624,12 @@ pub fn fetch(home: &Home, what: &str, arch: Arch) -> Result<Files, String> {
     Ok(files(home, arch))
 }
 
-// ---- the saved games of Classic ----
+// ---- the saved games ----
 
-fn has_entries(folder: &Path) -> bool {
-    std::fs::read_dir(folder).is_ok_and(|mut all| all.next().is_some())
-}
-
-/// Classic's saved games and Native's place for them. Both engines keep the title's own save container in the same
-/// layout (`<data>\<title>\saves` and `storage`), which is how Darner's guide has saves of other ports brought over.
-fn save_places(home: &Home) -> (PathBuf, PathBuf) {
-    (home.data().join(engine::TITLE), darner_home(home).join("data").join(engine::TITLE))
-}
-
-/// Whether Classic has saved games and Native none yet: only then can they be brought over.
-pub fn saves_to_bring(home: &Home) -> bool {
-    let (from, to) = save_places(home);
-    has_entries(&from.join("saves")) && !has_entries(&to.join("saves"))
-}
-
-/// Copies Classic's saved games to Native, which has none yet. Classic's are only read and stay as they are; nothing of
-/// Native's is written over, because there is nothing there. Only when the player asks.
-pub fn bring_saves(home: &Home) -> Result<(), String> {
-    if engine::busy() || !engine::running_game().is_empty() {
-        return Err("running".into());
-    }
-    if !saves_to_bring(home) {
-        return Err("native:no_saves_to_bring".into());
-    }
-    let (from, to) = save_places(home);
-    // Whole or not at all: beside its place first.
-    let part = to.with_extension("bringing");
-    let _ = std::fs::remove_dir_all(&part);
-    let copied = ["saves", "storage"].iter().filter(|name| from.join(name).is_dir() && !has_entries(&to.join(name))).try_for_each(|name| crate::update::copy_tree(&from.join(name), &part.join(name)));
-    let placed = copied.and_then(|()| {
-        std::fs::create_dir_all(&to).map_err(|e| e.to_string())?;
-        ["saves", "storage"].iter().filter(|name| part.join(name).is_dir()).try_for_each(|name| {
-            let _ = std::fs::remove_dir(to.join(name));
-            std::fs::rename(part.join(name), to.join(name)).map_err(|e| e.to_string())
-        })
-    });
-    let _ = std::fs::remove_dir_all(&part);
-    placed
+/// Native's saved games and their copies. Both engines keep the title's own save container in the same layout
+/// (`<data>\<title>\saves`): `native/crates/suspect-pc/src/system/saves.rs`.
+pub fn saves(home: &Home) -> crate::saves::Places {
+    crate::saves::Places { saves: native_home(home).join("data").join(engine::TITLE).join("saves"), library: home.root.join("launcher").join("saves-native") }
 }
 
 fn end_tree(id: u32) {
@@ -626,8 +638,9 @@ fn end_tree(id: u32) {
 }
 
 /// Starts Native and stays until the game is closed. Blocking. Cancel ends the work before the game (what was made is
-/// kept, and the next start goes on there), never the game.
-pub fn play(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(Ended, Duration), String> {
+/// kept, and the next start goes on there), never the game. `discord`: the language Discord is told of the game in, or that
+/// it is not told.
+pub fn play(home: &Home, start: &Start, discord: Option<&str>, say: &dyn Fn(Progress)) -> Result<(Ended, Duration), String> {
     let _mods = crate::mods::hold(home, false)?;
     let _busy = engine::Busy::take()?;
     if !engine::running_game().is_empty() {
@@ -635,7 +648,10 @@ pub fn play(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(Ended
     }
     // (A cancel asked of something before this start is not for it.)
     let _ = engine::cancelled();
-    for folder in [home.logs(), darner_home(home)] {
+    // As Classic does (`engine::play`): what a session left that ended while this launcher was closed.
+    let (saves, in_use) = (saves(home), || engine::running_game() == "suspect");
+    let _ = crate::saves::keep_missed(&saves, home::now(), crate::storage::local_offset_s(), &in_use);
+    for folder in [home.logs(), native_home(home)] {
         std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
     }
     runtime(home);
@@ -646,7 +662,7 @@ pub fn play(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(Ended
     let mut child = spawn(start, &log)?;
     let out = engine::with_end(&log, ".stdout.log");
     let (mut read, mut held, mut game_log, mut began, mut last) = (0u64, None::<Held>, None::<PathBuf>, None::<Instant>, None::<Progress>);
-    // The step Darner is at by its last line, and that step's pace since this start follows it.
+    // The step Native is at by its last line, and that step's pace since this start follows it.
     let (since, mut step, mut pace) = (Instant::now(), None::<(Progress, (u64, u64))>, Pace::new());
     // Native shows no window of its own (`plan`): its two buttons are these files, which it reads while a step works.
     let sign = |name: &str| dir(home).join(NATIVE).join(name);
@@ -696,23 +712,30 @@ pub fn play(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(Ended
     // (It may have come and gone between two looks.)
     let held = held.or_else(|| game(home, None));
     let Some(mut held) = held else {
-        // Darner ended well without a game: the player closed its window or said no to its question.
+        // Native ended well without a game: the player closed its window or said no to its question.
         return Err(if status.success() { "cancelled".into() } else { format!("native:start_failed:{}", why(&log)) });
     };
     if began.is_none() {
         say(Progress { state: "running", engine: NATIVE, ..Progress::default() });
     }
     let began = began.unwrap_or_else(Instant::now);
+    let shown = discord.map(|lang| crate::discord::Shown::new(held.id(), start.tag.strip_prefix("native-").filter(|v| *v != "local").unwrap_or_default(), lang));
     let code = loop {
         let code = held.ended(u32::MAX).unwrap_or(u32::MAX);
         let since = Instant::now();
         let again = std::iter::from_fn(|| (since.elapsed() < AGAIN).then(|| std::thread::sleep(Duration::from_millis(250)))).find_map(|()| game(home, None));
         match again {
-            Some(next) => held = next,
+            Some(next) => {
+                held = next;
+                shown.iter().for_each(|shown| shown.game(held.id()));
+            }
             None => break code,
         }
     };
+    drop(shown);
     let played = began.elapsed();
+    // The player's way back to this session, after a crash too.
+    let _ = crate::saves::keep_played(&saves, home::now(), crate::storage::local_offset_s(), &in_use);
     // (By what Native itself said: the game's log goes into the same file below.)
     let early = (!status.success() && played < Duration::from_secs(20)).then(|| why(&log));
     // The game's own log, beside ours: the reports and the session read it there.
@@ -737,7 +760,7 @@ pub fn play(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(Ended
 
 /// For this run alone: none of the folders of mods is read.
 fn without_mods(start: &mut Start) {
-    start.env.insert("DARNER_NO_MODS".into(), "1".into());
+    start.env.insert("SUSPECT_NATIVE_NO_MODS".into(), "1".into());
     start.settings.insert("clean".into(), "1".into());
 }
 
@@ -753,7 +776,7 @@ pub fn run(home: &Home, cfg: &Config, pc: &Pc, bare: bool, say: &dyn Fn(Progress
     if bare {
         without_mods(&mut start);
     }
-    let (ended, played) = play(home, &start, say)?;
+    let (ended, played) = play(home, &start, discord_on(home, cfg).then(|| if cfg.lang.is_empty() { crate::windows_lang() } else { cfg.lang.as_str() }), say)?;
     let mut summary = crate::logscan::scan_file(&ended.log).unwrap_or_default();
     if summary.minutes == 0.0 {
         summary.minutes = (played.as_secs_f64() / 6.0).round() / 10.0;
@@ -786,7 +809,7 @@ mod tests {
     }
 
     #[test]
-    fn the_steps_darner_prints_are_the_progress() {
+    fn the_steps_native_prints_are_the_progress() {
         let (p, cost) = step_of("step 2 2 preload.step.build 250 1000 40 160").unwrap();
         assert_eq!((p.state, p.stage, p.done, p.total, p.percent, p.engine), ("preparing", "native_pipelines", 40, 160, Some(25.0), NATIVE));
         assert_eq!((p.part, p.parts, cost, p.eta_s, p.rate), (2, 2, (250, 1000), None, None), "a line alone says no pace");
@@ -794,7 +817,7 @@ mod tests {
         assert_eq!((p.stage, p.part, p.parts, p.done, p.total, p.percent, cost), ("native_programs", 1, 2, 0, 0, Some(75.0), (3, 4)));
         assert_eq!(step_of("step 1 1 preload.step.build 0 0").unwrap().0.percent, None);
         assert_eq!(step_of("step 1 1 something.else 1 2"), None);
-        assert_eq!(step_of("native         wrote darner_native.dll"), None);
+        assert_eq!(step_of("native         wrote suspect_native.dll"), None);
         assert_eq!(step_of("steps done"), None);
     }
 
@@ -832,22 +855,16 @@ mod tests {
         assert_eq!((still.eta_s, still.rate, still.done), (None, None, 120));
     }
 
-    /// Both names of Native's own log: its present one and the one from before it had our name.
     #[test]
-    fn the_games_log_is_beside_darners() {
+    fn the_games_log_is_beside_natives() {
         assert_eq!(game_log_of(r"log            C:\d\logs\suspect-native-play-20261226-200000-12.log"), Some(PathBuf::from(r"C:\d\logs\suspect-native-play-20261226-200000-12-native.log")));
-        assert_eq!(game_log_of(r"log            C:\d\logs\darner-play-20261225-200000-12.log"), Some(PathBuf::from(r"C:\d\logs\darner-play-20261225-200000-12-native.log")));
-        assert_eq!(game_log_of("log            no play log: off (DARNER_PLAY_LOG=0)"), None);
+        assert_eq!(game_log_of("log            no play log: off (SUSPECT_NATIVE_PLAY_LOG=0)"), None);
         assert_eq!(game_log_of("native         C:\\d\\native\\suspect-native.exe"), None);
     }
 
-    /// "Darner" is in the credits and nowhere else the player reads: not in what is shown of a start that failed,
-    /// whatever Native itself wrote. This fails if one of those messages names it.
+    /// What is said of a start that failed: the reason Native gives, or else its last words, and no more than fits a window.
     #[test]
-    fn what_the_player_reads_of_a_failed_start_does_not_name_darner() {
-        let named = |text: &str| text.replace("DARNER_", "").to_ascii_lowercase().contains("darner");
-        assert_eq!(ours("Darner could not start darner.exe: DARNER says DARNER_HOME is no folder (darner)"), "Suspect Native could not start suspect-native.exe: SUSPECT NATIVE says DARNER_HOME is no folder (suspect-native)");
-        assert_eq!(ours("nothing of it, ñ and all"), "nothing of it, ñ and all");
+    fn a_failed_start_says_why() {
         let s = crate::home::scratch::Scratch::new("native-why");
         let log = s.0.root.join("1-native.log");
         let said = |err: &str, out: &str| {
@@ -855,59 +872,62 @@ mod tests {
             std::fs::write(engine::with_end(&log, ".stdout.log"), out).unwrap();
             why(&log)
         };
-        let failed = said("", "log            C:\\d\\logs\\darner-play-1.log\nstep 1 2 native.step.programs 1 4\nfailed: Darner could not write darner_native.dll (DARNER_CACHE_DIR)\n");
-        assert_eq!(failed, "Suspect Native could not write suspect-native_native.dll (DARNER_CACHE_DIR)");
-        let last = said("thread 'main' panicked at apps\\darner\\src\\main.rs:1\n", "Darner 3.0.0\nlog            C:\\Users\\p\\AppData\\Local\\darner\\logs\\darner-play-1.log\n");
-        assert!(last.contains("panicked") && last.contains("3.0.0"), "{last}");
-        let long = said("", &format!("failed: {}", "Darner ".repeat(200)));
-        assert_eq!(long.chars().count(), 600);
-        // The three messages of this file that carry Native's own words, and the one that carries its program's name.
-        for message in [format!("native:start_failed:{failed}"), format!("native:ended_early:{last}"), format!("native:fetch_failed:{long}"), format!("native:start_failed:{STARTER}: denied")] {
-            assert!(!named(&message), "{message}");
-        }
-        assert!(named("Darner") && named("native\\darner.exe") && !named("DARNER_HOME"), "the test's own look");
+        assert_eq!(said("", "log            C:\\d\\1.log\nstep 1 2 native.step.programs 1 4\nfailed: could not write suspect_native.dll\n"), "could not write suspect_native.dll");
+        let last = said("thread 'main' panicked at main.rs:1\n", "Suspect Native 3.0.1\n");
+        assert!(last.contains("panicked") && last.contains("3.0.1"), "{last}");
+        assert_eq!(said("", &format!("failed: {}", "ñ ".repeat(700))).chars().count(), 600);
     }
 
     /// An install from before the program had our name is there, and old: no start runs it, the same download as any
     /// update replaces it, and what the player has in `home\` and what was made stay.
     #[test]
     fn an_install_from_before_our_name_is_replaced_and_keeps_the_players_own() {
-        STARTER_BEFORE.iter().for_each(|before| replaced_from(before));
+        STARTER_BEFORE.iter().for_each(|before| replaced_from(before, "v2026.12.25.01"));
+        // The published 3.0.0 has the program's name of now, and other names for its switches.
+        for version in ["v3.0.0", ""] {
+            replaced_from(STARTER, version);
+        }
+        assert!(!too_old(FIRST) && !too_old("v3.0.10") && !too_old("v3.1.0-beta.1"));
     }
 
-    fn replaced_from(before: &str) {
-        let s = crate::home::scratch::Scratch::new(&format!("native-before-{}", before.len()));
+    fn replaced_from(before: &str, version: &str) {
+        let s = crate::home::scratch::Scratch::new(&format!("native-before-{}-{}", before.len(), version.len()));
         let home = &s.0;
         let game = home.root.join("game");
         std::fs::create_dir_all(&game).unwrap();
         std::fs::write(game.join(GAME_EXE), b"").unwrap();
         let cfg = Config { game_dir: game.display().to_string(), ..Config::default() };
-        let (root, made, own) = (dir(home), dir(home).join(NATIVE), darner_home(home));
+        let (root, made, own) = (dir(home), dir(home).join(NATIVE), native_home(home));
         for folder in [&made, &own.join("data").join(engine::TITLE).join("saves"), &own.join("cache-next"), &own.join("logs")] {
             std::fs::create_dir_all(folder).unwrap();
         }
-        let kept = [own.join("data").join(engine::TITLE).join("saves").join("manifest"), own.join("cache-next").join("pipelines.bin"), own.join("logs").join("darner-play-1.log"), made.join("render.pack")];
+        let kept = [own.join("data").join(engine::TITLE).join("saves").join("manifest"), own.join("cache-next").join("pipelines.bin"), own.join("logs").join("play-1.log"), made.join("render.pack")];
         kept.iter().for_each(|file| std::fs::write(file, b"the player's").unwrap());
         std::fs::write(root.join(before), b"MZ before").unwrap();
         std::fs::write(made.join(before), b"MZ its game").unwrap();
-        std::fs::write(root.join(NOTE), br#"{"version":"v2026.12.25.01","exe_sha256":"aa","installed":7}"#).unwrap();
+        std::fs::write(root.join(NOTE), format!(r#"{{"version":"{version}","exe_sha256":"aa","installed":7}}"#)).unwrap();
+        PARTS_BEFORE.iter().for_each(|part| std::fs::write(made.join(part), b"MZ a part").unwrap());
+        // A choice is found again under its name of now, and the rest of the file is as it was.
+        let choices = own.join("data").join(engine::TITLE).join("settings.ini");
+        std::fs::write(&choices, "[picture]\r\nfg_backend = darner\r\nscreenshot_folder=darner\nnote = darner two\nvsync = on").unwrap();
 
         let there = installed(home).expect("installed, not absent");
-        assert_eq!((there.version.as_str(), there.exe_sha256.as_str(), there.old), ("v2026.12.25.01", "aa", true));
+        assert_eq!((there.version.as_str(), there.exe_sha256.as_str(), there.old), (version, "aa", true));
         let native = engines(home, &cfg, &Pc::default()).native;
-        assert!(native.installed && native.old && native.version == "v2026.12.25.01", "{native:?}");
+        assert!(native.installed && native.old && native.version == version, "{native:?}");
         assert_eq!(plan(home, &cfg, &Pc::default()).unwrap_err(), "native:old_engine");
         assert!(!first_start(home), "what it made is still there");
 
         let from = home.root.join("built.exe");
         std::fs::write(&from, b"MZ ours").unwrap();
-        let note = install(home, &from, "v3.0.0").unwrap();
+        let note = install(home, &from, "v3.0.1").unwrap();
+        assert_eq!(std::fs::read_to_string(&choices).unwrap(), "[picture]\r\nfg_backend = suspect\r\nscreenshot_folder=suspect\nnote = darner two\nvsync = on");
         assert_eq!(installed(home), Some(note.clone()));
         assert!(!note.old && !engines(home, &cfg, &Pc::default()).native.old);
         assert!(!serde_json::to_string(&note).unwrap().contains("old"), "never written down");
-        assert!(!root.join(before).exists() && !made.join(before).exists(), "the programs of before are gone");
+        assert!((before == STARTER || !root.join(before).exists() && !made.join(before).exists()) && PARTS_BEFORE.iter().all(|part| !made.join(part).exists()), "the programs of before are gone");
         let programs = |dir: &Path| std::fs::read_dir(dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".exe")).collect::<Vec<_>>();
-        assert_eq!((programs(&root), programs(&made)), (vec![STARTER.to_string()], Vec::<String>::new()), "and only the one with our name is left");
+        assert_eq!((programs(&root), programs(&made)), (vec![STARTER.to_string()], if before == STARTER { vec![STARTER.to_string()] } else { Vec::new() }), "and only the one with our name is left");
         assert_eq!(std::fs::read(starter(home)).unwrap(), b"MZ ours");
         for file in &kept {
             assert_eq!(std::fs::read(file).unwrap(), b"the player's", "{}", file.display());
@@ -923,7 +943,7 @@ mod tests {
         }
     }
 
-    /// The process Darner starts ends ten seconds into the game, the game may start itself again, and the same program
+    /// The process we start ends ten seconds into the game, the game may start itself again, and the same program
     /// compiles pipelines before and behind it: only the game is a session.
     #[test]
     fn the_game_is_the_program_no_helper_started() {
@@ -955,7 +975,7 @@ mod tests {
         assert_eq!(among(&[run(name, 12, 10), run(name, 22, 20)], None), Some(22));
         // The game is closed, and the helper compiles the rest with the game's program (12 -> 21): no game.
         assert_eq!(among(&[run(name, 12, 10), run(name, 21, 12)], None), None);
-        // Another Darner on this PC is not ours.
+        // Another install on this PC is not ours.
         assert_eq!(among(&[run(name, 30, 1)], None), None);
         assert_eq!(among(&[run("explorer.exe", 20, 1)], None), None);
     }
@@ -1001,7 +1021,7 @@ mod tests {
         // Both installed.
         let from = home.root.join("built.exe");
         std::fs::write(&from, b"MZ ours").unwrap();
-        install(home, &from, "v1").unwrap();
+        install(home, &from, "v3.0.1").unwrap();
         let version = home.versions().join("v3.0.0");
         std::fs::create_dir_all(&version).unwrap();
         std::fs::write(version.join(crate::home::ENGINE_EXE), b"x").unwrap();
@@ -1015,7 +1035,7 @@ mod tests {
     }
 
     #[test]
-    fn a_start_is_darners_own_command_with_its_folders_apart() {
+    fn a_start_is_natives_own_command_with_its_folders_apart() {
         let s = crate::home::scratch::Scratch::new("native-plan");
         let home = &s.0;
         let game = home.root.join("game");
@@ -1027,30 +1047,83 @@ mod tests {
         std::fs::write(&from, b"not a program").unwrap();
         assert_eq!(install(home, &from, "v1").unwrap_err(), "native:not_a_program");
         std::fs::write(&from, b"MZ program").unwrap();
-        let note = install(home, &from, "v3.0.0").unwrap();
+        let note = install(home, &from, "v3.0.1").unwrap();
         assert_eq!(installed(home), Some(note.clone()));
         assert_eq!(plan(home, &cfg, &pc).unwrap_err(), "native:no_game");
         std::fs::write(game.join(GAME_EXE), b"").unwrap();
         let mut start = plan(home, &cfg, &pc).unwrap();
-        assert!(!start.env.contains_key("DARNER_NO_MODS"));
-        assert_eq!(start.env["DARNER_MODS_DIR"], home.mods().display().to_string(), "the folder of the Mods page");
+        assert!(!start.env.contains_key("SUSPECT_NATIVE_NO_MODS"));
+        assert_eq!(start.env["SUSPECT_NATIVE_MODS_DIR"], home.mods().display().to_string(), "the folder of the Mods page");
         without_mods(&mut start);
-        assert_eq!((start.env["DARNER_NO_MODS"].as_str(), start.settings["clean"].as_str()), ("1", "1"), "once without mods, and noted so");
+        assert_eq!((start.env["SUSPECT_NATIVE_NO_MODS"].as_str(), start.settings["clean"].as_str()), ("1", "1"), "once without mods, and noted so");
         assert_eq!(start.args, ["run", &game.join(GAME_EXE).display().to_string(), "--console", "series-s"]);
-        assert_eq!((start.tag.as_str(), start.exe_sha256.as_str()), ("native-v3.0.0", note.exe_sha256.as_str()));
-        assert_eq!(start.env["DARNER_HOME"], home.root.join("native").join("home").display().to_string());
-        assert_eq!((start.env["DARNER_UPDATE_CHECK"].as_str(), start.env["DARNER_LANGUAGE"].as_str()), ("0", "es"));
-        assert_eq!(start.env["DARNER_PRELOAD_WINDOW"], "0", "the work before the game is shown by this launcher alone");
-        assert!(!start.env.contains_key("DARNER_DLSS_PATH"), "no NVIDIA card, none of its files");
+        assert_eq!((start.tag.as_str(), start.exe_sha256.as_str()), ("native-v3.0.1", note.exe_sha256.as_str()));
+        assert_eq!(start.env["SUSPECT_NATIVE_HOME"], home.root.join("native").join("home").display().to_string());
+        assert_eq!((start.env["SUSPECT_NATIVE_UPDATE_CHECK"].as_str(), start.env["SUSPECT_NATIVE_LANGUAGE"].as_str()), ("0", "es"));
+        assert_eq!(start.env["SUSPECT_NATIVE_PRELOAD_WINDOW"], "0", "the work before the game is shown by this launcher alone");
+        assert!(!start.env.contains_key("SUSPECT_NATIVE_DLSS_PATH"), "no NVIDIA card, none of its files");
         for (choice, want) in [("", None), ("keys", Some(("1", "1"))), ("pad", Some(("0", "0"))), ("other", None)] {
             cfg.native_controls = choice.into();
             let env = plan(home, &cfg, &pc).unwrap().env;
-            assert_eq!(env.get("DARNER_MNK").map(String::as_str).zip(env.get("DARNER_NO_PADS").map(String::as_str)), want, "{choice}");
+            assert_eq!(env.get("SUSPECT_NATIVE_MNK").map(String::as_str).zip(env.get("SUSPECT_NATIVE_NO_PADS").map(String::as_str)), want, "{choice}");
         }
         assert!(start.root.starts_with(&home.root) && !start.root.starts_with(home.versions()), "apart from Classic's versions");
         cfg.picture.clear();
         assert_eq!(plan(home, &cfg, &pc).unwrap().args.len(), 2, "the console of the game's own menu");
         assert!(first_start(home) && !compiling(home));
+        // Discord: on, as Classic has it, or as said here.
+        assert!(discord_on(home, &cfg));
+        let file = crate::settings::path(home);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        for off in ["false", "\"off\""] {
+            std::fs::write(&file, format!("[suspect]\ndiscord_presence = {off}\n")).unwrap();
+            assert!(!discord_on(home, &cfg), "{off}");
+        }
+        cfg.native_discord = Some(true);
+        assert!(discord_on(home, &cfg));
+    }
+
+    #[test]
+    fn a_start_says_the_add_ons_found_or_turned_on_and_no_others() {
+        let s = crate::home::scratch::Scratch::new("native-addons");
+        let home = &s.0;
+        let game = home.root.join("Games").join("game");
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::write(game.join(GAME_EXE), b"").unwrap();
+        std::fs::write(home.root.join("built.exe"), b"MZ").unwrap();
+        install(home, &home.root.join("built.exe"), "v3.0.1").unwrap();
+        let mut cfg = Config { game_dir: game.display().to_string(), ..Config::default() };
+        let said = |cfg: &Config| plan(home, cfg, &Pc::default()).unwrap().env.get("SUSPECT_NATIVE_OWNED").cloned();
+        assert_eq!(said(&cfg), None, "nothing found, nothing turned on");
+        cfg.native_addons.insert("vice_city".into(), true);
+        assert_eq!(said(&cfg).as_deref(), Some("9PLVSSH8849X"), "turned on here, without Classic on this PC");
+        std::fs::create_dir_all(game.join("DLC")).unwrap();
+        std::fs::write(game.join("DLC").join("MicrosoftGame.config"), "<Game><StoreId>9PN4LLBR8RCH</StoreId></Game>").unwrap();
+        assert_eq!(said(&cfg).as_deref(), Some("9PN4LLBR8RCH,9PLVSSH8849X"), "the package that is there is on by itself");
+        cfg.native_addons.insert("ultimate".into(), false);
+        assert_eq!(said(&cfg).as_deref(), Some("9PLVSSH8849X"), "until it is turned off");
+        // What Classic's file says holds for one that was not said here, and its other ids go along.
+        cfg.native_addons.clear();
+        let file = crate::settings::path(home);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, "[addons]\nultimate_edition = false\nvice_city_pack = true\nextra_ids = [\"9NEXAMPLE001\", \" \"]\n").unwrap();
+        assert_eq!(said(&cfg).as_deref(), Some("9PLVSSH8849X,9NEXAMPLE001"));
+        assert!(!plan(home, &cfg, &Pc::default()).unwrap().env.contains_key("SUSPECT_NATIVE_DLC_OWNED"), "Native's own menu keeps its say");
+    }
+
+    /// A program of this test's own in the place of Native's: it writes down the variables it was given.
+    #[test]
+    fn native_is_given_its_switches_and_none_of_the_pcs() {
+        let s = crate::home::scratch::Scratch::new("native-names");
+        let root = s.0.root.clone();
+        std::fs::create_dir_all(&root).unwrap();
+        let start = Start { root: root.clone(), exe: PathBuf::from(std::env::var("ComSpec").unwrap()), args: vec!["/c".into(), "set".into()], env: BTreeMap::from([("SUSPECT_NATIVE_OWNED".to_string(), "A,B".to_string())]), ..Start::default() };
+        std::env::set_var("SUSPECT_NATIVE_TEST_LEFT", "1");
+        let log = root.join("names.log");
+        spawn(&start, &log).unwrap().wait().unwrap();
+        std::env::remove_var("SUSPECT_NATIVE_TEST_LEFT");
+        let said = std::fs::read_to_string(engine::with_end(&log, ".stdout.log")).unwrap();
+        assert!(said.lines().any(|l| l == "SUSPECT_NATIVE_OWNED=A,B") && !said.contains("TEST_LEFT"));
     }
 
     #[test]
@@ -1065,15 +1138,15 @@ mod tests {
         };
         file(game.join(GAME_EXE));
         file(home.root.join("built.exe"));
-        install(home, &home.root.join("built.exe"), "v3.0.0").unwrap();
+        install(home, &home.root.join("built.exe"), "v3.0.1").unwrap();
         let cfg = Config { game_dir: game.display().to_string(), ..Config::default() };
         let pc = Pc { card: Some(Card { vendor: NVIDIA, arch: Arch::Ampere, ..Card::default() }), ..Pc::default() };
-        let given = || plan(home, &cfg, &pc).unwrap().env.get("DARNER_DLSS_PATH").cloned();
-        let settings = save_places(home).1.join("settings.ini");
+        let given = || plan(home, &cfg, &pc).unwrap().env.get("SUSPECT_NATIVE_DLSS_PATH").cloned();
+        let settings = saves(home).saves.with_file_name("settings.ini");
         first_settings(home, &pc);
         assert!(given().is_none() && !settings.exists() && files(home, Arch::Ampere) == Files::default(), "nothing to give");
         // A whole fetch counts by itself; one from before it had Ray Reconstruction is to be asked for again.
-        let sdk = darner_home(home).join("nvidia-sdk").join("Streamline").join("bin").join("x64");
+        let sdk = native_home(home).join("nvidia-sdk").join("Streamline").join("bin").join("x64");
         for name in &FETCHED_NVIDIA[..8] {
             file(sdk.join(name));
         }
@@ -1091,32 +1164,5 @@ mod tests {
         std::fs::write(&settings, "ray_reconstruction = off\n").unwrap();
         first_settings(home, &pc);
         assert_eq!(std::fs::read_to_string(&settings).unwrap(), "ray_reconstruction = off\n", "the player's own stays");
-    }
-
-    #[test]
-    fn classics_saved_games_are_copied_once_and_never_over_natives() {
-        let s = crate::home::scratch::Scratch::new("native-saves");
-        let home = &s.0;
-        let (from, to) = save_places(home);
-        assert!(!saves_to_bring(home));
-        assert_eq!(bring_saves(home).unwrap_err(), "native:no_saves_to_bring");
-        std::fs::create_dir_all(from.join("saves").join("0009000000000001")).unwrap();
-        std::fs::create_dir_all(from.join("storage")).unwrap();
-        std::fs::write(from.join("saves").join("0009000000000001").join("manifest"), b"classic").unwrap();
-        std::fs::write(from.join("storage").join("profile"), b"p").unwrap();
-        std::fs::write(from.join("settings.ini"), b"classic's own").unwrap();
-        // (An empty folder of Native's own is no saved game.)
-        std::fs::create_dir_all(to.join("saves")).unwrap();
-        assert!(saves_to_bring(home));
-        bring_saves(home).unwrap();
-        assert_eq!(std::fs::read(to.join("saves").join("0009000000000001").join("manifest")).unwrap(), b"classic");
-        assert_eq!(std::fs::read(to.join("storage").join("profile")).unwrap(), b"p");
-        assert!(!to.join("settings.ini").exists(), "the settings are each engine's own");
-        assert_eq!(std::fs::read(from.join("saves").join("0009000000000001").join("manifest")).unwrap(), b"classic", "Classic's stay");
-        // Native has its own now: nothing is brought a second time.
-        std::fs::write(to.join("saves").join("0009000000000001").join("manifest"), b"native").unwrap();
-        assert!(!saves_to_bring(home));
-        assert_eq!(bring_saves(home).unwrap_err(), "native:no_saves_to_bring");
-        assert_eq!(std::fs::read(to.join("saves").join("0009000000000001").join("manifest")).unwrap(), b"native");
     }
 }

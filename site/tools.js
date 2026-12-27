@@ -291,12 +291,12 @@ function showCatalog(data) {
   const latest=data.releases[0];
   const exe=latest.files.find(f=>f.name==="Suspect-Launcher.exe")
     || latest.files.find(f=>f.name==="VIctory-Suspect-Launcher.exe");
-  const manual=latest.files.find(f=>f.name==="Suspect-Classic-"+latest.tag.slice(1)+".zip")
+  const manual=latest.files.find(f=>/^Suspect-Classic-[\d.]+\.zip$/.test(f.name))
     || latest.files.find(f=>f.name==="VIctory-Suspect-"+latest.tag+".zip")
     || latest.files.find(f=>f.name==="VIctory-Suspect-Engine-"+latest.tag.slice(1)+".zip");
   if (manual) all("[data-latest-engine]").forEach(a=>a.href=manual.url);
   // Release links must come from the public catalog, never from a planned date.
-  for (const [tag,id] of [["v3.0.0","300"],["v2.4.0","240"],["v2.3.0","230"],["v2.2.1","221"],["v2.1.0","210"],["v2.0.1","201"],["v2.0.0","200"]]) {
+  for (const [tag,id] of [["v3.0.1","301"],["v3.0.0","300"],["v2.4.0","240"],["v2.3.0","230"],["v2.2.1","221"],["v2.1.0","210"],["v2.0.1","201"],["v2.0.0","200"]]) {
     const v2=data.releases.find(r=>r.tag===tag);
     if (!v2) continue;
     $("#release-"+id+"-status").textContent=formatDate(v2.published);
@@ -305,12 +305,12 @@ function showCatalog(data) {
     const version=tag.slice(1);
     for (const [names,label] of [
       [["Suspect-Launcher.exe","VIctory-Suspect-Launcher.exe"],"Launcher EXE"],
-      [["Suspect-Classic-"+version+".zip"],"Classic ZIP"],
+      [[/^Suspect-Classic-[\d.]+\.zip$/],"Classic ZIP"],
       [["Suspect-Native-"+version+".exe"],"Native EXE"],
       [["VIctory-Suspect-Engine-"+version+".zip"],"Engine ZIP"],
       [["SHA256SUMS.txt"],"SHA-256"]
     ]) {
-      const file=names.map(name=>v2.files.find(f=>f.name===name)).find(Boolean);
+      const file=names.map(name=>v2.files.find(f=>name.test ? name.test(f.name) : f.name===name)).find(Boolean);
       if (file) links.append(link(label,file.url));
     }
   }

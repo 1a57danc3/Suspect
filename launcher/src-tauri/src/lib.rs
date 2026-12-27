@@ -11,6 +11,7 @@ mod checks;
 mod component;
 mod cli;
 mod dialect;
+mod discord;
 mod elsewhere;
 mod engine;
 mod frametimes;
@@ -218,6 +219,10 @@ struct Boot {
     in_game: agree::InGame,
     /// The add-ons whose own package is in the game folder (no licence is checked).
     addons: Vec<addons::Found>,
+    /// The ones on for Native.
+    native_addons: Vec<&'static str>,
+    /// Discord shows Native (`native::discord_on`).
+    native_discord: bool,
     mods: mods::State,
     /// The last session ended in a crash or a lost device.
     last_bad: Option<sessions::Session>,
@@ -334,6 +339,8 @@ fn boot_now(again: bool) -> Answer<Boot> {
         screen: screen::screen(pc.width, pc.height, engine::start_size(&home, &config)),
         in_game: agree::in_game(&home, &config),
         addons: addons::look(Path::new(&config.game_dir)),
+        native_addons: native::addons_on(&home, &config),
+        native_discord: native::discord_on(&home, &config),
         mods: mods::state(&home, chosen.as_ref().map(|c| home.versions().join(&c.tag)).as_deref(), home::local_app_data().ok().as_deref()),
         chosen: chosen.map(|c| c.tag).unwrap_or_default(),
         last_bad: last,
@@ -671,17 +678,6 @@ async fn set_engine(engine: String) -> Answer<native::Engines> {
 #[tauri::command]
 async fn native_files() -> Answer<native::Files> {
     off(|| Ok(native::files(&Home::find()?, tools::arch()))).await
-}
-
-/// Classic's saved games for Native, which has none yet: whether there are some to bring, and the copy the player asked for.
-#[tauri::command]
-async fn native_saves() -> Answer<bool> {
-    off(|| Ok(native::saves_to_bring(&Home::find()?))).await
-}
-
-#[tauri::command]
-async fn native_bring_saves() -> Answer<()> {
-    off(|| native::bring_saves(&Home::find()?)).await
 }
 
 #[tauri::command]
@@ -1303,10 +1299,10 @@ fn cancel_download() {
 /// The program of Suspect Native to fetch: the signed list's, else the one this launcher came out with; none when that very one is installed.
 fn native_offered(home: &Home, manifest: Option<&update::Manifest>) -> Option<update::Release> {
     let have = native::installed(home);
-    // (The program from before it had our name is replaced whichever release it was: no start runs it.)
+    // (One too old to start is replaced whichever release it was, and never by another such.)
     let old = have.as_ref().is_some_and(|n| n.old);
     let pin = || update::own_native().filter(|pin| old || have.as_ref().is_none_or(|n| native::no_later_than(&n.version, &pin.tag)));
-    let r = manifest.and_then(|m| m.native.clone()).or_else(pin)?;
+    let r = manifest.and_then(|m| m.native.clone()).filter(|r| !native::too_old(&r.tag)).or_else(pin)?;
     (old || !have.map(|n| n.exe_sha256).unwrap_or_default().eq_ignore_ascii_case(&r.sha256)).then_some(r)
 }
 
@@ -1521,15 +1517,34 @@ fn closed() -> Answer<saves::Places> {
     Ok(saves::places(&Home::find()?.root))
 }
 
-#[tauri::command]
-async fn saves_list() -> Answer<saves::Saves> {
-    off(|| Ok(saves::list(&saves::places(&Home::find()?.root)))).await
+/// The saved games of one engine (`native`: Suspect Native's), and the other's.
+fn saves_of(native: bool) -> Answer<(saves::Places, saves::Places)> {
+    let home = Home::find()?;
+    let (classic, own) = (saves::places(&home.root), native::saves(&home));
+    Ok(if native { (own, classic) } else { (classic, own) })
 }
 
-/// One change of the saved games: each keeps a copy of them first.
 #[tauri::command]
-async fn saves_do(what: String, id: String) -> Answer<()> {
-    off(move || saves::change(&closed()?, &what, &id, &|| closed().is_err())).await
+async fn saves_list(native: bool) -> Answer<saves::Saves> {
+    off(move || {
+        let (own, other) = saves_of(native)?;
+        let mut all = saves::list(&own);
+        all.other = saves::slots(&other);
+        Ok(all)
+    })
+    .await
+}
+
+/// One change of the saved games: each keeps a copy of them first. `bring`: the other engine's in their place.
+#[tauri::command]
+async fn saves_do(native: bool, what: String, id: String) -> Answer<()> {
+    off(move || {
+        closed()?;
+        let (own, other) = saves_of(native)?;
+        let in_use = || closed().is_err();
+        if what == "bring" { saves::bring(&own, &other, &in_use) } else { saves::change(&own, &what, &id, &in_use) }
+    })
+    .await
 }
 
 // ---- storage ----
@@ -1837,8 +1852,6 @@ pub fn run() {
             set_engine,
             native_files,
             native_fetch,
-            native_saves,
-            native_bring_saves,
             native_update,
             native_play_now,
             play,
