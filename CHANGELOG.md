@@ -1,10 +1,50 @@
-![VIctory Suspect · Release history](docs/media/history.svg)
+![Suspect · Release history](docs/media/history.svg)
 
 [Home](README.md)  ·  [Guides](docs/README.md)  ·  [Releases](https://github.com/DKSus17/Suspect/releases)
 
-# VIctory Suspect changelog
+# Suspect changelog
 
-[v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
+
+[v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.0.0
+
+One launcher with two engines, and the player chooses between them. No frame rate was measured for this version, with either engine. Suspect Native has code for NVIDIA, AMD and Intel cards. Suspect Native is a modified version of another free project (GPL-3.0-or-later), named in [the credits](README.md#license-and-notices).
+
+- **Two engines** — **SUSPECT NATIVE** and **SUSPECT CLASSIC**, in one launcher. Each one keeps its own files, caches, settings and saved games.
+- **Suspect Native** — Its version is 3.0.0. It has Suspect's name, icon, look and texts. The launcher installs it and updates it on its own, apart from the launcher and from Classic. Its source is in the release as `Suspect-Native-3.0.0-source.zip`.
+- **Suspect Classic** — The engine of the versions before 3.0.0, still for NVIDIA cards only. It is the engine of [v2.4.0](#v240) with the name Classic in the window's title, in the header of F10 and in the description of its file, and two memory fixes adapted from Larp More Better v0.9.0 "Moonshot". A streamed texture whose growth was refused asks next for every level down to the one it shows. On cards with a memory budget under 10 GB, the last empty spare heap of buffers is given back too.
+- **Engine selector** — On the first page and in **Library → Versions**. The launcher remembers the last engine used, and offers Classic when Native cannot start.
+- **Cards for Native** — NVIDIA, AMD and Intel cards that have Direct3D 12 feature level 12_0, Shader Model 6.6, resource binding tier 3, tiled resources tier 2, mesh shaders and enhanced barriers. Resizable BAR is not required.
+- **Checks of the card** — Each engine has its own, asked of the card itself, in place of one check for NVIDIA cards. Classic stays for NVIDIA cards only.
+- **The session** — With Native, the launcher follows the game's own process for the whole session, until the game is closed.
+- **First start of Native** — It prepares the game's programs from the player's own game files. That is long, and it may go on in the second start. In the only series measured, with a Ryzen 5 5600X and an RTX 3070, the first start took about 12.5 minutes and the second about 13 more, after we had stopped the background compiling. With nothing left to do, the next ones took 7 to 9 seconds.
+- **Saved games** — Each engine has its own. Classic's can be copied to Native while Native has none, so the copy never writes over anything.
+- **Native's work after the game** — Native goes on making pipelines after its game is closed. A start of Classic stops that work first, and what is made is kept.
+- **No mods in the launcher** — The menu on Insert (SUSPECT Menu, which is VISE), Spotify Radio, VI Emotes and Kerosene are out of the launcher. It no longer has them inside, downloads them or links to them, because they gave trouble with antivirus programs. We have not measured whether there are fewer alerts without them. They stay in the engines of 2.x that already have them, and do not come with the 3.0.0 engine. [If you used them](docs/INSTALLATION.md#if-you-had-the-mods-of-the-2x-launcher).
+- **Your own mods** — One folder, `mods`, for both engines, and updates do not touch it. Drop a ZIP, a folder, an `.asi` or a `.dll` on the launcher to add a mod. Each mod has a switch, taking one out moves it to the `backups` folder, and **Mods** says whether it loaded in the last session. [How to add mods](docs/INSTALLATION.md#mods).
+- **Mods in an engine's own folder** — An update used to leave them behind in the folder of the earlier version. **Mods** offers to bring them to the common folder. When an engine is deleted, the mods in it are kept in `backups`.
+- **Updating** — From 2.3.0 or 2.4.0, your versions, settings, saved games, own mods, caches and session history stay.
+- **Name** — The project is called Suspect. "VIctory Suspect" and "NVIDIA Edition" are retired.
+- **Data folder** — `%LOCALAPPDATA%\Suspect`. The launcher renames `%LOCALAPPDATA%\VIctorySuspect` to it once, without copying anything, when no other launcher and no game is open. `SUSPECT_HOME` names another folder; `VICTORY_SUSPECT_HOME` still works, and `SUSPECT_HOME` wins when both are set.
+- **Data folder of your choice** — In a new installation, while nothing is in the data folder yet, the first page has **Change…** to keep the engines, shader caches and saved games in another folder. The choice is noted in `%LOCALAPPDATA%\Suspect\home.txt`, which is read after `SUSPECT_HOME`. Nothing that exists is moved. [How it works](docs/INSTALLATION.md#choose-the-data-folder).
+- **DLSS 5 on RTX 20, 30 and 40** — The launcher prepares the openNR build of the DLSS 5 file on the player's PC, from NVIDIA's model and a small file of differences that come with the Classic engine. It chooses it once on those cards, unless the player chose before. DLSS 5 is still off by default, and is now in **Graphics** in the launcher. It needs the NVIDIA driver 610.88 or newer. We have not tried it in the game in this version.
+- **NVIDIA's files for Native** — With an NVIDIA card and a version of Classic installed, the launcher gives Native its files by itself: DLSS, Ray Reconstruction, frame generation, Streamline and the DLSS 5 file for the card. They stay when Classic is deleted.
+- **Ray Reconstruction** — It is on by default in new installations with an RTX card: in Classic, and in Native when Classic's files were there before its first start. Settings that already exist do not change.
+- **PC keys** — In new installations of Classic, Space jumps, Shift runs, Ctrl crouches, R reloads, and W and S accelerate and brake. They are made for the game's own controls on **Default**. Who already plays keeps their keys and is offered these once. **Restore keys** goes back to them. The first page has **Auto / Keyboard and mouse / Controller** for both engines. Not tried by us while playing yet.
+- **Programs** — `Suspect-Launcher.exe`, `suspect-classic.exe` and `suspect-native.exe`. The engines of 2.x that are already installed keep their own names (`victory-suspect.exe`).
+- **Files of the release** — `Suspect-Launcher.exe`, `Suspect-Classic-3.0.0.zip`, `Suspect-Native-3.0.0.exe` and `Suspect-v3.0.0-source.zip`. `VIctory-Suspect-Launcher.exe` is the same launcher under its earlier name: it is the file that the launchers of 2.x download to update themselves, and the one that replaces an earlier launcher by hand.
+- **NVIDIA driver profile** — The driver knows the game by its file name, so Classic's profile has to be set again once. The launcher asks for it, and Windows asks for administrator permission. A new profile is called "Suspect (shader heap)"; one that was already there as "VIctory Suspect (shader heap)" keeps its name.
+- **Unsigned programs** — The launcher and the engines are not signed. SmartScreen or an antivirus may warn about them.
+
+Everything of [v2.4.0](#v240) is in Suspect Classic.
+
+**Credits** — This version has work of Darner, Hustler, Polka, Larp More Better and their contributors. [The launcher's NOTICE.md](launcher/NOTICE.md) and [the engine's](engine/NOTICE.md) name each part.
+
+Update the launcher, then use **Library → Versions** to install the **v3.0.0** engine for Suspect Classic and check that it says **In use**, or install Suspect Native, or both. Keep your data folder and saves.
+
+[What is new and what is not confirmed](docs/v3.0.0/release/notes.md) · [What the new names change for you](docs/v3.0.0/release/notes.md#new-names-what-changes-for-you) · [Español](docs/v3.0.0/release/notas.md)
 
 ## v2.4.0
 

@@ -14,7 +14,7 @@
 //! back if that one does not start.
 
 use crate::engine::{self, Installed};
-use crate::home::{self, Home, ENGINE_EXE};
+use crate::home::{self, Home};
 use ed25519_dalek::{Signature, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -74,6 +74,11 @@ pub struct Manifest {
     pub launcher: Option<Release>,
     #[serde(default)]
     pub engines: Vec<Release>,
+    /// The engines from 3.0.0 on, whose package has another name (`Suspect-Classic-<version>.zip`): a Windows launcher
+    /// before 3.0.0 refuses the whole list for one such name in `engines`, and does not read this. [`verify`] puts
+    /// both in `engines`, so it is empty everywhere else.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classic: Vec<Release>,
     #[serde(default)]
     pub news: Vec<News>,
     #[serde(default)]
@@ -114,7 +119,7 @@ pub fn verify(bytes: &[u8], signature: &str, keys: &[VerifyingKey], channel: &st
     if !keys.iter().any(|k| k.verify_strict(bytes, &sig).is_ok()) {
         return Err("manifest_signature".into());
     }
-    let m: Manifest = serde_json::from_slice(bytes).map_err(|e| format!("manifest_format: {e}"))?;
+    let mut m: Manifest = serde_json::from_slice(bytes).map_err(|e| format!("manifest_format: {e}"))?;
     if m.schema != 1 || m.project != PROJECT || m.channel != channel {
         return Err("manifest_wrong".into());
     }
@@ -124,14 +129,16 @@ pub fn verify(bytes: &[u8], signature: &str, keys: &[VerifyingKey], channel: &st
     if m.serial < last_serial {
         return Err("manifest_older".into());
     }
-    for r in m.engines.iter().chain(&m.launcher) {
+    for r in m.engines.iter().chain(&m.classic).chain(&m.launcher) {
         if !own_address(&r.url, base) || !hex64(&r.sha256) || r.size == 0 || r.size > DOWNLOAD_MOST {
             return Err("manifest_wrong".into());
         }
     }
-    if m.engines.iter().any(|r| !engine::tag_ok(&r.tag) || !hex64(&r.exe_sha256)) {
+    let mut tags = std::collections::BTreeSet::new();
+    if m.engines.iter().chain(&m.classic).any(|r| !engine::tag_ok(&r.tag) || !hex64(&r.exe_sha256) || !tags.insert(r.tag.to_ascii_lowercase())) {
         return Err("manifest_wrong".into());
     }
+    m.engines.append(&mut m.classic);
     Ok(m)
 }
 
@@ -167,7 +174,7 @@ fn redirect_allowed(previous: &[reqwest::Url], next: &reqwest::Url) -> bool {
 
 fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
-        .user_agent(concat!("VIctory-Suspect-Launcher/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Suspect-Launcher/", env!("CARGO_PKG_VERSION")))
         .https_only(true)
         .referer(false)
         // An address is ours by its text: a redirect would leave that check behind.
@@ -396,15 +403,16 @@ fn add_menu(home: &Home, tag: &str, exe_sha256: &str, from: &Path) -> Result<Ins
 /// The SHA-256 of the program in a package: its ZIP or its folder.
 fn program_sha(from: &Path) -> Result<String, String> {
     if from.is_dir() {
-        return sha256_file(&from.join(ENGINE_EXE));
+        return sha256_file(&home::engine_exe(from));
     }
     let mut z = zip::ZipArchive::new(std::fs::File::open(from).map_err(|e| e.to_string())?).map_err(|_| "not_engine")?;
-    let f = z.by_name(ENGINE_EXE).map_err(|_| "not_engine")?;
+    let name = home::ENGINE_NAMES.into_iter().find(|name| z.index_for_name(name).is_some()).ok_or("not_engine")?;
+    let f = z.by_name(name).map_err(|_| "not_engine")?;
     sha256_of(f)
 }
 
 fn finish_install(part: &Path, tag: &str, version: &str, exe_sha256: &str, source: &str) -> Result<Installed, String> {
-    let exe = part.join(ENGINE_EXE);
+    let exe = home::engine_exe(part);
     if !exe.is_file() {
         return Err("not_engine".into());
     }
@@ -530,7 +538,7 @@ pub fn remove_engine(home: &Home, tag: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::home::scratch::Scratch;
+    use crate::home::{scratch::Scratch, ENGINE_EXE};
     use ed25519_dalek::{Signer, SigningKey};
     use std::io::Write;
 
@@ -553,7 +561,8 @@ mod tests {
     fn should_know_the_engine_it_came_out_with() {
         let r = own_engine().unwrap();
         assert_eq!(r.tag, format!("v{}", r.version));
-        assert_eq!(r.url, format!("{RELEASES}{}/VIctory-Suspect-Engine-{}.zip", r.tag, r.version));
+        // The package's name from 3.0.0 on, or the one before.
+        assert!(["Suspect-Classic", "VIctory-Suspect-Engine"].iter().any(|name| r.url == format!("{RELEASES}{}/{name}-{}.zip", r.tag, r.version)), "{}", r.url);
         assert!(crate::toml_start::takes_toml(&r.version) && configured());
         if std::env::var_os("SUSPECT_STRICT_RELEASE").is_some() {
             assert_eq!(r.version, crate::VERSION);
@@ -624,6 +633,44 @@ mod tests {
             change(&mut m);
             assert_eq!(check(&m, &key(1), 1, 0).unwrap_err(), "manifest_wrong", "{m:?}");
         }
+    }
+
+    #[test]
+    fn should_read_the_engines_of_both_lists_as_one() {
+        let classic = Release { url: format!("{RELEASES}v3.0.0/Suspect-Classic-3.0.0.zip"), min_launcher: "3.0.0".into(), ..release("v3.0.0") };
+        let m = Manifest { classic: vec![classic.clone()], ..manifest() };
+        let read = check(&m, &key(1), 1000, 5).unwrap();
+        assert_eq!((read.engines, read.classic), (vec![release("v1.0.0"), classic], vec![]));
+        // A version named in both lists is one too many, and the new list is checked as the other is.
+        for change in [
+            (|r: &mut Release| r.tag = "V1.0.0".into()) as fn(&mut Release),
+            |r| r.url = "https://example.com/v3.0.0/Suspect-Classic-3.0.0.zip".into(),
+            |r| r.sha256 = "00".into(),
+            |r| r.exe_sha256.clear(),
+            |r| r.tag = r"v1\..\..".into(),
+        ] {
+            let mut bad = m.clone();
+            change(&mut bad.classic[0]);
+            assert_eq!(check(&bad, &key(1), 1000, 5).unwrap_err(), "manifest_wrong", "{bad:?}");
+        }
+    }
+
+    /// A package from before 3.0.0 has the engine under its name of then: it is installed, and found, as it is.
+    #[test]
+    fn should_install_a_package_under_the_name_its_engine_has() {
+        let s = Scratch::new("install-names");
+        let (zip, sha) = (s.0.root.join("a.zip"), hex::encode(Sha256::digest(b"program")));
+        for (tag, exe) in ["v3.0.0", "v2.4.0"].into_iter().zip(home::ENGINE_NAMES) {
+            package(&zip, &[(exe, b"program")]);
+            assert_eq!(program_sha(&zip).unwrap(), sha, "{exe}");
+            assert_eq!(install_engine(&s.0, &zip, tag, &tag[1..], &sha, "signed").unwrap().exe_sha256, sha);
+            let dir = s.0.versions().join(tag);
+            assert_eq!((home::engine_exe(&dir), program_sha(&dir).unwrap()), (dir.join(exe), sha.clone()));
+        }
+        assert_eq!(engine::installed(&s.0).len(), 2);
+        package(&zip, &[("suspect.exe", b"program")]);
+        assert_eq!(program_sha(&zip).unwrap_err(), "not_engine");
+        assert_eq!(install_engine(&s.0, &zip, "v2.2.0", "2.2.0", &sha, "signed").unwrap_err(), "not_engine");
     }
 
     #[test]

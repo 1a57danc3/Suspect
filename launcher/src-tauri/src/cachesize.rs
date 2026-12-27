@@ -5,7 +5,7 @@
 use crate::home::{CACHE_FOLDER, TOML_CACHE_FOLDER};
 use std::path::{Path, PathBuf};
 
-const CACHE_CHOICE: &str = "cache-folder.txt";
+pub(crate) const CACHE_CHOICE: &str = "cache-folder.txt";
 
 pub fn engine_cache_in(root: &Path) -> PathBuf {
     custom_cache(root).unwrap_or_else(|| root.join(CACHE_FOLDER))

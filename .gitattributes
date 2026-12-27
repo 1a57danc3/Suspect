@@ -8,3 +8,4 @@
 *.bin binary
 # The upstream menu sources keep CRLF line endings.
 menu/source/src/*.cpp whitespace=cr-at-eol
+native/identity.patch -text

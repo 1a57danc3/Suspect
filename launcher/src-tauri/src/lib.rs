@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! VIctory Suspect's launcher (NVIDIA Edition): the window's commands. Each is a thin layer over
+//! VIctory Suspect's launcher: the window's commands. Each is a thin layer over
 //! the modules; the same start is used by the window, by `--play` and by the benchmarks.
 
 mod addons;
@@ -16,18 +16,17 @@ mod engine;
 mod frametimes;
 mod fsr4xyz;
 mod optiscaler;
-mod community;
-#[path = "../../../shared/vise.rs"]
-mod shared_vise;
 mod gpu;
 mod home;
 mod logscan;
 mod mods;
 mod music;
+mod native;
 mod nvfiles;
 mod old_keys;
 mod options;
 mod poweroff;
+mod rate;
 mod redact;
 mod report;
 mod saves;
@@ -138,11 +137,35 @@ struct ProfileRow {
     set: std::collections::BTreeMap<&'static str, &'static str>,
 }
 
+/// An earlier launcher under the other name beside this one (`selfupdate::twin`).
+#[derive(Serialize)]
+struct Twin {
+    name: String,
+    version: String,
+}
+
 #[derive(Serialize)]
 struct Boot {
     version: &'static str,
     label: &'static str,
     home: String,
+    /// Why the data folder in use is not `%LOCALAPPDATA%\Suspect`, for the Folders page: "" when it is, else "env",
+    /// "chosen", "link", "radio", "other_launcher", "game_running", "launcher_inside", "locked:<Windows' error>", "both_exist",
+    /// "both_data" or "look" (`home/place.rs`).
+    home_why: String,
+    /// What the window says of the data folder when it opens: "", "moved", "old_again", "old_other", "both_exist",
+    /// "both_data", "launcher_inside" or "radio".
+    home_notice: &'static str,
+    /// The folder that notice is about (with "radio", the one with its installer), which `open_folder("home_other")` opens; "" without one.
+    home_other: String,
+    /// Nothing is in the data folder yet: the player may choose another one (`home_choose`).
+    home_fresh: bool,
+    /// This program's file name.
+    launcher_file: String,
+    /// It still has its name of before 3.0.0 and can be given the one a new install has (`launcher_rename`).
+    launcher_rename: bool,
+    /// Which `launcher_twin_replace` replaces with this version.
+    launcher_twin: Option<Twin>,
     windows_lang: String,
     config: Config,
     pc: Pc,
@@ -206,6 +229,35 @@ struct Boot {
     backups: String,
     /// What a desktop shortcut or Steam runs to start without the window (`shortcut.rs`).
     quick_command: String,
+    /// The window draws its light alternative ([`ui_light`]).
+    ui_light: bool,
+}
+
+/// Whether the window draws its light alternative: as the player chose (`Config::ui_quality`), else ("auto") on a PC
+/// without a card of its own that Direct3D 12 runs on, where the graphics in the processor, or none, draw the window.
+/// A guess by what the PC says of itself, measured on no such PC: the window still goes by its own frames.
+fn ui_light(cfg: &Config, pc: &Pc) -> bool {
+    match cfg.ui_quality.as_str() {
+        "full" => false,
+        "light" => true,
+        _ => !pc.card.iter().chain(&pc.native_card).chain(&pc.others).any(|c| !c.integrated && c.feature_level_12),
+    }
+}
+
+#[test]
+fn the_window_draws_light_on_a_modest_pc_unless_the_player_says() {
+    let card = |integrated, feature_level_12| gpu::Card { integrated, feature_level_12, ..Default::default() };
+    let light = |quality: &str, pc: &Pc| ui_light(&Config { ui_quality: quality.into(), ..Config::default() }, pc);
+    let desktop = Pc { card: Some(card(false, true)), native_card: Some(card(false, true)), ..Pc::default() };
+    let radeon = Pc { native_card: Some(card(false, true)), ..Pc::default() };
+    let laptop = Pc { card: Some(card(false, true)), others: vec![card(true, true)], hybrid: true, ..Pc::default() };
+    let in_the_processor = Pc { native_card: Some(card(true, true)), ..Pc::default() };
+    let before_direct3d_12 = Pc { others: vec![card(false, false)], ..Pc::default() };
+    for (pc, modest) in [(&desktop, false), (&radeon, false), (&laptop, false), (&in_the_processor, true), (&before_direct3d_12, true), (&Pc::default(), true)] {
+        assert_eq!(light("auto", pc), modest, "{:?} {:?} {:?}", pc.card, pc.native_card, pc.others);
+        // The player's word is over the PC's, and a word that is none of the three leaves it to the PC.
+        assert_eq!((light("full", pc), light("light", pc), light("", pc), light("ultra", pc)), (false, true, modest, modest));
+    }
 }
 
 fn backups_dir(cfg: &Config) -> PathBuf {
@@ -235,10 +287,19 @@ fn boot_now(again: bool) -> Answer<Boot> {
     let start = engine::plan(&home, &config, &pc, &Extra::default()).ok();
     let last = sessions::load(&home).pop().filter(|s| matches!(s.outcome.as_str(), "crash" | "gpu"));
     let toml = chosen.as_ref().is_some_and(|c| dialect::of(c) == Dialect::Toml);
+    let (place, program) = (home::note(), std::env::current_exe().ok());
     Ok(Boot {
         version: VERSION,
         label: LABEL,
         home: home.root.display().to_string(),
+        home_why: place.why,
+        home_notice: place.notice,
+        home_other: place.other,
+        home_fresh: home::fresh(),
+        launcher_file: program.as_deref().and_then(Path::file_name).map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
+        launcher_rename: program.as_deref().is_some_and(selfupdate::renamable),
+        launcher_twin: program.as_deref().and_then(|own| selfupdate::twin(own, VERSION, &selfupdate::version_of))
+            .map(|(file, version)| Twin { name: file.file_name().unwrap_or_default().to_string_lossy().into_owned(), version }),
         windows_lang: windows_lang().into(),
         tier: vram::tier(card.vram_mb),
         effective_tier: effective,
@@ -273,7 +334,7 @@ fn boot_now(again: bool) -> Answer<Boot> {
         screen: screen::screen(pc.width, pc.height, engine::start_size(&home, &config)),
         in_game: agree::in_game(&home, &config),
         addons: addons::look(Path::new(&config.game_dir)),
-        mods: mods::state(&home, &config),
+        mods: mods::state(&home, chosen.as_ref().map(|c| home.versions().join(&c.tag)).as_deref(), home::local_app_data().ok().as_deref()),
         chosen: chosen.map(|c| c.tag).unwrap_or_default(),
         last_bad: last,
         stable: if toml { settings::stable_since(&home) } else { agree::stable_since(&home) },
@@ -282,6 +343,7 @@ fn boot_now(again: bool) -> Answer<Boot> {
         cache: home.chosen_cache(&config).display().to_string(),
         backups: backups_dir(&config).display().to_string(),
         quick_command: std::env::current_exe().map(|e| shortcut::command(&e)).unwrap_or_default(),
+        ui_light: ui_light(&config, &pc),
         config,
         pc,
     })
@@ -335,12 +397,17 @@ async fn save_config(mut config: Config) -> Answer<Config> {
         if config.channel != "experimental" {
             config.channel = "stable".into();
         }
+        if !["full", "light"].contains(&config.ui_quality.as_str()) {
+            config.ui_quality = "auto".into();
+        }
+        if !["keys", "pad"].contains(&config.native_controls.as_str()) {
+            config.native_controls.clear();
+        }
         // The MFG Unlocker has its own two commands (`tools::mfg`).
         config.mfg_unlocker = old.mfg_unlocker.clone();
+        // The engine has its own command (`set_engine`): a window that has not heard of the change does not undo it.
+        config.engine = old.engine.clone();
         config.save(&home)?;
-        if config.mod_menu != old.mod_menu {
-            mods::switched(&home);
-        }
         Ok(config)
     })
     .await
@@ -367,17 +434,19 @@ async fn get_checks() -> Answer<Vec<checks::Check>> {
         let pc = pc(true);
         let chosen = engine::chosen(&home, &cfg);
         let start = engine::plan(&home, &cfg, &pc, &Extra::default()).ok();
-        let exe = chosen.as_ref().map(|c| home.versions().join(&c.tag).join(home::ENGINE_EXE));
-        Ok(checks::checks(&checks::Facts {
-            driver_profile: exe.filter(|_| pc.features.verdict == "ok").and_then(|e| profile_set(&e)),
+        let exe = chosen.as_ref().map(|c| home::engine_exe(&home.versions().join(&c.tag)));
+        // NVIDIA's files and the driver's profile are Classic's matters.
+        let native = native::active(&home, &cfg, &pc) == native::NATIVE;
+        let checked = |f: &checks::Facts| checks::checks_for(f, native);
+        Ok(checked(&checks::Facts {
+            driver_profile: exe.filter(|_| !native && pc.features.verdict == "ok").and_then(|e| profile_set(&e)),
             pc: &pc,
             running: engine::running_game(),
             game_dir: &cfg.game_dir,
             engine: chosen.as_ref(),
             prepared: start.as_ref().filter(|s| s.dialect != Dialect::Toml).map(engine::prepared),
             free_disk_gb: gpu::free_gb(&home.chosen_cache(&cfg)),
-            nvidia_missing: chosen.as_ref().map_or(0, |c| nvfiles::state(&home.versions().join(&c.tag)).missing.len()),
-            menu: mods::before_play(&home, &cfg),
+            nvidia_missing: chosen.as_ref().filter(|_| !native).map_or(0, |c| nvfiles::state(&home.versions().join(&c.tag)).missing.len()),
         }))
     })
     .await
@@ -385,25 +454,26 @@ async fn get_checks() -> Answer<Vec<checks::Check>> {
 
 // ---- play ----
 
-/// Puts a start together with NVIDIA's files and the menu in the game in their place first: a version that
-/// has none of the files yet gets those another one has, whatever way it was installed. The menu is inside
-/// this launcher, and what could not be done about it stops no start (`mods.rs`). An engine with
-/// `suspect.toml` finds that file there, with the earlier choices the first time (`carry.rs`).
+/// Puts a start together with NVIDIA's files in their place first: a version that has none of the files yet gets
+/// those another one has, whatever way it was installed. An engine with `suspect.toml` finds that file there, with
+/// the earlier choices the first time (`carry.rs`).
 pub(crate) fn planned(home: &Home, cfg: &Config, pc: &gpu::Pc, extra: &Extra) -> Answer<engine::Start> {
     if let Some(version) = engine::chosen(home, cfg) {
         let root = home.versions().join(&version.tag);
-        nvfiles::share(home, &root);
+        let arch = pc.card.as_ref().map(|c| c.arch).unwrap_or_default();
+        nvfiles::share(home, &root, arch);
         if dialect::of(&version) == Dialect::Toml {
             // Without its model DLSS 5 stays off, as the settings page says: no reason not to play.
             let _ = nvfiles::place_model(&root);
-            carry::settle(home, cfg)?;
+            carry::settle(home, cfg, arch)?;
         }
     }
-    // Our running game holds the menu's files, and no start goes on beside it; the radio's setup needs the menu
-    // where it is. One at a time with the buttons of the Mods page.
-    if !extra.safe && !extra.clean && engine::running_game() != "suspect" && !engine::radio_helpers_busy() {
-        if let Ok(_busy) = engine::Busy::take() {
-            mods::settle(home, cfg);
+    // Our running game holds the files of `mods`, and no start goes on beside it. One at a time with the buttons of the
+    // Mods page.
+    if !extra.safe && !extra.clean && engine::running_game() != "suspect" {
+        // (Not while another launcher changes them or starts a game: the next start does it.)
+        if let (Ok(_busy), Ok(_mods)) = (engine::Busy::take(), mods::hold(home, true)) {
+            mods::settle(home);
         }
     }
     engine::plan(home, cfg, pc, extra)
@@ -421,8 +491,14 @@ fn card_ok(pc: &Pc) -> Answer<()> {
 
 pub(crate) fn run_once(home: &Home, cfg: &Config, extra: &Extra, say: &dyn Fn(Progress)) -> Answer<sessions::Session> {
     let pc = pc(true);
+    // A benchmark's sides are versions of Classic; any other start is of the engine chosen.
+    if extra.exe_sha256.is_empty() && native::active(home, cfg, &pc) == native::NATIVE {
+        return native::run(home, cfg, &pc, extra.clean || extra.safe, say);
+    }
     card_ok(&pc)?;
     let start = planned(home, cfg, &pc, extra)?;
+    // Native may still be making pipelines behind its last game: not beside Classic's, on the same card.
+    native::stop_later(home);
     let ended = engine::play(home, cfg, &pc, &start, say)?;
     sessions::record(home, &start, &ended, &pc, &extra.label)
 }
@@ -441,6 +517,7 @@ pub(crate) fn run_bench(home: &Home, cfg: &Config, id: u64, say: &dyn Fn(Progres
     cfg.measure = true;
     // Exactly the build the side was fixed to: `engine::plan` refuses another.
     cfg.selected = plan.variants[plan.runs[run].side].tag.clone();
+    cfg.engine = native::CLASSIC.into();
     let session = run_once(home, &cfg, &extra, say);
     if let Some(own) = extra.cache.as_ref().and_then(|c| c.parent()).filter(|p| p.parent() == Some(home.bench().as_path())) {
         let _ = std::fs::remove_dir_all(own);
@@ -453,7 +530,13 @@ pub(crate) fn run_bench(home: &Home, cfg: &Config, id: u64, say: &dyn Fn(Progres
 
 fn start_thread(app: AppHandle, work: impl FnOnce(&dyn Fn(Progress)) -> Answer<Option<sessions::Session>> + Send + 'static) {
     std::thread::spawn(move || {
-        let say = |p: Progress| {
+        // Which engine this start is of, as its own messages say; the last one is ours and says the same.
+        let of = std::cell::Cell::new(native::CLASSIC);
+        let say = |mut p: Progress| {
+            if p.engine.is_empty() {
+                p.engine = of.get();
+            }
+            of.set(p.engine);
             if p.state == "running" {
                 if let (Ok(home), Some(w)) = (Home::find(), app.get_webview_window("main")) {
                     if Config::load(&home).close_to_game {
@@ -473,12 +556,31 @@ fn start_thread(app: AppHandle, work: impl FnOnce(&dyn Fn(Progress)) -> Answer<O
             Err(e) => Progress { state: "failed", message: e, ..Progress::default() },
         };
         say(end);
+        // Native makes the rest of its pipelines once the game is closed: said, and that it is over.
+        if of.get() == native::NATIVE {
+            if let Ok(home) = Home::find() {
+                std::thread::sleep(std::time::Duration::from_secs(15));
+                if !engine::busy() && native::compiling(&home) {
+                    say(Progress { state: "compiling", ..Progress::default() });
+                    while native::compiling(&home) {
+                        std::thread::sleep(std::time::Duration::from_secs(2));
+                    }
+                    // (A start made meanwhile says its own states, and clears this one first.)
+                    if !engine::busy() {
+                        say(Progress { state: "compiled", ..Progress::default() });
+                    }
+                }
+            }
+        }
     });
 }
 
 /// Whether a start would first run the shader preparation (`--play` without a console asks).
 pub(crate) fn needs_preparation(home: &Home, cfg: &Config, extra: &Extra) -> Answer<bool> {
     let pc = pc(true);
+    if native::active(home, cfg, &pc) == native::NATIVE {
+        return Ok(native::first_start(home));
+    }
     card_ok(&pc)?;
     Ok(!engine::prepared(&engine::plan(home, cfg, &pc, extra)?))
 }
@@ -529,6 +631,71 @@ async fn shortcut_remove(app: AppHandle) -> Answer<ShortcutDone> {
     off(move || shortcut::remove(&desktop(&app)?, &launcher_exe()?).map(|gone| ShortcutDone { state: if gone.is_some() { "removed" } else { "absent" }, name: gone.unwrap_or_default() })).await
 }
 
+/// The two engines: which one a start takes, and whether each is there and runs here.
+/// The two engines for the window, with whether a release of Native is there to install.
+fn engines_of(home: &Home, cfg: &Config) -> native::Engines {
+    let mut e = native::engines(home, cfg, &pc(false));
+    e.native.offered = native_offered(home, component::checked_manifest(home).ok().as_ref()).is_some();
+    e
+}
+
+#[tauri::command]
+async fn get_engines() -> Answer<native::Engines> {
+    off(|| {
+        let home = Home::find()?;
+        Ok(engines_of(&home, &Config::load(&home)))
+    })
+    .await
+}
+
+/// Chooses the engine of the next starts. Nothing of either engine is touched: each keeps its own files.
+#[tauri::command]
+async fn set_engine(engine: String) -> Answer<native::Engines> {
+    off(move || {
+        let home = Home::find()?;
+        if ![native::NATIVE, native::CLASSIC].contains(&engine.as_str()) {
+            return Err("unknown_engine".into());
+        }
+        if engine::busy() || !engine::running_game().is_empty() {
+            return Err("running".into());
+        }
+        let mut cfg = Config::load(&home);
+        cfg.engine = engine;
+        cfg.save(&home)?;
+        Ok(engines_of(&home, &cfg))
+    })
+    .await
+}
+
+/// NVIDIA's and AMD's files for Native: whether they are there, and (`what`: "dlss" or "fsr") the fetch the player asked for.
+#[tauri::command]
+async fn native_files() -> Answer<native::Files> {
+    off(|| Ok(native::files(&Home::find()?, tools::arch()))).await
+}
+
+/// Classic's saved games for Native, which has none yet: whether there are some to bring, and the copy the player asked for.
+#[tauri::command]
+async fn native_saves() -> Answer<bool> {
+    off(|| Ok(native::saves_to_bring(&Home::find()?))).await
+}
+
+#[tauri::command]
+async fn native_bring_saves() -> Answer<()> {
+    off(|| native::bring_saves(&Home::find()?)).await
+}
+
+#[tauri::command]
+async fn native_fetch(what: String) -> Answer<native::Files> {
+    off(move || native::fetch(&Home::find()?, &what, tools::arch())).await
+}
+
+/// "Play now" while Suspect Native compiles its pipelines before the game (`stage` "native_pipelines"): the game begins
+/// and the rest is made once it is closed. Nothing at any other time. Its Cancel is `cancel_prepare`.
+#[tauri::command]
+fn native_play_now() {
+    native::play_now();
+}
+
 /// `safe`: once with gentle settings; `clean`: once without mods.
 #[tauri::command]
 fn play(app: AppHandle, safe: bool, clean: bool) -> Answer<()> {
@@ -574,7 +741,7 @@ fn toml_home() -> Answer<(Home, Config, PathBuf)> {
 
 pub(crate) fn settings_now() -> Answer<settings::View> {
     let (home, cfg, root) = toml_home()?;
-    carry::settle(&home, &cfg)?;
+    carry::settle(&home, &cfg, tools::arch())?;
     let doc = carry::document(&home, &cfg)?;
     let pc = pc(false);
     let effective = settings::effective(&root, &doc, &pc, unlocker::set(&cfg.mfg_unlocker));
@@ -584,7 +751,7 @@ pub(crate) fn settings_now() -> Answer<settings::View> {
 /// Does one thing to the settings file and answers what the pages show after it.
 pub(crate) fn settings_do(f: impl FnOnce(&Home) -> Answer<()>) -> Answer<settings::View> {
     let (home, cfg, _) = toml_home()?;
-    carry::settle(&home, &cfg)?;
+    carry::settle(&home, &cfg, tools::arch())?;
     f(&home)?;
     settings_now()
 }
@@ -593,6 +760,12 @@ pub(crate) fn settings_do(f: impl FnOnce(&Home) -> Answer<()>) -> Answer<setting
 #[tauri::command]
 async fn settings_view() -> Answer<settings::View> {
     off(settings_now).await
+}
+
+/// Classic's controls for the first page; nothing is written.
+#[tauri::command]
+async fn controls_look() -> Answer<carry::Controls> {
+    off(|| toml_home().and_then(|(home, cfg, _)| carry::controls(&home, &cfg))).await
 }
 
 /// New words for options (without one: back to the default).
@@ -653,7 +826,7 @@ async fn preset_import(path: String) -> Answer<settings::ImportedPreset> {
 async fn preset_save(name: String) -> Answer<settings::ImportedPreset> {
     off(move || {
         let (home, cfg, _) = toml_home()?;
-        carry::settle(&home, &cfg)?;
+        carry::settle(&home, &cfg, tools::arch())?;
         settings::save_preset(&home, &name)
     })
     .await
@@ -727,7 +900,7 @@ async fn import_use(path: String, ask: elsewhere::Ask, stamp: String) -> Answer<
 fn imported(path: &str, f: impl FnOnce(&elsewhere::Place, &elsewhere::Here) -> Answer<elsewhere::Look>) -> Answer<elsewhere::Look> {
     let (home, cfg, _) = toml_home()?;
     let place = elsewhere::what(Path::new(path), &home)?;
-    carry::settle(&home, &cfg)?;
+    carry::settle(&home, &cfg, tools::arch())?;
     let doc = carry::document(&home, &cfg)?;
     f(&place, &elsewhere::Here { home: &home, game_dir: &cfg.game_dir, doc: &doc, pc: &pc(false) })
 }
@@ -735,7 +908,7 @@ fn imported(path: &str, f: impl FnOnce(&elsewhere::Place, &elsewhere::Here) -> A
 /// The home, its options as they are now and what this PC can do.
 fn shared_here() -> Answer<(Home, UnifiedDoc, SystemCaps)> {
     let (home, cfg, root) = toml_home()?;
-    carry::settle(&home, &cfg)?;
+    carry::settle(&home, &cfg, tools::arch())?;
     let doc = carry::document(&home, &cfg)?;
     let caps = settings::share::caps(&root, &doc, &pc(false), unlocker::set(&cfg.mfg_unlocker));
     Ok((home, doc, caps))
@@ -889,9 +1062,7 @@ pub(crate) fn make_report(home: &Home, dump: bool) -> Answer<(PathBuf, report::D
 /// The files of the home that go into a report beside the runs' logs, with their names in it.
 pub(crate) fn report_files(home: &Home) -> Vec<(String, PathBuf)> {
     let title = storage::title_dir(&home.root);
-    [("suspect.toml", settings::path(home)), ("settings-brought.json", home.launcher().join("settings-brought.json")), ("engine/first-build.json", home.logs().join("first-build.json")), ("engine/stalls.log", home.data().join("stalls.log")), ("settings.ini", title.join("settings.ini")), ("settings.stable.ini", title.join("settings.stable.ini")), ("engine/crashes.log", title.join("crashes.log")), ("mods/ViceHook.log", home.mods().join("ViceHook.log")), ("sessions.json", home.launcher().join("sessions.json")),
-        // What the last start could not do with the menu in the game, and of which engine (`mods.rs`).
-        ("launcher/menu-problem.txt", home.launcher().join("menu-problem.txt"))]
+    [("suspect.toml", settings::path(home)), ("settings-brought.json", home.launcher().join("settings-brought.json")), ("engine/first-build.json", home.logs().join("first-build.json")), ("engine/stalls.log", home.data().join("stalls.log")), ("settings.ini", title.join("settings.ini")), ("settings.stable.ini", title.join("settings.stable.ini")), ("engine/crashes.log", title.join("crashes.log")), ("mods/ViceHook.log", home.mods().join("ViceHook.log")), ("sessions.json", home.launcher().join("sessions.json"))]
         .map(|(name, path)| (name.to_string(), path))
         .into_iter()
         .chain(agree::benchmarks(home, 4))
@@ -939,6 +1110,8 @@ struct UpdateView {
     launcher_newer: bool,
     engine_newer: bool,
     engine_tag: Option<String>,
+    /// Another program of Suspect Native than the one installed is published (or none is installed and one can be had).
+    native_newer: bool,
     /// By tag, the engines of which it is known whether they go on with the player's shaders.
     shaders: std::collections::BTreeMap<String, bool>,
 }
@@ -956,7 +1129,8 @@ async fn update_check() -> Answer<UpdateView> {
     let cache = cachesize::toml_cache_in(&home.root);
     let shaders = manifest.engines.iter().filter(|_| chosen.is_some()).filter_map(|r| Some((r.tag.clone(), update::keeps_shaders(r, &cache)?))).collect();
     *held(&MANIFEST) = Some(manifest.clone());
-    Ok(UpdateView { manifest, launcher_newer, engine_newer: engine_tag.is_some(), engine_tag, shaders })
+    let native_newer = native_offered(&home, Some(&manifest)).is_some();
+    Ok(UpdateView { manifest, launcher_newer, engine_newer: engine_tag.is_some(), engine_tag, native_newer, shaders })
 }
 
 #[tauri::command]
@@ -976,16 +1150,22 @@ struct Down {
     what: String,
     done: u64,
     total: u64,
+    /// Bytes a second and the seconds left, by the last five seconds of this download (`rate.rs`); `None`: not yet.
+    rate: Option<f64>,
+    eta_s: Option<u64>,
 }
 
 /// The progress callback of a download: at most about ten messages a second.
 fn teller(app: AppHandle, what: String) -> impl Fn(u64, u64) + Sync {
-    let last = Mutex::new(std::time::Instant::now());
+    use std::time::{Duration, Instant};
+    let began = Instant::now();
+    let last = Mutex::new((began, rate::Rate::new(Duration::from_secs(5), Duration::from_secs(1))));
     move |done, total| {
         let mut last = held(&last);
-        if done >= total || last.elapsed().as_millis() > 100 {
-            *last = std::time::Instant::now();
-            let _ = app.emit("download", Down { what: what.clone(), done, total });
+        if done >= total || last.0.elapsed().as_millis() > 100 {
+            last.0 = Instant::now();
+            last.1.look(began.elapsed(), done);
+            let _ = app.emit("download", Down { what: what.clone(), done, total, rate: last.1.per_second(), eta_s: last.1.left(total) });
         }
     }
 }
@@ -1005,7 +1185,7 @@ async fn engine_update(app: AppHandle, tag: String) -> Answer<()> {
 #[tauri::command]
 async fn engine_download(app: AppHandle) -> Answer<engine::Installed> {
     let tag = update::own_engine().map(|r| r.tag).unwrap_or_default();
-    get_own_engine(&Home::find()?, &teller(app, format!("VIctory Suspect {tag}"))).await
+    get_own_engine(&Home::find()?, &teller(app, format!("Suspect {tag}"))).await
 }
 
 async fn get_own_engine(home: &Home, say: &(dyn Fn(u64, u64) + Sync)) -> Answer<engine::Installed> {
@@ -1096,7 +1276,7 @@ async fn engine_add_local(path: String) -> Answer<engine::Installed> {
         let home = Home::find()?;
         let _guard = component::reserve(&home)?;
         let i = update::install_local(&home, Path::new(&path))?;
-        nvfiles::share(&home, &home.versions().join(&i.tag));
+        nvfiles::share(&home, &home.versions().join(&i.tag), tools::arch());
         select_in(&home, &i.tag)?;
         Ok(i)
     })
@@ -1108,6 +1288,8 @@ async fn engine_remove(tag: String) -> Answer<()> {
     off(move || {
         let home = Home::find()?;
         let _guard = component::reserve(&home)?;
+        // Suspect Native keeps NVIDIA's files this version has.
+        native::lend(&home, &pc(false));
         update::remove_engine(&home, &tag)
     })
     .await
@@ -1116,6 +1298,43 @@ async fn engine_remove(tag: String) -> Answer<()> {
 #[tauri::command]
 fn cancel_download() {
     update::cancel();
+}
+
+/// The program of Suspect Native to fetch: the signed list's, else the one this launcher came out with; none when that very one is installed.
+fn native_offered(home: &Home, manifest: Option<&update::Manifest>) -> Option<update::Release> {
+    let have = native::installed(home);
+    // (The program from before it had our name is replaced whichever release it was: no start runs it.)
+    let old = have.as_ref().is_some_and(|n| n.old);
+    let pin = || update::own_native().filter(|pin| old || have.as_ref().is_none_or(|n| native::no_later_than(&n.version, &pin.tag)));
+    let r = manifest.and_then(|m| m.native.clone()).or_else(pin)?;
+    (old || !have.map(|n| n.exe_sha256).unwrap_or_default().eq_ignore_ascii_case(&r.sha256)).then_some(r)
+}
+
+/// Installs or updates Suspect Native by itself: Classic, the saved games and what Native made before stay as they are.
+#[tauri::command]
+async fn native_update(app: AppHandle) -> Answer<native::Engines> {
+    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
+    let home = Home::find()?;
+    let guard = component::reserve(&home)?;
+    let m = component::checked_manifest(&home).ok();
+    let r = native_offered(&home, m.as_ref()).ok_or("no_release")?;
+    if !r.min_launcher.is_empty() && engine::version_key(&r.min_launcher) > engine::version_key(VERSION) {
+        return Err("launcher_old".into());
+    }
+    // (Its program in the launcher's own folder is taken from there, as the engine's package is: nothing is downloaded then.)
+    update::beside_launcher(&home, &r).await?;
+    let file = update::download(&home, &r, &teller(app, "native".into())).await?;
+    off(move || {
+        let _guard = guard;
+        component::idle()?;
+        if let Some(m) = m.as_ref().filter(|m| m.native.is_some()) {
+            update::current(&home, m, &Config::load(&home).channel)?;
+        }
+        native::install(&home, &file, &r.tag)?;
+        let _ = std::fs::remove_file(&file);
+        Ok(engines_of(&home, &Config::load(&home)))
+    })
+    .await
 }
 
 #[tauri::command]
@@ -1138,6 +1357,57 @@ async fn launcher_update(app: AppHandle) -> Answer<()> {
     Ok(())
 }
 
+/// Puts this version in the place of the earlier launcher beside it (`Boot::launcher_twin`), when the player asks:
+/// their shortcuts and Steam then start this one under either name. Never by itself.
+#[tauri::command]
+async fn launcher_twin_replace() -> Answer<()> {
+    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
+    off(|| {
+        let home = Home::find()?;
+        let _reserved = component::reserve(&home)?;
+        let own = launcher_exe()?;
+        let (twin, _) = selfupdate::twin(&own, VERSION, &selfupdate::version_of).ok_or("no_twin")?;
+        selfupdate::replace_twin(&own, &twin, engine::another_launcher())
+    })
+    .await
+}
+
+/// Gives this program's file the name a new install has, when the player asks: our desktop shortcuts follow it, it
+/// starts again under that name and this one ends. Steam's entry, the pins and the firewall's rules are the player's
+/// to make again, and the window says so before.
+#[tauri::command]
+async fn launcher_rename(app: AppHandle) -> Answer<()> {
+    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
+    let desktop = desktop(&app).ok();
+    off(move || {
+        let home = Home::find()?;
+        let _reserved = component::reserve(&home)?;
+        selfupdate::rename_self(&launcher_exe()?, desktop.as_deref(), &home.launcher(), VERSION, engine::another_launcher(), |program| std::process::Command::new(program).spawn()).map(drop)
+    })
+    .await?;
+    app.exit(0);
+    Ok(())
+}
+
+/// Keeps the data in a folder of the player's own (`home::choose`), while there is none yet: this program starts again
+/// there and this one ends.
+#[tauri::command]
+async fn home_choose(app: AppHandle, path: String) -> Answer<()> {
+    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
+    off(move || {
+        let _reserved = component::reserve(&Home::find()?)?;
+        if engine::another_launcher() {
+            return Err("other_launcher".into());
+        }
+        // (The one at work is this command.)
+        let alone = || WORKING.load(std::sync::atomic::Ordering::SeqCst) <= 1;
+        home::choose(Path::new(&path), alone, |root| component::restart_same(&Home { root: root.to_path_buf() }))
+    })
+    .await?;
+    app.exit(0);
+    Ok(())
+}
+
 // ---- NVIDIA's files and driver profile ----
 
 #[tauri::command]
@@ -1152,7 +1422,8 @@ async fn nvidia_files_add(path: String) -> Answer<nvfiles::State> {
     .await
 }
 
-/// "Look for DLSS 5 on this PC": the model the player already has (`open`: the openNR build, for RTX 20 to 40) is
+/// "Look for DLSS 5 on this PC": the model the player already has (`open`: the openNR build, for RTX 20 to 40, which is
+/// made first where the version has what it takes) is
 /// looked for in the usual places, taken only by its pinned size and SHA-256 and copied to where the engine looks
 /// (`nvfiles/find.rs`). Nothing is downloaded, and the answer names no path.
 #[tauri::command]
@@ -1185,6 +1456,10 @@ async fn nvidia_model_auto(open: bool, quick: bool) -> Answer<Option<nvfiles::fi
 async fn nvidia_model_take(path: String, open: bool) -> Answer<nvfiles::find::Found> {
     off(move || {
         let home = Home::find()?;
+        // The game holds the engine's files.
+        if !engine::running_game().is_empty() {
+            return Err("running".into());
+        }
         let version = engine::chosen(&home, &Config::load(&home)).ok_or("no_engine")?;
         nvfiles::find::given(&home.versions().join(version.tag), open, Path::new(&path))
     })
@@ -1199,7 +1474,7 @@ async fn driver_profile() -> Answer<()> {
         let home = Home::find()?;
         let version = engine::chosen(&home, &Config::load(&home)).ok_or("no_engine")?;
         let args = engine::driver_profile_args(dialect::of(&version));
-        elevated(&home.versions().join(version.tag).join(home::ENGINE_EXE), args)
+        elevated(&home::engine_exe(&home.versions().join(version.tag)), args)
     })
     .await
 }
@@ -1324,14 +1599,10 @@ async fn game_on() -> Answer<bool> {
 
 // ---- outside ----
 
-/// An address the launcher may open: our own pages and communities, those of the mods on the Mods page and
-/// NVIDIA's Streamline SDK release page. All are pinned here, never taken from the manifest.
+/// An address the launcher may open: our own pages and communities and NVIDIA's Streamline SDK release page. All are
+/// pinned here, never taken from the manifest, and none is of a mod.
 fn link(which: &str) -> Option<String> {
     match which {
-        "radio" => Some("https://github.com/alexguale0508/LARP-SpotifyRadio/releases/tag/v2.0.1".into()),
-        "emotes" => Some("https://github.com/skicarver522/VI-Emotes/releases/tag/v2.0.1".into()),
-        "kerosene" => Some("https://github.com/ACDevkit/Kerosene/releases/tag/v0.14.0-alpha".into()),
-        "vise" => Some("https://github.com/letilav0/VISE/releases/latest".into()),
         "x" => Some("https://x.com/DKSuspect".into()),
         "tiktok" => Some("https://www.tiktok.com/@dksuspect".into()),
         "patreon" => Some(PATREON.into()),
@@ -1357,10 +1628,10 @@ fn suspect_official_social_links() {
 #[test]
 fn links_are_fixed_https_addresses() {
     assert_eq!(link("streamline").as_deref(), Some("https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16"));
-    for which in ["vise", "radio", "emotes", "kerosene", "patreon", "x", "tiktok", "fluxer", "streamline"] {
+    for which in ["patreon", "x", "tiktok", "fluxer", "streamline"] {
         assert!(link(which).is_some_and(|u| u.starts_with("https://")), "{which}");
     }
-    for which in ["", "Streamline", "https://example.com", "file:///C:/Windows"] {
+    for which in ["", "vise", "Streamline","https://example.com", "file:///C:/Windows"] {
         assert_eq!(link(which), None, "{which}");
     }
 }
@@ -1401,97 +1672,81 @@ fn open_link(which: String) -> Answer<()> {
     tauri_plugin_opener::open_url(link(&which).ok_or("no_link")?, None::<&str>).map_err(|e| e.to_string())
 }
 
-fn selected_mod_root(tag: &str) -> Answer<PathBuf> {
-    let home = Home::find()?;
-    let chosen = engine::chosen(&home, &Config::load(&home)).ok_or("mod_changed")?;
-    if chosen.tag != tag || !engine::tag_ok(tag) { return Err("mod_changed".into()); }
-    let base = home.versions();
-    let dir = base.join(tag);
-    if !community::valid_root(&base, &dir) { return Err("mod_changed".into()); }
-    Ok(dir)
-}
-
-/// The optional mods of an engine, and what the window says of Kerosene.
-#[derive(Serialize)]
-struct Community {
-    #[serde(flatten)]
-    mods: community::Overview,
-    kerosene_info: community::kerosene::Info,
-    /// Another engine with mods this one lacks ([`community::elsewhere`]).
-    elsewhere: String,
-}
-
+/// Turns off, or on again, the menu that an earlier launcher put into the engine chosen, which is `tag` as the window
+/// knows it.
 #[tauri::command]
-fn community_state(tag: String) -> Answer<Community> {
-    let root = selected_mod_root(&tag)?;
-    let home = Home::find()?;
-    Ok(Community { mods: community::overview(&root), kerosene_info: community::kerosene::info(&home, &root), elsewhere: community::elsewhere(&home, &root) })
-}
-
-/// Beside a file of the player's mods folders Kerosene does not load, or loads twice.
-fn kerosene_alone(root: &Path) -> Answer<()> {
-    community::kerosene::outside(&Home::find()?, root).map_or(Ok(()), |p| Err(format!("kero_outside:{}", p.display())))
-}
-
-#[tauri::command]
-fn community_set(tag: String, which: String, loader: String, enable: bool) -> Answer<()> {
-    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
-    let _busy = engine::Busy::take()?;
-    if !engine::running_game().is_empty() || engine::radio_helpers_busy() {return Err("busy".into());}
-    let root = selected_mod_root(&tag)?;
-    if enable && which == "kerosene" { kerosene_alone(&root)?; }
-    let _guard = community::packages::hold(&root)?;
-    community::set(&root, &which, &loader, enable)
-}
-
-#[tauri::command]
-fn community_remove(tag: String, which: String) -> Answer<()> {
-    let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
-    let _busy = engine::Busy::take()?;
-    if !engine::running_game().is_empty() || engine::radio_helpers_busy() {return Err("busy".into());}
-    let root = selected_mod_root(&tag)?;
-    if which != "kerosene" { return Err("mod_changed".into()); }
-    let _guard = community::packages::hold(&root)?;
-    community::kerosene::remove(&Home::find()?, &root, community::packages::engine_idle)
-}
-
-#[tauri::command]
-async fn community_install(app: AppHandle, tag:String, which:String) -> Answer<()> {
-    let _operation=UPDATE_ACTION.try_lock().map_err(|_|"busy")?;
-    let _busy=engine::Busy::take()?;
-    if !engine::running_game().is_empty() || engine::radio_helpers_busy() {return Err("busy".into());}
-    let root=selected_mod_root(&tag)?;
-    let what=community::packages::Package::of(&which).ok_or("mod_changed")?;
-    if which=="kerosene" { kerosene_alone(&root)?; }
-    community::packages::fetch(&Home::find()?,&root,what,&teller(app,what.name().into())).await?;
-    if which=="radio" {
-        if selected_mod_root(&tag)? != root || !engine::running_game().is_empty() || engine::radio_helpers_busy() {
+async fn old_menu(tag: String, on: bool) -> Answer<()> {
+    off(move || {
+        let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
+        let _busy = engine::Busy::take()?;
+        if !engine::running_game().is_empty() {
             return Err("busy".into());
         }
-        community::open_setup(&root)?;
-    }
-    Ok(())
+        let home = Home::find()?;
+        let chosen = engine::chosen(&home, &Config::load(&home)).filter(|c| c.tag == tag).ok_or("mod_changed")?;
+        let _mods = mods::hold(&home, true)?;
+        mods::switch_old_menu(&home, &home.versions().join(chosen.tag), on)
+    })
+    .await
 }
 
-#[tauri::command]
-fn community_bundle(tag: String, action: String) -> Answer<()> {
+/// Changes the player's mods, with the game closed and nothing else of ours going on, in this launcher or another.
+fn mods_change<T>(home: &Home, work: impl FnOnce(&Home) -> Answer<T>) -> Answer<T> {
     let _operation = UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
-    let _busy = engine::Busy::take()?;
-    if !engine::running_game().is_empty() || engine::radio_helpers_busy() {return Err("busy".into());}
-    let root=selected_mod_root(&tag)?;
-    match action.as_str() {
-        "radio" => community::open_setup(&root),
-        "shared" => {
-            let home = Home::find()?;
-            mods::put(&home, &Config::load(&home), &tag)
-        }
-        _ => Err("mod_changed".into())
-    }
+    let _guard = component::reserve(home)?;
+    let _mods = mods::hold(home, true)?;
+    work(home)
 }
 
+/// The folder of the Classic version chosen.
+fn chosen_root(home: &Home) -> Option<PathBuf> {
+    engine::chosen(home, &Config::load(home)).map(|c| home.versions().join(c.tag))
+}
+
+/// What adding this would do ([`mods::add::look`]); nothing is written. `base`: the folder chosen of its `bases`.
 #[tauri::command]
-fn community_folder(tag: String) -> Answer<()> {
-    tauri_plugin_opener::open_path(selected_mod_root(&tag)?, None::<&str>).map_err(|e| e.to_string())
+async fn mods_look(paths: Vec<PathBuf>, base: Option<String>) -> Answer<mods::add::Look> {
+    off(move || Ok(mods::add::look(&Home::find()?, &paths, &base.unwrap_or_default())?)).await
+}
+
+/// Adds it. All is looked at again, whatever the window was told before.
+#[tauri::command]
+async fn mods_add(paths: Vec<PathBuf>, base: String, replace: bool) -> Answer<mods::add::Added> {
+    off(move || {
+        mods_change(&Home::find()?, |home| mods::add_given(home, chosen_root(home).as_deref(), &paths, &base, replace))
+    })
+    .await
+}
+
+/// Turns a mod of the list on or off: the libraries that stay on, because another mod that is on has them too.
+#[tauri::command]
+async fn mods_set(id: String, on: bool) -> Answer<Vec<String>> {
+    off(move || mods_change(&Home::find()?, |home| mods::set_given(home, chosen_root(home).as_deref(), &id, on))).await
+}
+
+/// Takes a mod of the list out: the folder of the backups where it is, or "" when nothing of it was left.
+#[tauri::command]
+async fn mods_remove(id: String) -> Answer<String> {
+    off(move || mods_change(&Home::find()?, |home| Ok(mods::add::remove(home, &id, false)?))).await
+}
+
+/// Moves the mods of a version's own folder to the one that both engines load and no update touches.
+#[tauri::command]
+async fn mods_bring(tag: String) -> Answer<mods::add::Brought> {
+    off(move || mods_change(&Home::find()?, |home| mods::bring_given(home, chosen_root(home).as_deref(), &tag))).await
+}
+
+/// Another launcher at work on the same data folder: none of the changes goes on.
+#[test]
+fn the_mods_are_changed_by_one_launcher_at_a_time() {
+    let s = home::scratch::Scratch::new("mods-one-at-a-time");
+    let file = s.0.mods().join("a.asi");
+    std::fs::create_dir_all(s.0.mods()).unwrap();
+    std::fs::write(&file, "x").unwrap();
+    let _other = component::lock(&s.0).unwrap();
+    assert!(mods_change(&s.0, |home| Ok(mods::add::set(home, "a.asi", false, false)?)).is_err());
+    assert!(mods_change(&s.0, |home| Ok(mods::add::remove(home, "a.asi", false)?)).is_err());
+    assert!(file.is_file() && !s.0.root.join("backups").exists());
 }
 
 #[tauri::command]
@@ -1512,6 +1767,14 @@ fn set_optiscaler(tag: String, current: String, next: String) -> Answer<()> {
 fn open_folder(which: String) -> Answer<()> {
     let home = Home::find()?;
     let dir = match which.as_str() {
+        // The other data folder a notice is about (`Boot::home_other`): the player's, or nobody's. It is never made.
+        "home_other" => {
+            let other = PathBuf::from(home::note().other);
+            if !other.is_dir() {
+                return Err("unknown".into());
+            }
+            return tauri_plugin_opener::open_path(other, None::<&str>).map_err(|e| e.to_string());
+        }
         "home" => home.root.clone(),
         "logs" => home.logs(),
         "reports" => home.reports(),
@@ -1520,8 +1783,6 @@ fn open_folder(which: String) -> Answer<()> {
         "saves" => storage::title_dir(&home.root),
         "versions" => home.versions(),
         "mods" => home.mods(),
-        // Put there with VISE, whose menu it is.
-        "menu_licences" => home.versions().join(engine::chosen(&home, &Config::load(&home)).ok_or("no_engine")?.tag).join("community"),
         "backups" => backups_dir(&Config::load(&home)),
         _ => return Err("unknown".into()),
     };
@@ -1539,16 +1800,21 @@ async fn ready(window: tauri::WebviewWindow, failed: Option<bool>) {
     ONCE.get_or_init(|| {
         if let Ok(home) = Home::find() {
             selfupdate::mark_started(&home.launcher(), VERSION);
+            // A launcher before 3.0.0 that replaced itself with this one waits for the word in its own folder.
+            selfupdate::mark_elsewhere(&home::elsewhere(&home.root), VERSION);
         }
         selfupdate::clean();
     });
 }
 
 pub fn run() {
-    if let Some(code) = tools::elevate::worker(&std::env::args().skip(1).collect::<Vec<_>>()) {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(code) = tools::elevate::worker(&args) {
         std::process::exit(code);
     }
-    if let Some(code) = cli::run(std::env::args().skip(1).collect()) {
+    // Before anything looks for the data folder: where it is, under which name, and this run's hold of it.
+    home::start(cli::normal(&args));
+    if let Some(code) = cli::run(args) {
         std::process::exit(code);
     }
     tauri::Builder::default()
@@ -1558,15 +1824,23 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             boot,
             set_optiscaler,
-            community_state,
-            community_set,
-            community_folder,
-            community_install,
-            community_remove,
-            community_bundle,
+            old_menu,
+            mods_look,
+            mods_add,
+            mods_set,
+            mods_remove,
+            mods_bring,
             save_config,
             set_game,
             get_checks,
+            get_engines,
+            set_engine,
+            native_files,
+            native_fetch,
+            native_saves,
+            native_bring_saves,
+            native_update,
+            native_play_now,
             play,
             stable_restore,
             poweroff::prepare,
@@ -1574,6 +1848,7 @@ pub fn run() {
             poweroff::poweroff_cancel,
             poweroff::cancel_prepare,
             settings_view,
+            controls_look,
             settings_change,
             settings_reset,
             settings_undo,
@@ -1654,6 +1929,9 @@ pub fn run() {
             tools::mfg_state,
             tools::mfg_install,
             tools::mfg_remove,
+            launcher_twin_replace,
+            launcher_rename,
+            home_choose,
             ready
         ])
         .run(tauri::generate_context!())

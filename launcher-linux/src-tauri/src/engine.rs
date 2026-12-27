@@ -8,7 +8,7 @@
 //! none is taken from the PC's own environment, where another edition may have left some.
 
 use crate::gpu::Pc;
-use crate::home::{self, Config, Home, ENGINE_EXE, GAME_EXE};
+use crate::home::{self, Config, Home, GAME_EXE};
 use crate::toml_start::{self, takes_toml};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -87,7 +87,7 @@ pub fn installed(home: &Home) -> Vec<Installed> {
         .flatten()
         .filter_map(|e| {
             let (dir, tag) = (e.path(), e.file_name().into_string().ok()?);
-            if !tag_ok(&tag) || !dir.join(ENGINE_EXE).is_file() {
+            if !tag_ok(&tag) || !home::engine_exe(&dir).is_file() {
                 return None;
             }
             let mut i = noted(&dir);
@@ -456,7 +456,7 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc, extra: &Extra) -> Result<Start, 
         if version.tag != cfg.selected {
             return Err("bench_engine_missing".into());
         }
-        let read = crate::update::sha256_file(&home.versions().join(&version.tag).join(ENGINE_EXE))?;
+        let read = crate::update::sha256_file(&home::engine_exe(&home.versions().join(&version.tag)))?;
         if !read.eq_ignore_ascii_case(&extra.exe_sha256) {
             return Err("bench_engine_changed".into());
         }
@@ -603,7 +603,7 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc, extra: &Extra) -> Result<Start, 
         args.push("-skipToIIS".into());
     }
     let former_names = !names_switches_suspect(&version.version);
-    Ok(Start { exe: root.join(ENGINE_EXE), root, tag: version.tag, exe_sha256: version.exe_sha256, console, picture: shown, env, args, cache, settings, former_names, ..Start::default() })
+    Ok(Start { exe: home::engine_exe(&root), root, tag: version.tag, exe_sha256: version.exe_sha256, console, picture: shown, env, args, cache, settings, former_names, ..Start::default() })
 }
 
 /// The first start's game settings (the version's `default-settings.ini`), never over a file that is there.
@@ -700,7 +700,7 @@ pub fn running_game() -> &'static str {
 }
 
 pub fn running_of(all: &[String]) -> &'static str {
-    if all.iter().any(|p| p == ENGINE_EXE) {
+    if all.iter().any(|p| home::is_engine_name(p)) {
         "suspect"
     } else if all.iter().any(|p| p == "victory-amd.exe" || p == GAME_EXE) {
         "other"
@@ -770,7 +770,7 @@ fn spawn(start: &Start, args: &[String], log: &Path, more: &[(&str, String)]) ->
         file(log.to_path_buf())?;
         c.env(start.name_for_engine("SUSPECT_LOG_FILE"), home::engine_path(log));
     }
-    let child = c.spawn().map_err(|e| format!("{ENGINE_EXE}: {e}"))?;
+    let child = c.spawn().map_err(|e| format!("{}: {e}", start.exe.file_name().unwrap_or_default().to_string_lossy()))?;
     *CHILD.lock().unwrap_or_else(|e| e.into_inner()) = Some(child.id());
     Ok(child)
 }
@@ -1116,7 +1116,7 @@ pub fn outcome_of(code: u32, device_lost: bool, one_byte: bool) -> &'static str 
 mod tests {
     use super::*;
     use crate::gpu::{features, Arch, Card, NVIDIA};
-    use crate::home::scratch::Scratch;
+    use crate::home::{scratch::Scratch, ENGINE_EXE};
 
     fn pc(arch: Arch) -> Pc {
         let card = Card { name: "NVIDIA GeForce".into(), vendor: NVIDIA, arch, vram_mb: 8018, feature_level_12: true, mesh_shaders: true, ray_tracing: 11, ..Card::default() };
@@ -1375,19 +1375,24 @@ mod tests {
         let w = |s: &[&str]| s.iter().map(|x| x.to_string()).collect::<Vec<_>>();
         assert_eq!(program_name(r"Z:\home\a\versions\v2.7.0\victory-amd.exe"), "victory-amd.exe");
         assert_eq!(program_name("/usr/bin/python3"), "python3");
-        assert_eq!(program_name(r"Z:\v\VICTORY-SUSPECT.EXE"), ENGINE_EXE);
-        let procs = vec![
-            (10, w(&["/usr/bin/python3", "/usr/bin/umu-run", r"Z:\v\victory-suspect.exe", "prepare"])),
-            (11, w(&["start.exe", "/exec", r"Z:\v\victory-suspect.exe", "prepare"])),
-            (12, w(&[r"Z:\v\victory-suspect.exe", "prepare"])),
-            (13, w(&[r"Z:\v\VICTORY-SUSPECT.EXE", "run", r"Z:\g\game_scarlett_master.exe"])),
-            (14, w(&[r"Z:\b\victory-amd.exe", "prepare"])),
-            (15, w(&[r"Z:\v\victory-suspect.exe", "nvprofile", "--check"])),
-        ];
-        assert_eq!(prepare_pids(&procs, ENGINE_EXE), [12, 13]);
+        assert_eq!(program_name(r"Z:\v\SUSPECT-CLASSIC.EXE"), ENGINE_EXE);
+        // The engine from 3.0.0 on, and one of before.
+        for (exe, loud) in [(r"Z:\v\suspect-classic.exe", r"Z:\v\SUSPECT-CLASSIC.EXE"), (r"Z:\v\victory-suspect.exe", r"Z:\v\VICTORY-SUSPECT.EXE")] {
+            let procs = vec![
+                (10, w(&["/usr/bin/python3", "/usr/bin/umu-run", exe, "prepare"])),
+                (11, w(&["start.exe", "/exec", exe, "prepare"])),
+                (12, w(&[exe, "prepare"])),
+                (13, w(&[loud, "run", r"Z:\g\game_scarlett_master.exe"])),
+                (14, w(&[r"Z:\b\victory-amd.exe", "prepare"])),
+                (15, w(&[exe, "nvprofile", "--check"])),
+            ];
+            assert_eq!(prepare_pids(&procs), [12, 13], "{exe}");
+        }
         assert_eq!(running_of(&w(&["python3", "start.exe"])), "");
         assert_eq!(running_of(&w(&["victory-amd.exe"])), "other");
-        assert_eq!(running_of(&w(&["victory-amd.exe", ENGINE_EXE])), "suspect");
+        for name in home::ENGINE_NAMES {
+            assert_eq!(running_of(&w(&["victory-amd.exe", name])), "suspect");
+        }
     }
 
     #[test]

@@ -69,8 +69,8 @@ jobs:
       - name: Build and install the launcher as a player does
         run: |
           bash launcher/linux/install.sh
-          "$HOME/.local/bin/victory-suspect-launcher" --version
-          "$HOME/.local/bin/victory-suspect-launcher" --doctor
+          "$HOME/.local/bin/suspect-launcher" --version
+          "$HOME/.local/bin/suspect-launcher" --doctor
       - name: Run locked workspace tests
         if: ${{ !cancelled() && env.RUSTUP_TOOLCHAIN != '' }}
         working-directory: launcher-linux/src-tauri
@@ -96,6 +96,6 @@ jobs:
           runuser -l player -c "bash '$GITHUB_WORKSPACE/launcher/linux/install.sh'"
       - name: Ask it what is missing here, without a name or a folder of the player's
         run: |
-          runuser -l player -c '.local/bin/victory-suspect-launcher --doctor' > doctor.json
+          runuser -l player -c '.local/bin/suspect-launcher --doctor' > doctor.json
           cat doctor.json
           if grep -q -e /home -e player doctor.json; then exit 1; fi

@@ -1,7 +1,10 @@
 const { test, expect } = require("@playwright/test");
 const { AxeBuilder } = require("@axe-core/playwright");
 const repo = "https://github.com/DKSus17/Suspect";
+// The name up to 2.4.0. From 3.0.0 on a release has the launcher under both, the same file: the home page's link
+// and the launchers 1.x and 2.x still ask for this one.
 const launcher = "VIctory-Suspect-Launcher.exe";
+const launcherNow = "Suspect-Launcher.exe";
 const errors = new WeakMap();
 
 test.beforeEach(async ({page}) => {
@@ -440,4 +443,23 @@ test("2.4.0 standalone engine ZIP and release links",async({page})=>{
   expect(await page.content()).not.toContain("/v2.2.0");
   await expect(page.locator("#engine-200")).toContainText("Insert");
   await expect(page.locator("#engine-200")).toContainText("Earlier 2.0.0 build");
+});
+
+test("3.0.0 release with both launcher names and Suspect's file names",async({page})=>{
+  const tag="v3.0.0";
+  const names=[launcherNow,launcher,"Suspect-Classic-3.0.0.zip","SHA256SUMS.txt","stable.json","stable.json.sig","LEEME.txt","README.txt","Suspect-v3.0.0-source.zip","Suspect-v3.0.0-licenses.zip"];
+  const release={tag,published:"2026-12-27T00:00:00Z",files:names.map(name=>({
+    name,size:1024,sha:(name.endsWith("Launcher.exe")?"b":"a").repeat(64),url:repo+"/releases/download/"+tag+"/"+name
+  }))};
+  await page.route("**/catalog.json",route=>route.fulfill({json:{
+    releases:[release],updated:release.published,downloads:1,stars:1,reports:[]
+  }}));
+  await open(page);
+  await expect(page.locator("#stable")).toHaveText("v3.0.0");
+  await expect(page.locator(".bundle .file-row")).toHaveCount(names.length);
+  for (const name of [launcherNow,launcher]) {
+    await expect(page.locator('.bundle .file-row a[aria-label="Download '+name+'"]')).toHaveAttribute("href",repo+"/releases/download/"+tag+"/"+name);
+  }
+  // The link of the home page is the one every version answers: the name of before.
+  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcher);
 });

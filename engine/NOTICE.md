@@ -1,6 +1,6 @@
 # NOTICE
 
-VIctory Suspect's engine is free software under the GNU General Public License, version 3 or later (`LICENSE`).
+Suspect's engine is free software under the GNU General Public License, version 3 or later (`LICENSE`).
 
 ## What it is based on
 
@@ -15,9 +15,9 @@ Their own credits, with everyone who worked on each release, are kept word for w
 
 Modified by Suspect since 2026-12-22:
 
-- The program, its crates, switches, settings file, folders and texts carry VIctory Suspect's names.
+- The program, its crates, switches, settings file, folders and texts carry Suspect's names (VIctory Suspect up to 2.4.0).
   `mantenimiento/importar_motor.py` in the source makes that change and lists it.
-- The F9 monitor and the F10 menu are VIctory Suspect's, over the engine's own settings.
+- The F9 monitor and the F10 menu are Suspect's, over the engine's own settings.
 - Functions of VIctory Suspect 1.2.0 and 2.0.0 beta that this engine did not have were added, off or neutral until
   the player chooses them. Their options are the `[suspect]` section of `suspect.toml`.
 - Two workarounds for NVIDIA cards under Wine and Proton, which VIctory Suspect 1.x had, are back in ray tracing:
@@ -118,6 +118,12 @@ Modified by Suspect since 2026-12-22:
   after davemathews12's pull request 791 of larp-more-better (GPL-3.0). Amelo32 found the cause.
 - A press of View let go just after the wait for Menu stays down long enough for the game to read it: the case is of brunofgmag's
   pull request 766 of larp-more-better (GPL-3.0); the change is in Suspect's own chord.
+- A streamed texture whose growth was refused asks next for every level down to the one it shows
+  (`crates/suspect-gpu/src/mips.rs`, `target_the_shown_base`): from Larp More Better v0.9.0 "Moonshot" (GPL-3.0-or-later), with
+  its tests.
+- On a card with a tight memory budget the last empty spare heap of buffers is given back too, after the hold, and the heaps of
+  buffers are made without being zeroed (`crates/suspect-gpu/src/heaps.rs`): from Larp More Better v0.9.0 "Moonshot"
+  (GPL-3.0-or-later).
 
 The parts taken from VIctory Suspect's earlier engine descend from VIctory Bogdy V2.5.0 (GPL-3.0-or-later), modified by
 Suspect since 2026-12-16, and, through it, from other GPL-3.0 programs. Their notice, with every author, is in
@@ -419,5 +425,5 @@ Comments in the source that credit other projects or name their issues are left 
 in the package are not under the GPL: they are NVIDIA's own, unmodified, under the licences beside them. The licences of the
 Rust libraries in the program are in `crates-engine.txt`, in the licences ZIP of each release.
 
-VIctory Suspect is not affiliated with, sponsored or endorsed by NVIDIA, AMD, Intel, Microsoft or any game publisher, nor by
+Suspect is not affiliated with, sponsored or endorsed by NVIDIA, AMD, Intel, Microsoft or any game publisher, nor by
 the projects named here.

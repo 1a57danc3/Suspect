@@ -1,66 +1,107 @@
-![VIctory Suspect · Player guide](media/play.svg)
+![Suspect · Player guide](media/play.svg)
 
 [Inicio](../LEEME.md)  ·  [Guías en inglés](README.md)  ·  [Descargas](https://github.com/DKSus17/Suspect/releases)
 
-# Guía de VIctory Suspect 2.4.0
+# Guía de Suspect 3.0.0
 
-[Descarga](#descarga) · [Instalación](#instalación) · [Actualizar](#actualizar) · [Gráficos](#gráficos) · [Controles](#menús-y-controles) · [Discord](#privacidad-en-discord) · [Preguntas](#preguntas-frecuentes) · [Problemas](#si-tienes-problemas) · [English](INSTALLATION.md)
+[Descarga](#descarga) · [Instalación](#instalación) · [Actualizar](#actualizar) · [Gráficos](#gráficos) · [Mods](#mods) · [Controles](#menús-y-controles) · [Discord](#privacidad-en-discord) · [Preguntas](#preguntas-frecuentes) · [Problemas](#si-tienes-problemas) · [English](INSTALLATION.md)
 
 ## Descarga
 
-Necesitas Windows 10 u 11 de 64 bits, una NVIDIA GTX 16, RTX 20 o posterior, unos 10 GB libres para la caché y tu propia copia del juego, versión 1.0.2.1. No se incluye ningún archivo del juego.
+Suspect 3.0.0 es un solo launcher con dos motores: **Suspect Native**, que es una versión modificada de otro proyecto libre (GPL-3.0-or-later, [créditos](../LEEME.md#créditos)), y **Suspect Classic**. Hasta la versión 2.4.0 el proyecto se llamaba VIctory Suspect. Necesitas Windows 10 u 11 de 64 bits y tu propia copia del juego, versión 1.0.2.1. No se incluye ningún archivo del juego. Lo demás depende del motor:
 
-| Archivo de la [v2.4.0](https://github.com/DKSus17/Suspect/releases/tag/v2.4.0) | Para qué sirve |
+- **Suspect Classic** — Una NVIDIA GTX 16, RTX 20 o posterior, un procesador con AVX2 y unos 10 GB libres para la caché.
+- **Suspect Native** — Una tarjeta NVIDIA, AMD o Intel con Direct3D 12 de nivel de características 12_0, Shader Model 6.6, resource binding de nivel 3, tiled resources de nivel 2, mesh shaders y enhanced barriers, que necesitan un driver reciente. Resizable BAR no es obligatorio. Solo lo hemos probado en Windows 11.
+
+No hace falta que busques los datos de tu tarjeta: el launcher se lo pregunta a ella y dice, para cada motor, si puede funcionar y, si no, por qué. Donde esta guía habla de F10, de las opciones del motor o de sus shaders, habla de Suspect Classic. Suspect Native tiene su propio menú dentro del juego, en **F1**.
+
+| Archivo de la [v3.0.0](https://github.com/DKSus17/Suspect/releases/tag/v3.0.0) | Para qué sirve |
 | --- | --- |
-| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v2.4.0/VIctory-Suspect-Launcher.exe) | Empieza por aquí. El launcher descarga el motor por ti. |
-| [VIctory-Suspect-Engine-2.4.0.zip](https://github.com/DKSus17/Suspect/releases/download/v2.4.0/VIctory-Suspect-Engine-2.4.0.zip) | Solo si quieres instalar el motor a mano. Pesa unos 371 MB (389 millones de bytes). No lo extraigas. |
-| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v2.4.0/SHA256SUMS.txt) | Para comprobar que una descarga es el archivo publicado. |
+| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Launcher.exe) | Empieza por aquí si es una instalación nueva. El launcher descarga el motor que elijas, Suspect Native o Suspect Classic. |
+| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) | El mismo launcher, byte a byte, con el nombre que tenía hasta la 2.4.0. Úsalo para [sustituir a mano un launcher anterior](#actualizar). También es el archivo que descargan los launchers 2.x para actualizarse. |
+| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Solo si quieres instalar Suspect Classic a mano. Pesa unos 371 MB. No lo extraigas. |
+| `Suspect-Native-3.0.0.exe` | Suspect Native 3.0.0, una versión modificada de otro proyecto libre ([créditos](../LEEME.md#créditos)), con la identidad de Suspect. El launcher lo descarga, lo comprueba y lo pone en su sitio él solo. Su código fuente va aparte, en `Suspect-Native-3.0.0-source.zip`. |
+| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/SHA256SUMS.txt) | Para comprobar que una descarga es el archivo publicado. |
+| Archivos que acaban en `-source.zip` o `-licenses.zip` | Para leer o compilar el código y revisar las licencias: `Suspect-v3.0.0-source.zip` y `Suspect-v3.0.0-licenses.zip`. No se pueden instalar como motor. |
+
+Los archivos de las versiones hasta la 2.4.0 conservan los nombres con los que se publicaron, como `VIctory-Suspect-Engine-2.4.0.zip`.
 
 > [!IMPORTANT]
-> Los ejecutables no están firmados, así que Windows puede mostrar un aviso. Para comprobar una descarga, ejecuta esto en PowerShell desde su carpeta y compara el resultado entero con la línea del mismo archivo en la lista. Si no coinciden, no lo abras.
+> Los ejecutables no están firmados, así que SmartScreen o tu antivirus pueden avisar. No desactives el antivirus. Para comprobar una descarga, ejecuta esto en PowerShell desde su carpeta y compara el resultado entero con la línea del mismo archivo en la lista. Si no coinciden, no lo abras.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\VIctory-Suspect-Launcher.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Suspect-Launcher.exe
 ```
 
 ## Instalación
 
-1. Abre `VIctory-Suspect-Launcher.exe`. En **Ajustes → Carpeta del juego**, elige la carpeta que contiene `game_scarlett_master.exe`.
-2. En **Biblioteca → Versiones**, pulsa **Descargar motor**. Para instalarlo a mano, pulsa **Añadir ZIP local** y elige `VIctory-Suspect-Engine-2.4.0.zip` sin extraerlo. Comprueba que la 2.4.0 pone **En uso**.
-3. En **Gráficos → Ajustes avanzados**, aplica el **Punto de partida** de tu tarjeta.
-4. Recomendado: en **Herramientas → Windows y PC → Perfil del driver**, pulsa **Configurar el perfil**. Sin él, el juego puede cerrarse solo. Cambia un único valor del driver, solo para `victory-suspect.exe`, y Windows pide permiso de administrador.
-5. Pulsa **Jugar**. El primer arranque prepara los shaders y puede tardar 30 minutos o más. No lo cierres: el juego se abre solo cuando están listos.
+1. Abre `Suspect-Launcher.exe`. En **Ajustes → Carpeta del juego**, elige la carpeta que contiene `game_scarlett_master.exe`.
+2. En **Biblioteca → Versiones**, instala tu motor. Puedes tener los dos.
+   - **Suspect Native** — Pulsa **Instalar** en SUSPECT NATIVE.
+   - **Suspect Classic** — Pulsa **Descargar motor**. Para instalarlo a mano, pulsa **Añadir ZIP local** y elige `Suspect-Classic-3.0.0.zip` sin extraerlo. Comprueba que la 3.0.0 pone **En uso**.
+3. Elige **SUSPECT NATIVE** o **SUSPECT CLASSIC** en la primera página. El launcher recuerda el último que usaste.
+4. Solo Suspect Classic: en **Gráficos → Ajustes avanzados**, aplica el **Punto de partida** de tu tarjeta.
+5. Solo Suspect Classic, recomendado: en **Herramientas → Windows y PC → Perfil del driver**, pulsa **Configurar el perfil**. Sin él, el juego puede cerrarse solo. Cambia un único valor del driver, solo para el archivo del propio juego (`suspect-classic.exe` y los nombres que tenía antes), y Windows pide permiso de administrador. El driver reconoce el juego por el nombre de su archivo, así que si pusiste el perfil en una versión anterior hay que repetirlo una vez al pasar a la 3.0.0.
+6. Pulsa **Jugar**. Con Classic, el primer arranque prepara los shaders y puede tardar 30 minutos o más. Con Native, el primer arranque crea los programas del juego a partir de tus propios archivos del juego. Es largo y puede seguir en el segundo arranque. En la única serie que hemos medido (Ryzen 5 5600X, RTX 3070), el primero tardó unos 12,5 minutos y el segundo unos 13 más, después de que parásemos la compilación en segundo plano. En tu PC puede tardar más o menos. No lo cierres: el juego se abre solo cuando están listos.
 
-En el juego, pulsa **F10** para ver qué ajustes están funcionando de verdad.
+Con Classic, pulsa **F10** en el juego para ver qué ajustes están funcionando de verdad. Native tiene su propio menú, en **F1**.
+
+### Elegir la carpeta de datos
+
+Los motores, las cachés de shaders y las partidas van en `%LOCALAPPDATA%\Suspect`. En una instalación nueva, mientras no haya nada dentro, la primera página del launcher lo dice y tiene **Cambiar…**: elige otro sitio, y el launcher crea ahí una carpeta `Suspect` y se vuelve a abrir. Tiene que estar en una unidad de este PC, fuera de la carpeta del juego. Hazlo antes de instalar un motor: después el botón ya no sale, y el launcher no mueve nada que ya exista.
+
+Tu elección queda anotada en `%LOCALAPPDATA%\Suspect\home.txt`. En AppData se quedan esa nota, unos archivos pequeños del launcher y los datos de WebView2. Si la carpeta que elegiste no está, por ejemplo porque su unidad no está conectada, el launcher lo dice y no crea nada en otro sitio. Para volver a la carpeta de siempre, borra `home.txt`: con eso no se borra ningún dato tuyo.
 
 ## Actualizar
 
 Antes de nada, haz una copia en **Biblioteca → Partidas → Hacer una copia**.
 
-**Desde la 1.2.0 o una posterior.** Actualiza primero el launcher. Tras el reinicio, abre **Biblioteca → Versiones**, instala el motor y comprueba que la **v2.4.0** pone **En uso**. Actualiza los dos.
+**Desde la 1.2.0 o una posterior.** Actualiza primero el launcher. Tras el reinicio, abre **Biblioteca → Versiones**, instala el motor Classic y comprueba que la **v3.0.0** pone **En uso**, o instala Suspect Native, o las dos cosas. Todo lo de Classic se conserva: sus versiones, ajustes, partidas, tus propios mods, cachés e historial de sesiones. Los mods que ponía el launcher 2.x, como el menú de Insert, [no vienen con el motor 3.0.0](#si-tenías-los-mods-del-launcher-2x).
 
-**Desde una anterior.** Cierra el launcher, sustituye `VIctory-Suspect-Launcher.exe` por el [nuevo](https://github.com/DKSus17/Suspect/releases/download/v2.4.0/VIctory-Suspect-Launcher.exe) e instala el motor en **Biblioteca → Versiones**.
+**Desde una anterior, o a mano.** Cierra el juego y el launcher, sustituye `VIctory-Suspect-Launcher.exe` por el [archivo de ese mismo nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) e instala tu motor en **Biblioteca → Versiones**. Tus accesos directos, tus anclajes y tu entrada de Steam siguen valiendo, porque el archivo conserva su nombre. `Suspect-Launcher.exe` es el mismo programa, para instalaciones nuevas. Si lo pones junto a un `VIctory-Suspect-Launcher.exe` anterior, el launcher lo dice y ofrece sustituirlo por esta versión, porque tus accesos directos y Steam pueden seguir abriendo el anterior.
 
-- Conserva tu carpeta de AppData. Tiene tus partidas, tus ajustes y tus shaders.
+- Conserva tu carpeta de datos. Tiene tus partidas, tus ajustes y tus shaders.
 - Si vienes de la 1.x, revisa tus teclas en F10. El launcher puede [recuperar las que tenías](#cómo-recupero-mis-teclas-de-la-1x).
 - Si usabas el preset **PC de gama alta**, elígelo otra vez. Basta con una vez.
 
-**Para volver atrás**, pulsa **Usar** junto a la versión que tenías, en **Motores instalados**.
+### Nombres nuevos en la 3.0.0
+
+Desde la 3.0.0 el proyecto se llama Suspect, y su carpeta y sus programas tienen nombres nuevos. El launcher no borra ni copia nada: solo cambia el nombre. Aún no se ha probado desde un launcher 2.x publicado; haz antes una copia de tus partidas.
+
+- **Carpeta de datos.** Ahora es `%LOCALAPPDATA%\Suspect`, salvo que hayas elegido otra. La primera vez que abras el launcher después de actualizar, renombra `%LOCALAPPDATA%\VIctorySuspect` de una vez, sin copiar nada, con tus partidas, ajustes, versiones, cachés y mods dentro, y te lo dice una vez. Cuando un launcher se actualiza solo, esa primera sesión todavía usa `VIctorySuspect`: la carpeta cambia de nombre la siguiente vez que abras el launcher. Si todavía no se puede renombrar, el launcher sigue usándola y lo intenta en el siguiente arranque: mira [Si tienes problemas](#la-carpeta-de-datos-tras-actualizar-a-la-300).
+- **Los archivos del juego.** Ahora son `suspect-classic.exe` y `suspect-native.exe`. Los motores 2.x que ya tienes conservan sus nombres.
+- **Perfil del driver de NVIDIA.** Con una tarjeta NVIDIA, acepta **Configurar el perfil** cuando el launcher lo pida, y Windows pedirá permiso de administrador, una vez. Es para Classic: sin ese perfil, el juego puede cerrarse solo. En el panel de NVIDIA se llama «Suspect (shader heap)», o «VIctory Suspect (shader heap)» si ya tenías ese.
+- **Lo que tienes que repetir tú, una vez.** Las exclusiones del antivirus y lo que tengas puesto por programa o por carpeta en RTSS, Afterburner, ReShade, OBS o en los ajustes por programa de NVIDIA y de Windows. [La lista entera](v3.0.0/release/notas.md#nombres-nuevos-qué-cambia-para-ti).
+- **El archivo del launcher.** Un launcher que se actualiza solo conserva su nombre, `VIctory-Suspect-Launcher.exe`. En **Ajustes → Carpetas** puedes cambiárselo a `Suspect-Launcher.exe`. Después tienes que rehacer tu entrada de Steam, tus anclajes y tus reglas del cortafuegos.
+- **Una carpeta de datos propia.** La nombra `SUSPECT_HOME`. `VICTORY_SUSPECT_HOME` sigue valiendo, y si están las dos gana `SUSPECT_HOME`. Una carpeta nombrada así no se renombra nunca. Sin ninguna variable, se usa la carpeta elegida en la primera página de una instalación nueva: mira [Elegir la carpeta de datos](#elegir-la-carpeta-de-datos).
+- **No abras después un launcher 2.x.** Vería una carpeta vacía. Si tienes uno, actualízalo desde dentro o sustituye `VIctory-Suspect-Launcher.exe` por el archivo nuevo de ese nombre.
+
+**Para volver a un motor anterior**, pulsa **Usar** junto a la versión que tenías, en **Motores instalados**.
+
+**Para volver a un launcher 2.x**, cierra antes el juego y el launcher 3.x: un launcher 2.x no sabe cuándo hay un juego 3.0 en marcha. Después, o renombra `%LOCALAPPDATA%\Suspect` a `VIctorySuspect`, o define la variable de entorno `VICTORY_SUSPECT_HOME` con la ruta completa de `%LOCALAPPDATA%\Suspect`. Un launcher 2.x no instala motores 3.0.
+
+**Para cambiar de motor**, elige el otro en la primera página o en **Biblioteca → Versiones**. Cada motor tiene sus propios archivos, cachés, ajustes y partidas. Native empieza sin partidas: **Biblioteca → Partidas** ofrece copiarle las de Classic mientras no tiene ninguna, así que no se sobrescribe nada.
 
 ## Gráficos
+
+**Suspect Native.** En tarjetas NVIDIA RTX: DLSS Super Resolution, DLAA, Ray Reconstruction y Reflex, y generación de fotogramas de DLSS en RTX 40 y 50. Sin depender de la marca: escalado con FSR y generación de fotogramas de FSR (experimental). XeSS no está en Native. El trazado de rayos es opcional y necesita DXR 1.1. Los archivos de NVIDIA y de AMD no forman parte de Native: con una tarjeta NVIDIA y una versión de Classic instalada, el launcher le da los de esa versión (DLSS, Ray Reconstruction, generación de fotogramas, Streamline y, desde Classic 3.0.0, el archivo de DLSS 5 de tu tarjeta), y Native los conserva si borras Classic. Sin Classic, y para los de AMD, la página **Gráficos** tiene **Archivos de DLSS y FSR** mientras Native está en uso. Si faltan los de NVIDIA, la primera página lo dice y tiene el mismo botón **Descargar**. El archivo de DLSS 5 no viene en esa descarga. No lo hemos probado en una RTX 40 o 50.
+
+**Suspect Classic.** Lo que tiene cada tarjeta NVIDIA, y el resto de este apartado:
 
 | Tarjeta | Escalado | Ray Reconstruction | Generación de fotogramas | DLSS 5 (experimental) |
 | --- | --- | --- | --- | --- |
 | **RTX 50** | DLSS | Sí | NVIDIA | El modelo de NVIDIA viene con el motor |
-| **RTX 40** | DLSS | Sí | NVIDIA | Necesita la compilación openNR, no incluida |
-| **RTX 20 y 30** | DLSS | Sí | El propio del motor (MVFG) | Necesita la compilación openNR, no incluida |
+| **RTX 40** | DLSS | Sí | NVIDIA | Con la compilación openNR, que prepara el launcher |
+| **RTX 20 y 30** | DLSS | Sí | El propio del motor (MVFG) | Con la compilación openNR, que prepara el launcher |
 | **GTX 16** | FSR | No | Sin modo documentado | No |
 
-Lo probamos en una RTX 3070 de 8 GB. No tenemos ninguna RTX 50, así que no hemos visto DLSS 5 funcionar ahí.
+Lo probamos en una RTX 3070 de 8 GB. No tenemos ninguna RTX 50, así que no hemos visto DLSS 5 funcionar ahí. Tampoco hemos probado en el juego, en esta versión, DLSS 5 con la compilación openNR.
 
-**DLSS y Reflex.** Vienen con el motor desde la 2.2.1: no hay que descargar ni importar nada. Solo si el launcher dice que faltan archivos, instala el motor otra vez, o entra en **Gráficos → Ajustes NVIDIA → Ajustes avanzados → Archivos de NVIDIA** y elige con **Elegir ZIP** el [SDK Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16).
+**DLSS y Reflex.** Vienen con el motor desde la 2.2.1: no hay que descargar ni importar nada. Solo si el launcher dice que faltan archivos, instala el motor otra vez, o entra en **Gráficos → Ajustes NVIDIA → Ajustes avanzados → Archivos de NVIDIA** y elige con **Elegir ZIP** el [SDK Streamline 2.14.16](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16). En una instalación nueva con una tarjeta RTX, Ray Reconstruction viene encendido. Los ajustes que ya tenías no cambian.
 
-**DLSS 5.** Está apagado hasta que enciendes **DLSS 5 Neural Rendering (exp.)** en **F10 → NVIDIA y escalado**. Gasta FPS y memoria de vídeo. En una RTX 20, 30 o 40 necesitas la compilación openNR de `nvngx_dlssnr.dll`, que no es de NVIDIA, y el driver 610.88 o posterior. Si ya la tienes en el PC, el launcher la encuentra solo al abrirse, la comprueba y la coloca. También puedes soltar el archivo, su ZIP o su carpeta en la ventana, o pulsar **Buscar DLSS 5 en este PC** en **Gráficos → Ajustes NVIDIA**. El launcher no descarga nada. Después elige **openNR** en **Modelo de Neural Rendering**.
+**DLSS 5.** Está apagado hasta que enciendes **DLSS 5 (Neural Rendering)** en **Gráficos**, en el launcher, o **DLSS 5 Neural Rendering (exp.)** en **F10 → NVIDIA y escalado**. Gasta FPS y memoria de vídeo. En una RTX 20, 30 o 40 necesitas la compilación openNR de `nvngx_dlssnr.dll` y el driver 610.88 o posterior. Esa compilación es el modelo de NVIDIA cambiado con [openNR](https://github.com/clshortfuse/openNR) (MIT), que es ajeno a este proyecto. El motor 3.0.0 trae el modelo de NVIDIA y un archivo pequeño con las diferencias. Con los dos, el launcher crea la compilación en tu PC, la comprueba y la coloca. Ocupa unos 276 MB. También elige **openNR** en **Modelo de Neural Rendering**, una sola vez, si no habías elegido ya. Si restableces esa página, vuelve a elegir **openNR**. DLSS 5 se detiene mientras un MFG Unlocker externo genera fotogramas.
+
+Si falta el archivo, por ejemplo con un motor anterior, el launcher busca tu propia copia al abrirse. También puedes soltar el archivo, su ZIP o su carpeta en la ventana, o pulsar **Buscar DLSS 5 en este PC** en **Gráficos → Ajustes NVIDIA**. El launcher lo comprueba y no descarga nada.
 
 **FSR.** El proveedor predeterminado en **Gráficos → Proveedor de FSR** es **FSR oficial**. **FSR 4 INT8**, de fsr4xyz, es una modificación opcional sin firma ni certificación. Venía con el motor 1.2.0 y no viene con los motores 2.x. Con ellos, el launcher dice que falta el archivo opcional y usa el FSR oficial. El proveedor de FSR no toca DLSS.
 
@@ -68,11 +109,44 @@ Lo probamos en una RTX 3070 de 8 GB. No tenemos ninguna RTX 50, así que no hemo
 
 **HDR.** El motor lee el HDR y el brillo del monitor donde está el juego. Si la imagen sale demasiado blanca, comprueba el HDR de Windows en ese monitor. En una pantalla sin HDR, usa SDR.
 
+## Mods
+
+Suspect no trae mods, ni los descarga ni recomienda ninguno. Los pones tú, y los dos motores leen la misma carpeta: `%LOCALAPPDATA%\Suspect\mods`, o `mods` en la [carpeta de datos que elegiste](#elegir-la-carpeta-de-datos). Actualizar el launcher o los motores no la toca, así que no tienes que mover tus mods ni volver a instalarlos.
+
+1. Suelta el mod en la ventana del launcher: su ZIP sin descomprimir, su carpeta o su archivo `.asi` o `.dll`. También puedes pulsar **Añadir mod…** en **Mods**.
+2. Si el mod va a reemplazar algo, o trae archivos que no se copian, el launcher te lo enseña antes. Elige **Añadir** o **Cancelar**.
+3. Juega. Después, la fila del mod en **Mods** dice si cargó en la última partida y, si no, por qué. Que haya cargado no significa que todo lo que lleva funcione.
+
+> [!WARNING]
+> Los mods son programas hechos por otras personas. Usa solo los de confianza, solo en el modo historia, y haz antes una copia en **Biblioteca → Partidas**. No desactives el antivirus ni crees una exclusión para un mod. Si el antivirus quita un archivo, el launcher no lo vuelve a poner.
+
+- **Apagar uno.** Cada mod tiene su interruptor. Se aplica en el siguiente arranque.
+- **Quitar uno.** **Quitar** no borra nada: los archivos van a la carpeta `backups` de los datos de Suspect.
+- **Actualizar uno.** Suelta la versión nueva. Los archivos anteriores van a `backups`, y los archivos de ajustes que habías cambiado se conservan.
+- **Saber cuál da problemas.** Pulsa **Jugar una vez sin mods**. Si el problema desaparece, apaga tus mods uno a uno. Un MFG Unlocker externo va aparte de tus mods, y puede cargarse también en ese arranque. Con Native, lo mismo puede pasar con una `winmm.dll` puesta junto a sus programas: **Mods** te dice si hay una.
+- **`.7z` y `.rar`.** Descomprime el archivo y suelta la carpeta.
+- **Instaladores y otros programas.** El launcher nunca ejecuta ni copia un `.exe`, un `.msi`, un `.bat` o un `.ps1` que venga con un mod. Los `.js` y `.py` del mod sí se copian. Un mod que necesita su propio instalador o su propio cargador puede no funcionar así: sigue las instrucciones de su autor.
+- **Dos motores.** Un mod hecho para un motor puede no funcionar en el otro, y una versión nueva de un motor puede romper un mod.
+- **Mods en la carpeta de una versión.** Los de `versions\v2.4.0\mods`, por ejemplo, solo se cargan con esa versión. **Mods** te lo dice y ofrece **Traerlos**, que los mueve a la carpeta común.
+
+Cierra el juego antes de añadir, apagar o quitar un mod.
+
+### Si tenías los mods del launcher 2.x
+
+Los launchers 2.x ponían o descargaban cuatro mods: el menú de **Insert** (SUSPECT Menu, que es VISE), Spotify Radio, VI Emotes y Kerosene. El launcher 3.0.0 no lleva ninguno, y no vienen con el motor 3.0.0. Ahí, **Insert** no abre nada.
+
+- **Los mods que pusiste tú en la carpeta `mods`** se quedan donde están, y los motores siguen leyéndolos.
+- **Esos cuatro se quedan en el motor 2.x que los tiene.** Para usarlos, pulsa **Usar** en esa versión, en **Biblioteca → Versiones**. El launcher no los lleva al motor nuevo.
+- **Para apagar ese menú**, elige el motor 2.x y abre **Mods**. **Menú que ponía el launcher** tiene **Apagarlo** y **Encenderlo**. Los otros tres dependen del menú.
+- **Quita Spotify Radio con su propio instalador, con el juego cerrado.** Cambió archivos en la copia del juego que elegiste. El instalador es `SUSPECT-SpotifyRadioSetup-2.0.1.exe`, en la carpeta `versions\<versión>\community` de los datos del launcher. Mientras siga instalada, el launcher 3.0.0 conserva el nombre `VIctorySuspect` de la carpeta de datos, te avisa y puedes jugar. La carpeta cambia de nombre en el primer arranque después de quitarla. Hazlo **antes de eliminar el motor que la tiene**. Si el instalador da un error porque el juego se actualizó o se verificó después, verifica los archivos del juego en tu tienda y luego elimina ese motor. Los originales están al lado de los archivos cambiados, terminados en `.spotify-radio-original`.
+- **Al eliminar un motor**, los mods de su carpeta no se borran: van a `backups`, y el instalador de la radio con ellos.
+
 ## Menús y controles
+
+Estas son las teclas de Suspect Classic. Suspect Native tiene su propio menú, en <kbd>F1</kbd>.
 
 | Tecla | Uso |
 | :---: | --- |
-| <kbd>Insert</kbd> | Abre el menú de mods VISE en el modo historia. Con mando, RB + cruceta izquierda. El antiguo de F2 ya no está. |
 | <kbd>F9</kbd> | Alterna entre el monitor compacto, avanzado, de desarrollador y oculto. |
 | <kbd>F10</kbd> | Abre los ajustes y **Optimizar mi PC**. Con mando, Vista + Menú a la vez. |
 | <kbd>Fin</kbd> | Apaga el teclado y el ratón durante la partida, para jugar con mando. Púlsala otra vez para recuperarlos. |
@@ -88,6 +162,8 @@ Necesita Discord abierto en el PC, con la actividad compartida, y PowerShell 7 c
 - [¿Qué motor estoy usando?](#qué-motor-estoy-usando)
 - [¿Pierdo mis partidas al actualizar?](#pierdo-mis-partidas-al-actualizar)
 - [¿Puedo traer mis ajustes de otro launcher?](#puedo-traer-mis-ajustes-de-otro-launcher)
+- [¿Tengo que mover mis mods cuando actualizo?](#tengo-que-mover-mis-mods-cuando-actualizo)
+- [¿Dónde está el menú de Insert de la 2.x?](#dónde-está-el-menú-de-insert-de-la-2x)
 - [¿Puedo arrancar desde Steam o desde el escritorio?](#puedo-arrancar-desde-steam-o-desde-el-escritorio)
 - [¿Por qué tarda la primera carga?](#por-qué-tarda-la-primera-carga)
 - [¿Por qué se preparan los shaders otra vez?](#por-qué-se-preparan-los-shaders-otra-vez)
@@ -113,11 +189,11 @@ Necesita Discord abierto en el PC, con la actividad compartida, y PowerShell 7 c
 
 ### ¿Qué motor estoy usando?
 
-Abre **Biblioteca → Versiones → Motores instalados**. La fila que pone **En uso** es el motor que arrancará. El launcher tiene su propia versión. Si te falta una opción después de actualizar el launcher, mira primero esa fila.
+La primera página muestra cuál de los dos motores está elegido, SUSPECT NATIVE o SUSPECT CLASSIC, y el launcher recuerda el último que usaste. Para la versión de Classic, abre **Biblioteca → Versiones → Motores instalados**. La fila que pone **En uso** es el motor que arrancará. El launcher tiene su propia versión. Si te falta una opción después de actualizar el launcher, mira primero esa fila.
 
 ### ¿Pierdo mis partidas al actualizar?
 
-No, si conservas tu carpeta de datos. Además, el launcher guarda una copia de las partidas nuevas o cambiadas al terminar cada sesión. Para volver a una anterior, abre **Biblioteca → Partidas** y elige **Usar esta copia**. Antes de probar mods, pulsa ahí **Hacer una copia**.
+No, si conservas tu carpeta de datos. En la 3.0.0 el launcher le cambia el nombre de `%LOCALAPPDATA%\VIctorySuspect` a `%LOCALAPPDATA%\Suspect` él solo, sin copiar nada, con tus partidas dentro. Además, el launcher guarda una copia de las partidas nuevas o cambiadas al terminar cada sesión. Para volver a una anterior, abre **Biblioteca → Partidas** y elige **Usar esta copia**. Antes de probar mods, pulsa ahí **Hacer una copia**. Cada motor tiene sus propias partidas: Native no toca nunca las de Classic.
 
 ### ¿Puedo traer mis ajustes de otro launcher?
 
@@ -143,13 +219,23 @@ Ves cada cambio antes de hacerlo: lo que se trae, lo que se queda como está por
 - Tampoco se traen variables de entorno, cuentas, partidas, complementos que allí se activan solos, mods ni shaders.
 - Los archivos del otro launcher solo se leen. Antes se guarda una copia de tus ajustes, y **Deshacer** revierte la importación. La carpeta del juego va aparte: cámbiala en **Ajustes → Carpeta del juego**.
 
+### ¿Tengo que mover mis mods cuando actualizo?
+
+No, si están en la carpeta común, `%LOCALAPPDATA%\Suspect\mods` (o `mods` en la [carpeta de datos que elegiste](#elegir-la-carpeta-de-datos)). Es donde los pone el launcher, y ninguna actualización la toca. Los que están dentro de la carpeta de una versión sí se quedan atrás: **Mods** te lo dice y ofrece **Traerlos**. [Cómo se añade un mod](#mods).
+
+### ¿Dónde está el menú de Insert de la 2.x?
+
+Ya no viene con Suspect, y tampoco Spotify Radio, VI Emotes ni Kerosene. Siguen en el motor 2.x que los tenía. [Qué hacer si los usabas](#si-tenías-los-mods-del-launcher-2x).
+
 ### ¿Puedo arrancar desde Steam o desde el escritorio?
 
-Sí, cuando ya hayas jugado una vez desde el launcher. Para el escritorio, usa **Ajustes → Arrancar sin el launcher → Crear acceso directo**. Para Steam, añade `VIctory-Suspect-Launcher.exe` como juego que no es de Steam y pon `--play` en **Propiedades → Parámetros de lanzamiento**. Si hay que preparar shaders, se abre el launcher, enseña el progreso y después arranca el juego.
+Sí, cuando ya hayas jugado una vez desde el launcher. Para el escritorio, usa **Ajustes → Arrancar sin el launcher → Crear acceso directo**. Para Steam, añade el archivo del launcher como juego que no es de Steam y pon `--play` en **Propiedades → Parámetros de lanzamiento**. El archivo es `Suspect-Launcher.exe` en una instalación nueva. Un launcher que se actualizó solo desde una versión anterior conserva el nombre `VIctory-Suspect-Launcher.exe`, así que la entrada de Steam que ya tenías sigue valiendo. Si le cambias el nombre al archivo en **Ajustes → Carpetas**, haz la entrada de Steam otra vez. Si hay que preparar shaders, se abre el launcher, enseña el progreso y después arranca el juego.
 
 ### ¿Por qué tarda la primera carga?
 
-El motor prepara los shaders, y puede tardar 30 minutos o más. Mientras el contador avance, déjalo terminar. Si se para, dinos el último paso que ves y cuánto tiempo estuvo parado.
+Suspect Classic prepara los shaders, y puede tardar 30 minutos o más. Mientras el contador avance, déjalo terminar. Si se para, dinos el último paso que ves y cuánto tiempo estuvo parado.
+
+Suspect Native crea los programas del juego en tu PC, a partir de tus propios archivos del juego. Es largo y puede seguir en el segundo arranque. En la única serie que hemos medido (Ryzen 5 5600X, RTX 3070), el primero tardó unos 12,5 minutos y el segundo unos 13 más, después de que parásemos la compilación en segundo plano. Sin nada pendiente, los siguientes tardaron de 7 a 9 segundos. En tu PC puede tardar más o menos. Cuando cierras el juego, Native compila los pipelines que faltan, y el launcher lo dice mientras dura.
 
 ### ¿Por qué se preparan los shaders otra vez?
 
@@ -175,7 +261,7 @@ En [#37](https://github.com/DKSus17/Suspect/issues/37), al cambiar a **Calidad**
 
 Abre **Controles** en el launcher con el juego cerrado. **Tus teclas de 1.x** las recupera. Si ves dos botones, elige el que coincida con el ajuste de controles del menú del propio juego, porque la 1.x movía correr, saltar, agacharse y recargar según ese ajuste. **Deshacer** lo revierte.
 
-**Restaurar teclas** vuelve a la distribución Estándar, hecha para el ajuste **Clásico** del juego. Las otras dos están hechas para el ajuste **Predeterminado**. Los nombres de las teclas en pantalla cambian en el siguiente arranque. Para volver a las teclas que hiciste en el juego, elige **La tuya** en **Distribución de las teclas**.
+**Restaurar teclas** pone las teclas de PC: Espacio salta, Shift corre, Ctrl agacha, R recarga, y W y S aceleran y frenan. Esas y las de VODKA están hechas para el ajuste **Predeterminado** del juego. **Las de versiones anteriores**, en **Distribución de las teclas**, son las que tenía Suspect antes de la 3.0.0, hechas para el ajuste **Clásico**. Con el otro ajuste, la misma tecla hace otra cosa. Los nombres de las teclas en pantalla cambian en el siguiente arranque. Para volver a las teclas que hiciste en el juego, elige **La tuya** en **Distribución de las teclas**.
 
 ### ¿Hace falta Alt en los minijuegos?
 
@@ -187,11 +273,11 @@ Si el ratón deja de mover la cámara donde no hay ningún minijuego, añade `SU
 
 ### ¿Cómo vuelvo a tercera persona?
 
-Cierra los menús y pulsa **F7** una vez. SUSPECT tiene su propia primera persona, aparte de la del menú de mods. Para alternar entre las cámaras normales del juego, mantén pulsada la **flecha abajo** y toca **Espacio**. Son las teclas predeterminadas.
+Cierra los menús y pulsa **F7** una vez. SUSPECT tiene su propia primera persona, aparte de la que pueda añadir un mod. Para alternar entre las cámaras normales del juego, mantén pulsada la **flecha abajo** y toca **Espacio**. Son las teclas predeterminadas.
 
 ### ¿Por qué se ven luces quemadas o de varios colores con DLSS 5?
 
-Prueba primero **Estándar** en la opción nueva **Estilo de Neural Rendering**. Si no basta, desactiva solo **F10 → NVIDIA y escalado → DLSS 5 Neural Rendering (exp.)**, reinicia y mira las mismas luces. En la 2.0.1, [un jugador con una RTX 5070](https://github.com/DKSus17/Suspect/issues/25) recuperó así los colores normales, con Beer RR activo. No sabemos si la 2.4.0 lo arregla: cuéntanoslo, por favor.
+Prueba primero **Estándar** en la opción nueva **Estilo de Neural Rendering**. Si no basta, desactiva solo **F10 → NVIDIA y escalado → DLSS 5 Neural Rendering (exp.)**, reinicia y mira las mismas luces. En la 2.0.1, [un jugador con una RTX 5070](https://github.com/DKSus17/Suspect/issues/25) recuperó así los colores normales, con Beer RR activo. No sabemos si la 3.0.0 lo arregla: cuéntanoslo, por favor.
 
 ### ¿Ayuda desactivar la generación de fotogramas si hay parpadeos?
 
@@ -215,7 +301,7 @@ Desactiva **Generación de fotogramas** en **F10** y gira la cámara frente a un
 
 ### ¿Cómo compruebo si la mano tiembla en primera persona?
 
-Aparca y deja la cámara quieta. Mira la mano del volante con el teléfono abierto y con el teléfono guardado. Repite con la generación de fotogramas desactivada en **F10**. Cuéntanos en una [incidencia nueva](https://github.com/DKSus17/Suspect/issues) en qué caso tiembla y si usaste **F7**, la opción **First Person In Vehicles** del menú de mods u otro mod de cámara.
+Aparca y deja la cámara quieta. Mira la mano del volante con el teléfono abierto y con el teléfono guardado. Repite con la generación de fotogramas desactivada en **F10**. Cuéntanos en una [incidencia nueva](https://github.com/DKSus17/Suspect/issues) en qué caso tiembla y si usaste **F7** o un mod de cámara.
 
 ### ¿Cómo informo de cambios en el detalle de la carretera?
 
@@ -245,12 +331,29 @@ Actualiza el repositorio con `git pull`, vuelve a ejecutar el [script de instala
 
 - **El launcher no se abre.** Si Windows dice que falta `vcruntime140.dll` o `msvcp140.dll`, instala [Microsoft Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Si en Windows 10 no aparece la ventana, revisa [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 - **Falla la descarga.** Descarga el ZIP del motor a mano y añádelo con **Añadir ZIP local**. Los paquetes de código fuente o licencias no se pueden instalar como motor.
-- **El juego se cierra solo.** Comprueba el **Perfil del driver** en **Herramientas → Windows y PC**. Si empezó al cambiar un ajuste, usa **Recuperar ajustes estables** en **Diagnóstico**.
-- **Falta un escalador.** Los archivos de NVIDIA vienen con el motor. Cierra el juego e instala el motor otra vez.
-- **No se abre el menú de mods.** Comprueba su interruptor en **Mods**, reinicia y pulsa **Insert** en el modo historia. Si el antivirus lo ha quitado, el launcher te lo dice y el juego arranca sin él.
-- **Falla desde que activé un mod.** Desactívalo, reinicia y repite los mismos pasos.
+- **Suspect Native no arranca.** El launcher dice por qué y ofrece **Cambiar a SUSPECT CLASSIC**. Si dice que el driver gráfico es demasiado antiguo, actualízalo y vuelve a abrir el launcher.
+- **El juego se cierra solo.** Comprueba el **Perfil del driver** en **Herramientas → Windows y PC**. Si empezó al actualizar a la 3.0.0, pon el perfil otra vez: el driver reconoce el juego por el nombre de su archivo, que es nuevo en la 3.0.0, así que hay que repetirlo una vez. Si empezó al cambiar un ajuste, usa **Recuperar ajustes estables** en **Diagnóstico**.
+- **Falta un escalador.** Con Classic, los archivos de NVIDIA vienen con el motor: cierra el juego e instala el motor otra vez. Con Native, mira **Archivos de DLSS y FSR** en **Gráficos**.
+- **Un mod no hace nada.** Mira qué dice su fila en **Mods** después de jugar. Si no cargó, ahí pone por qué: por ejemplo, que le falta otra DLL o que es de 32 bits. Si falta uno de sus archivos y no lo has quitado tú, mira el historial del antivirus. No desactives el antivirus.
+- **Falla desde que añadí un mod.** Pulsa **Jugar una vez sin mods** en **Mods** y repite los mismos pasos. Si así va bien, apaga tus mods uno a uno. Con Native, mira también si **Mods** avisa de una `winmm.dll` junto a sus programas: puede cargarse aunque los mods estén apagados. Si sigue fallando, dinos la versión del motor y qué mods tienes encendidos.
+- **Insert no abre ningún menú.** Es normal en la 3.0.0: [ese menú ya no viene con Suspect](#si-tenías-los-mods-del-launcher-2x).
 - **Quiero comparar los FPS.** Deja terminar la primera carga. Repite el mismo recorrido con la misma partida y los mismos ajustes, sin generación de fotogramas.
 - **Necesito ayuda.** [Cuéntanos el fallo](https://github.com/DKSus17/Suspect/issues/new?template=01-bug-report.yml) con la versión, tu equipo y los pasos para repetirlo, o pregunta en [Fluxer](https://fluxer.gg/yH120KAu). Quita nombres de usuario y rutas personales. No adjuntes partidas, archivos del juego ni volcados de memoria.
+
+### La carpeta de datos tras actualizar a la 3.0.0
+
+Desde la 3.0.0 la carpeta de datos es `%LOCALAPPDATA%\Suspect`, salvo que hayas [elegido otra](#elegir-la-carpeta-de-datos). El launcher renombra `%LOCALAPPDATA%\VIctorySuspect` él solo. Al renombrarla nunca copia, mezcla ni borra nada. **Ajustes → Carpetas** muestra la carpeta en uso y, mientras siga siendo la anterior, por qué.
+
+- **Dice que tus datos están ahora en `%LOCALAPPDATA%\Suspect`.** La carpeta ha cambiado de nombre, y no se ha copiado ni borrado nada. Lo ves una vez. Si una exclusión del antivirus u otro programa nombraba la carpeta anterior, dale la nueva.
+- **El launcher sigue usando `VIctorySuspect`.** La carpeta solo cambia de nombre cuando nada más la usa: no mientras hay otro launcher o el juego abiertos, ni mientras un programa tiene un archivo abierto dentro, ni en la sesión en la que un launcher 2.x acaba de actualizarse, ni mientras Spotify Radio esté instalada en uno de tus motores. Ciérralos, o [quita Spotify Radio](#si-tenías-los-mods-del-launcher-2x), y abre el launcher otra vez: lo intenta en cada arranque.
+- **Te pide que saques el launcher de la carpeta.** El archivo del propio launcher está dentro de `%LOCALAPPDATA%\VIctorySuspect`. Ciérralo, mueve el archivo a otra carpeta y ábrelo desde ahí.
+- **Moviste la carpeta a otro disco con una unión o un enlace simbólico.** El launcher no renombra un enlace, y sigue usando `%LOCALAPPDATA%\VIctorySuspect`. Puedes dejarlo así. Para usar el nombre nuevo, cierra el juego y el launcher y renombra tú el enlace a `Suspect`, en `%LOCALAPPDATA%`. Una unión *dentro* de la carpeta que lleva a otro sitio de ella por su ruta completa de antes deja de responder cuando la carpeta cambia de nombre: vuelve a crearla con la ruta nueva.
+- **Dice que la carpeta de datos está en una unidad que no responde.** La carpeta es un enlace a una unidad que no está. El launcher no crea ninguna carpeta nueva. Conecta la unidad y vuelve a abrir el launcher.
+- **Dice que la carpeta de datos que elegiste no está.** La elegiste en la primera página, y su unidad no está conectada o la carpeta se movió. El launcher no crea nada en otro sitio. Conecta la unidad y vuelve a abrir el launcher. Para volver a la carpeta de siempre, borra `%LOCALAPPDATA%\Suspect\home.txt`: con eso no se borra ningún dato tuyo. Haz lo mismo si dice que la nota no se puede leer.
+- **Dice que una carpeta llamada `Suspect` impide el traslado.** Ya había una `%LOCALAPPDATA%\Suspect` sin ninguna instalación dentro: de otro programa, o la que dejó un launcher que se abrió antes de que tu carpeta estuviera ahí. Tus datos siguen en `VIctorySuspect`, y el launcher lo dice en cada arranque. Abre esa carpeta con el botón, comprueba que no tiene nada tuyo y bórrala o cámbiale el nombre.
+- **Hay datos en `Suspect` y en `VIctorySuspect`.** `Suspect` tiene una instalación que ningún launcher 3.0.0 ha usado todavía: por ejemplo, renombraste la carpeta a mano y un launcher 2.x volvió a crear `VIctorySuspect`. El launcher usa `VIctorySuspect` y no cambia ninguna de las dos. Ciérralo, mira las dos y borra o renombra la que no quieras: el launcher usa la que quede.
+- **Dice que un launcher antiguo ha vuelto a crear `VIctorySuspect`.** Se abrió un launcher 2.x después del traslado. Lo que hayas configurado o jugado con él está en esa carpeta, y aquí no se usa. El aviso desaparece cuando borras o renombras esa carpeta.
+- **Un launcher 2.x muestra una instalación vacía.** Busca en `%LOCALAPPDATA%\VIctorySuspect`, que ahora tiene otro nombre. No se ha perdido nada: tus datos están en `%LOCALAPPDATA%\Suspect`. Actualiza ese launcher desde dentro, o sustituye `VIctory-Suspect-Launcher.exe` por el [archivo nuevo de ese nombre](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe). Para seguir usando un launcher 2.x, mira [cómo volver](#nombres-nuevos-en-la-300).
 
 La guía de Linux y la solución de sus problemas están [en inglés](TROUBLESHOOTING.md#the-game-will-not-start-on-linux).
 

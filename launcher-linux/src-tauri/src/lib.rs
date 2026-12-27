@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! VIctory Suspect's launcher (NVIDIA Edition): the window's commands. Each is a thin layer over
+//! Suspect's launcher (NVIDIA Edition): the window's commands. Each is a thin layer over
 //! the modules; the same start is used by the window, by `--play` and by the benchmarks.
 
 // The engine's own file, so that the game menu and this window recommend the same.
@@ -403,7 +403,7 @@ async fn get_checks() -> Answer<Vec<checks::Check>> {
         let pc = pc(true);
         let chosen = engine::chosen(&home, &cfg);
         let start = keyed_plan(&home, &cfg, &pc, &Extra::default()).ok();
-        let exe = chosen.as_ref().map(|c| home.versions().join(&c.tag).join(home::ENGINE_EXE));
+        let exe = chosen.as_ref().map(|c| home::engine_exe(&home.versions().join(&c.tag)));
         let menu = mods::state(&home, &cfg);
         #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
         let mut out = checks::checks(&checks::Facts {
@@ -922,7 +922,7 @@ async fn get_own_engine(home: &Home, say: &(dyn Fn(u64, u64) + Sync)) -> Answer<
 #[tauri::command]
 async fn engine_download(app: AppHandle) -> Answer<engine::Installed> {
     let tag = update::own_engine().map(|r| r.tag).unwrap_or_default();
-    get_own_engine(&Home::find()?, &teller(app, format!("VIctory Suspect {tag}"))).await
+    get_own_engine(&Home::find()?, &teller(app, format!("Suspect {tag}"))).await
 }
 
 fn select_in(home: &Home, tag: &str) -> Answer<()> {
@@ -1012,7 +1012,7 @@ async fn driver_profile() -> Answer<()> {
     off(|| {
         let home = Home::find()?;
         let version = engine::chosen(&home, &Config::load(&home)).ok_or("no_engine")?;
-        elevated(&home.versions().join(version.tag).join(home::ENGINE_EXE), "nvprofile")
+        elevated(&home::engine_exe(&home.versions().join(version.tag)), "nvprofile")
     })
     .await
 }

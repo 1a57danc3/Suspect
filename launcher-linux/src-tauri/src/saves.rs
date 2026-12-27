@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The player's saved games. The runtime keeps them in folders below
-//! `VIctorySuspect\data\<title>\saves\<user>\<service>\<container>~<hash>`; the
+//! `Suspect\data\<title>\saves\<user>\<service>\<container>~<hash>`; the
 //! story's containers are named `SARC` and four digits, `Player` is the
 //! profile and `SettingsProfileSettings` the game's own settings.
 //!

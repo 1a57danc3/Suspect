@@ -1,4 +1,4 @@
-Code of others that was ported into the source of victory-suspect.exe, with its notices
+Code of others that was ported into the source of suspect-classic.exe, with its notices
 =====================================================================================
 
 FFmpeg (https://ffmpeg.org) - LGPL-2.1-or-later, used here under GPL-3.0-or-later as that licence allows (see LICENSE)

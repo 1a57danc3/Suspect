@@ -14,7 +14,7 @@
 mod played;
 mod safe;
 pub use played::{keep_missed, keep_played};
-pub use safe::hold;
+pub use safe::{hold, hold_now};
 pub(crate) use safe::unfinished;
 
 use serde::Serialize;

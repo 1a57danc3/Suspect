@@ -465,7 +465,7 @@ enum Command {
         /// Remove the profile even while `SUSPECT_CACHE_DIR` names a preset cache.
         #[arg(long, requires = "remove")]
         force: bool,
-        /// Extra executable names to include alongside `victory-suspect.exe`.
+        /// Extra executable names to include alongside the engine's own.
         #[arg(long = "exe", value_name = "EXE")]
         exes: Vec<String>,
         /// Additional driver profile settings offered by the launcher (ID=VALUE).

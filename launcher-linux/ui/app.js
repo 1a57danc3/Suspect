@@ -466,8 +466,7 @@ PAGES.play = async () => {
   return [
     h('section', { class: 'hero' },
       h('div', { class: 'hero-copy' },
-        h('div', { class: 'edition' }, 'NVIDIA Edition'),
-        h('h1', null, h('span', null, 'VIctory '), 'Suspect'),
+        h('h1', null, 'Suspect', h('span', null, 'Classic')),
         h('p', { class: 'sub', id: 'play-text' }, playText()),
         h('div', { id: 'play-slot' }, playButton())),
       b.chosen && h('button', { type: 'button', class: 'engine-link', onclick: () => go('versions') },
@@ -775,7 +774,7 @@ const downPanel = () => S.down && h('div', { id: 'down', style: 'margin-top:12px
 /** The engine this launcher came out with: downloaded, checked, installed and chosen. */
 async function getEngine() {
   if (S.down) return;
-  S.down = { what: `VIctory Suspect ${S.boot.engine_online.tag}`, done: 0, total: S.boot.engine_online.size };
+  S.down = { what: `SUSPECT CLASSIC ${S.boot.engine_online.tag}`, done: 0, total: S.boot.engine_online.size };
   draw();
   const r = await attempt('engine_download');
   S.down = null;
@@ -807,7 +806,7 @@ PAGES.versions = async () => {
     panel(say('v_installed'), null, b.engines.length ? h('div', { class: 'tw' }, h('table', null, b.engines.map((e) => h('tr', null, h('td', null, h('b', null, e.tag), ' ', e.tag === b.chosen && h('span', { class: 'tag on' }, say('v_in_use'))), h('td', null, h('span', { class: 'tag' }, say(`v_${['signed', 'official'].includes(e.source) ? e.source : 'local'}`)), ' ', e.tag.includes('-') && h('span', { class: 'tag warn' }, say('v_prerelease'))),
       h('td', { class: 'note' }, when(e.installed)), h('td', { class: 'r' }, e.tag !== b.chosen && btn(say('v_use'), async () => { await attempt('engine_select', { tag: e.tag }); await reload(); await refreshChecks(); draw(); }), ' ',
         btn(say('v_remove'), async () => { if (await ask(say('v_q_remove', e.tag), { yes: say('yes_delete'), danger: true })) { await attempt('engine_remove', { tag: e.tag }); await reload(); draw(); } }, 'quiet danger')))))) : h('p', { class: 'note' }, say(b.engine_online ? 'v_none_get' : 'v_none')),
-      b.engine_online && h('div', { class: 'opt' }, h('div', null, h('div', { class: 'name' }, `VIctory Suspect ${b.engine_online.tag}`), h('div', { class: 'hint' }, bytes(b.engine_online.size))), btn(say('v_get'), getEngine, 'primary', { disabled: !!S.down })), !b.updates_configured && downPanel()),
+      b.engine_online && h('div', { class: 'opt' }, h('div', null, h('div', { class: 'name' }, `SUSPECT CLASSIC ${b.engine_online.tag}`), h('div', { class: 'hint' }, bytes(b.engine_online.size))), btn(say('v_get'), getEngine, 'primary', { disabled: !!S.down })), !b.updates_configured && downPanel()),
     panel(say('v_updates'), null, !b.updates_configured ? h('p', { class: 'note' }, say('v_not_configured')) : [
       optionRow(say('v_channel'), null, h('div', { class: 'seg' }, ['stable', 'experimental'].map((c) => h('button', { type: 'button', 'aria-pressed': String(cfg().channel === c), onclick: async () => { await save((x) => { x.channel = c; }); S.update = null; await checkUpdates(); draw(); } }, say(`v_${c}`))))),
       fresh.map((e) => h('div', { class: 'opt' }, h('div', null, h('div', { class: 'name' }, e.tag), h('div', { class: 'hint' }, words(e.notes) || bytes(e.size))), btn(say('v_install'), () => get('engine_install', { tag: e.tag }, e.tag), 'primary', { disabled: !!S.down }))),
@@ -834,10 +833,10 @@ function chart(values) {
   };
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': say('d_curve') });
   const marks = [0, 16.7, 33.3, top].filter((v, i, a) => v <= top && (i === 3 || v < top * 0.9) && a.indexOf(v) === i);
-  for (const v of marks) svg.append(el('line', { x1: L, x2: W, y1: y(v), y2: y(v), stroke: '#263322', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
-  svg.append(el('path', { d: values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''), stroke: '#76B900', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }));
-  values.forEach((v, i) => { if (v > top) svg.append(el('path', { d: `M${x(i) - 4} 7h8l-4-6z`, fill: '#F2B53C', stroke: 'none' })); });
-  const cross = el('line', { y1: 0, y2: B, stroke: '#A6B0A3', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', visibility: 'hidden' });
+  for (const v of marks) svg.append(el('line', { x1: L, x2: W, y1: y(v), y2: y(v), stroke: '#1E3553', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
+  svg.append(el('path', { d: values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''), stroke: '#9AE2FF', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }));
+  values.forEach((v, i) => { if (v > top) svg.append(el('path', { d: `M${x(i) - 4} 7h8l-4-6z`, fill: '#F2D29B', stroke: 'none' })); });
+  const cross = el('line', { y1: 0, y2: B, stroke: '#C3D1E4', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', visibility: 'hidden' });
   svg.append(cross);
   const tip = h('div', { class: 'tip', hidden: true });
   const labels = marks.map((v) => h('span', { class: 'note num', style: `position:absolute;left:0;top:${y(v) - 9}px;font-size:11px` }, num(v)));

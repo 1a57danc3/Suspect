@@ -1,4 +1,25 @@
-**Windows v2.4.0** · [Setup](docs/v2.4.0/release/README.txt) · [Changes](docs/v2.4.0/release/notes.md) · [Español](docs/v2.4.0/release/notas.md)
+**Windows v3.0.0** · [Setup](docs/v3.0.0/release/README.txt) · [Changes](docs/v3.0.0/release/notes.md) · [Español](docs/v3.0.0/release/notas.md)
+
+## v3.0.0
+
+No frame rate was measured for 3.0.0, with either engine. The numbers of [v2.4.0](#v240) below are of that engine, which Suspect Classic 3.0.0 is, with two memory fixes and its new name. They were not taken again.
+
+The automatic tests of the launcher pass: 506, with no failure. Another 14 are not run by themselves. Of the engine we ran the tests of its graphics part, where the two memory fixes are, on the card of the PC below: 2,986 pass one at a time, with no failure, and another 166 are not run by themselves. Run all together, one to three of them fail because they get in each other's way; they pass alone. The engine's other tests were not run again.
+
+**These are not tests of the final files.** All of this section is of December 26, 2026, with builds that are no longer the ones to be published, and Suspect Native was still the project it comes from, without our changes. It has to be repeated with the final ones.
+
+We have one PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB.
+
+| What | Result |
+| --- | --- |
+| Suspect Classic 3.0.0: start, play and save | Started from the launcher's window and closed, with exit code 0 and the session recorded as clean. The saved games were byte for byte the same afterwards. Nobody has played on or saved a game with it yet. |
+| Suspect Native: download, first preparation and start | Installed from the file on the PC, not downloaded: nothing is published yet. The first preparation and the start worked. |
+| Suspect Native: play, close, and the pipelines made afterwards | Started and closed several times, each with exit code 0. The compiling after the game closes began after the first session and we stopped it: nobody watched it to its end. Nobody has played on with it yet. |
+| Changing engine, and **Switch to SUSPECT CLASSIC** after a failed start | Classic, Native, Classic and Native again in the window: each started, and the other engine could not be chosen while the game was open. The failed start was forced in a test folder, with a starter that ends at once: the message and the button came up, and the button changed to Classic. |
+| Copy of Classic's saved games to Native, and loading one | Copied in a test folder with real saved games: 14 files, all the same as Classic's, which stayed as they were. Loading one in Native: not tried yet. |
+| Update from 2.3.0: launcher, Classic's settings, saved games and shaders | Rehearsed with the 2.3.0 and 2.4.0 launchers and a test list: both take launcher 3.0.0, and leave the 3.0.0 engine to it. On this PC, launcher 3.0.0 over an installation with engine 2.2.1 kept the settings and the saved games, and Classic 3.0.0, tried on a copy of its shaders, made 2 shaders and 2 pipelines again, of 19,318 and 88,659. Not tried over the published release: there is none yet. |
+
+Suspect Native's first preparation took about 12 minutes on that PC, measured once. Later starts are short: about 8 seconds on that PC once everything was compiled. The second start took about 13 minutes more, because we had stopped the background compiling after the first session.
 
 ## v2.4.0
 

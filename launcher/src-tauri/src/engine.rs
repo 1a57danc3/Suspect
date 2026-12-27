@@ -11,7 +11,7 @@
 
 use crate::dialect::{self, Dialect};
 use crate::gpu::Pc;
-use crate::home::{self, Config, Home, ENGINE_EXE, ENGINE_ZEN5, GAME_EXE};
+use crate::home::{self, Config, Home, GAME_EXE};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -96,7 +96,7 @@ pub fn installed(home: &Home) -> Vec<Installed> {
         .filter_map(|e| {
             let (dir, tag) = (e.path(), e.file_name().into_string().ok()?);
             // (one that is still being unpacked, or whose install was cut, is no version to play)
-            if !tag_ok(&tag) || tag.ends_with(UNPACKING) || !dir.join(ENGINE_EXE).is_file() {
+            if !tag_ok(&tag) || tag.ends_with(UNPACKING) || !home::engine_exe(&dir).is_file() {
                 return None;
             }
             let mut i = noted(&dir);
@@ -484,7 +484,7 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc, extra: &Extra) -> Result<Start, 
         if version.tag != cfg.selected {
             return Err("bench_engine_missing".into());
         }
-        let read = crate::update::sha256_file(&home.versions().join(&version.tag).join(ENGINE_EXE))?;
+        let read = crate::update::sha256_file(&home::engine_exe(&home.versions().join(&version.tag)))?;
         if !read.eq_ignore_ascii_case(&extra.exe_sha256) {
             return Err("bench_engine_changed".into());
         }
@@ -652,7 +652,7 @@ pub fn plan(home: &Home, cfg: &Config, pc: &Pc, extra: &Extra) -> Result<Start, 
         args.push("-skipToIIS".into());
     }
     let fsr4xyz = cfg.fsr4xyz_enabled && !extra.safe && dialect != Dialect::Former && crate::fsr4xyz::available(&root);
-    let exe = root.join(ENGINE_EXE);
+    let exe = home::engine_exe(&root);
     let former = if dialect == Dialect::Former { dialect::former_word(&exe) } else { String::new() };
     Ok(Start { fsr4xyz, exe, root, tag: version.tag, exe_sha256: version.exe_sha256, console, picture: shown, env, args, cache, settings, dialect, former, ..Start::default() })
 }
@@ -685,8 +685,16 @@ pub struct Progress {
     pub total: u64,
     /// How far the bar is, where that is not `done` of `total`.
     pub percent: Option<f64>,
+    /// The seconds left, measured. Of Native's step alone (`part`), never of the steps to come.
     pub eta_s: Option<u64>,
+    /// Which of Native's steps before the game this is, and of how many (`native.rs`); 0: not said.
+    pub part: u8,
+    pub parts: u8,
+    /// What `done` counts, a second, measured (`rate.rs`); `None`: not measured, or not enough yet.
+    pub rate: Option<f64>,
     pub message: String,
+    /// "native" for a start of Suspect Native (`native.rs`); "" is Classic.
+    pub engine: &'static str,
 }
 
 static CHILD: Mutex<Option<u32>> = Mutex::new(None);
@@ -729,13 +737,13 @@ pub(crate) fn cancelled() -> bool {
 }
 
 /// A running program: its file's name in lower case, its number and the number of the one that started it.
-struct Running {
-    name: String,
-    id: u32,
-    parent: u32,
+pub(crate) struct Running {
+    pub(crate) name: String,
+    pub(crate) id: u32,
+    pub(crate) parent: u32,
 }
 
-fn processes() -> Vec<Running> {
+pub(crate) fn processes() -> Vec<Running> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Diagnostics::ToolHelp::*;
     let mut out = Vec::new();
@@ -758,22 +766,19 @@ fn processes() -> Vec<Running> {
     out
 }
 
-pub(crate) fn radio_helpers_busy() -> bool {
-    processes().iter().any(|p| matches!(p.name.as_str(),
-        "spotifyspatialaudio.exe" | "spotifyradiometadata.exe" |
-        "spotifyradiosetup.exe" | "suspect-spotifyradiosetup-2.0.1.exe"))
-}
-
 /// The program of the engine in `root` for this processor: the one for Zen 5 where the package has it and the
 /// engine says that the processor runs it. `asked` (`SUSPECT_CPU_VARIANT`) goes before what it says.
 pub fn program(root: &Path, asked: Option<&str>) -> PathBuf {
     static RUNS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let zen5 = root.join(ENGINE_ZEN5);
+    let exe = home::engine_exe(root);
     let wanted = || match asked.map(str::trim).filter(|a| !a.is_empty()) {
         Some(a) => a.eq_ignore_ascii_case(ZEN5),
-        None => *RUNS.get_or_init(|| variant(&root.join(ENGINE_EXE)).is_some_and(|v| v == ZEN5)),
+        None => *RUNS.get_or_init(|| variant(&exe).is_some_and(|v| v == ZEN5)),
     };
-    if zen5.is_file() && wanted() { zen5 } else { root.join(ENGINE_EXE) }
+    match home::engine_zen5(root) {
+        Some(zen5) if wanted() => zen5,
+        _ => exe.clone(),
+    }
 }
 
 const ZEN5: &str = "znver5";
@@ -795,26 +800,30 @@ fn variant(exe: &Path) -> Option<String> {
     None
 }
 
-/// Whether this launcher is open a second time: what that window is doing is not known here (`poweroff.rs`).
+/// Whether a launcher of ours is open beside this one, under this program's name or any other it has had
+/// ([`home::is_launcher_name`]): what that window is doing is not known here (`poweroff.rs`).
 pub(crate) fn another_launcher() -> bool {
     let own = std::env::current_exe().ok().and_then(|e| Some(e.file_name()?.to_string_lossy().to_ascii_lowercase()));
     own.is_some_and(|own| launcher_among(&processes(), std::process::id(), &own))
 }
 
 fn launcher_among(all: &[Running], me: u32, own: &str) -> bool {
-    all.iter().any(|p| p.id != me && p.name == own)
+    all.iter().any(|p| p.id != me && home::is_launcher_name(&p.name, own))
 }
 
 /// "" when nothing runs, "suspect" for this engine, "other" for another edition's game.
 pub fn running_game() -> &'static str {
     let started = *CHILD.lock().unwrap_or_else(|e| e.into_inner());
-    game_among(&processes(), std::process::id(), started)
+    let all = processes();
+    let found = game_among(&all, std::process::id(), started);
+    // Native's game is ours as well: two games would write over each other's files.
+    if found.is_empty() && Home::find().is_ok_and(|home| crate::native::running_among(&home, &all)) { "suspect" } else { found }
 }
 
 /// `me` is this launcher, and `started` the game or the preparation it has going. It also runs the engine's program for
 /// a moment by itself, to ask about the driver's profile or the processor: those are no game.
 fn game_among(all: &[Running], me: u32, started: Option<u32>) -> &'static str {
-    let engine = |p: &Running| p.name == ENGINE_EXE || p.name == ENGINE_ZEN5;
+    let engine = |p: &Running| home::is_engine_name(&p.name);
     if all.iter().any(|p| engine(p) && (p.parent != me || Some(p.id) == started)) {
         "suspect"
     } else if all.iter().any(|p| p.name == "victory-amd.exe" || p.name == GAME_EXE) {
@@ -843,7 +852,7 @@ pub(crate) fn spawn(start: &Start, args: &[String], log: &Path, more: &[(&str, S
         .stdout(file(with_end(log, ".stdout.log"))?)
         .stderr(file(log.to_path_buf())?)
         .creation_flags(CREATE_NO_WINDOW);
-    let child = c.spawn().map_err(|e| format!("{ENGINE_EXE}: {e}"))?;
+    let child = c.spawn().map_err(|e| format!("{}: {e}", start.exe.file_name().unwrap_or_default().to_string_lossy()))?;
     *CHILD.lock().unwrap_or_else(|e| e.into_inner()) = Some(child.id());
     Ok(child)
 }
@@ -1018,7 +1027,7 @@ fn prepare_inner(home: &Home, start: &Start, say: &dyn Fn(Progress)) -> Result<(
 }
 
 /// The whole lines a growing file gained since `read`.
-fn new_lines(path: &Path, read: &mut u64) -> Vec<String> {
+pub(crate) fn new_lines(path: &Path, read: &mut u64) -> Vec<String> {
     use std::io::{Read, Seek, SeekFrom};
     let Ok(mut f) = std::fs::File::open(path) else { return Vec::new() };
     let mut bytes = Vec::new();
@@ -1046,6 +1055,7 @@ pub struct Ended {
 
 /// Prepares when needed, then plays until the game closes. Blocking.
 pub fn play(home: &Home, cfg: &Config, pc: &Pc, start: &Start, say: &dyn Fn(Progress)) -> Result<Ended, String> {
+    let _mods = crate::mods::hold(home, false)?;
     let _busy = Busy::take()?;
     if running_game() == "suspect" {
         return Err("running".into());
@@ -1054,6 +1064,10 @@ pub fn play(home: &Home, cfg: &Config, pc: &Pc, start: &Start, say: &dyn Fn(Prog
     crate::saves::backup_before_version(&saves, &start.tag, home::now())?;
     // What a session left that ended while this launcher was closed. Like the copy after this one, it stops nothing.
     let _ = crate::saves::keep_missed(&saves, home::now(), crate::storage::local_offset_s(), &|| running_game() == "suspect");
+    // A launcher before 3.0.0 that shares this folder does not know this game by its name: it would restore saved
+    // games under it, or change its engines. Its own two locks say "busy" to it until the game is closed. This
+    // launcher's own commands look at the game before either lock, and a lock somebody else has stops no start.
+    let apart = (crate::saves::hold_now(&saves), crate::component::lock(home).ok());
     let toml = start.dialect == Dialect::Toml;
     let _running = if toml { Some(crate::toml_start::before(home, cfg, start)?) } else { first_settings(home, &start.root, pc).map(|()| None)? };
     // Keep the same, read-locked FSR files alive throughout both phases.
@@ -1097,6 +1111,7 @@ pub fn play(home: &Home, cfg: &Config, pc: &Pc, start: &Start, say: &dyn Fn(Prog
     if toml {
         let _ = crate::toml_start::keep(home, start);
     }
+    drop(apart);
     // The player's way back to this session, after a crash too; the page of the saved games says it when it fails.
     let _ = crate::saves::keep_played(&saves, home::now(), crate::storage::local_offset_s(), &|| running_game() == "suspect");
     after_run(&marker, &log, code, window)?;
@@ -1166,6 +1181,7 @@ mod tests {
     use super::*;
     use crate::gpu::{features, Arch, Card, NVIDIA};
     use crate::home::scratch::Scratch;
+    use crate::home::{ENGINE_EXE, ENGINE_ZEN5};
 
     fn pc(arch: Arch) -> Pc {
         let card = Card { name: "NVIDIA GeForce".into(), vendor: NVIDIA, arch, vram_mb: 8018, feature_level_12: true, mesh_shaders: true, ray_tracing: 11, ..Card::default() };
@@ -1261,6 +1277,15 @@ mod tests {
         assert_eq!(game_among(&[run(ENGINE_EXE, 30, 7), run(ENGINE_ZEN5, 31, 7)], 7, Some(31)), "suspect");
         assert_eq!(game_among(&[run(GAME_EXE, 9, 2)], 7, None), "other");
         assert_eq!(game_among(&[], 7, None), "");
+        // Under any name the engine has had, whatever the case of the letters; a launcher is never the game.
+        for engine in ["suspect-classic.exe", "Suspect-Classic-znver5.exe", "victory-suspect.exe", "VICTORY-SUSPECT-ZNVER5.EXE"] {
+            assert_eq!(game_among(&[run(engine, 30, 8)], 7, None), "suspect", "{engine}");
+            assert!(home::is_engine_name(engine), "{engine}");
+        }
+        for other in ["suspect-launcher.exe", "victory-suspect-launcher.exe", "victory-suspect-launcher (1).exe", "suspect-classic.txt", "suspect-native.exe"] {
+            assert_eq!(game_among(&[run(other, 30, 8)], 7, None), "", "{other}");
+            assert!(!home::is_engine_name(other), "{other}");
+        }
         let mine = processes().into_iter().find(|p| p.id == std::process::id()).expect("this test is a running program");
         assert!(mine.name.ends_with(".exe") && mine.parent != 0, "{} {}", mine.name, mine.parent);
     }
@@ -1270,6 +1295,16 @@ mod tests {
         let run = |name: &str, id: u32| Running { name: name.into(), id, parent: 1 };
         assert!(!launcher_among(&[run("suspect-launcher.exe", 7), run("explorer.exe", 1)], 7, "suspect-launcher.exe"));
         assert!(launcher_among(&[run("suspect-launcher.exe", 7), run("suspect-launcher.exe", 9)], 7, "suspect-launcher.exe"));
+        // Under the name of 3.0.0, the one before and the one a browser gives a second download of it.
+        let own = "victory-suspect-launcher.exe";
+        for other in [own, "suspect-launcher.exe", "victory-suspect-launcher (1).exe"] {
+            assert!(launcher_among(&[run(own, 7), run(other, 9)], 7, own), "{other}");
+        }
+        for other in ["explorer.exe", "suspect-classic.exe", "victory-suspect.exe", "launcher.exe"] {
+            assert!(!launcher_among(&[run(own, 7), run(other, 9)], 7, own), "{other}");
+        }
+        // A file the player renamed is still told from itself by its own name.
+        assert!(launcher_among(&[run("play.exe", 7), run("play.exe", 9)], 7, "play.exe") && !launcher_among(&[run("play.exe", 7)], 7, "play.exe"));
         assert!(!another_launcher(), "this test runs once");
     }
 
@@ -1325,6 +1360,49 @@ mod tests {
         for none in ["v1.0", "v1.0.2", "v2", "", "=", "=v1.0.2"] {
             assert!(named(&s.0, none).is_none(), "{none}");
         }
+    }
+
+    /// A version from before 3.0.0 stays installed with its engine under the name of then, beside one of now: each is
+    /// listed, planned, fixed for a benchmark and started by the program it has.
+    #[test]
+    fn a_version_is_listed_and_started_by_the_program_it_has() {
+        use crate::bench::{self, Plan, Variant};
+        let (s, mut cfg) = ready("engine-names");
+        let ([new, before], [zen5_new, zen5_before]) = (home::ENGINE_NAMES, home::ENGINE_ZEN5_NAMES);
+        let mut when = 100;
+        let mut put = |tag: &str, files: [&str; 2]| {
+            add_version(&s, tag, "x", when);
+            when += 100;
+            let dir = s.0.versions().join(tag);
+            std::fs::remove_file(dir.join(ENGINE_EXE)).unwrap();
+            files.iter().for_each(|name| std::fs::write(dir.join(name), format!("{tag} {name}")).unwrap());
+            dir
+        };
+        let (old, now) = (put("v1.0.1", [before, zen5_before]), put("v1.0.2", [new, zen5_new]));
+        // One with neither name is no version to play.
+        put("v1.0.3", ["suspect.exe", "suspect-znver5.exe"]);
+        let tags: Vec<String> = installed(&s.0).into_iter().map(|i| i.tag).collect();
+        assert_eq!(tags, ["v1.0.2", "v1.0.1", "v1.0.0-alpha.1"]);
+        let sha = |file: &Path| crate::update::sha256_file(file).unwrap();
+        for (tag, dir, exe, zen5) in [("v1.0.1", &old, before, zen5_before), ("v1.0.2", &now, new, zen5_new)] {
+            cfg.selected = tag.into();
+            let start = plan(&s.0, &cfg, &pc(Arch::Ampere), &Extra::default()).unwrap();
+            assert_eq!((start.tag.as_str(), start.root.as_path(), start.exe.as_path()), (tag, dir.as_path(), dir.join(exe).as_path()));
+            // The build for Zen 5 when it is asked for, else the one every processor runs.
+            assert_eq!((program(dir, Some("znver5")), program(dir, Some("x86-64-v3"))), (dir.join(zen5), dir.join(exe)), "{tag}");
+            // A benchmark run starts that very file or none.
+            let extra = Extra { exe_sha256: sha(&dir.join(exe)), ..Extra::default() };
+            assert_eq!(plan(&s.0, &cfg, &pc(Arch::Ampere), &extra).unwrap().exe_sha256, extra.exe_sha256, "{tag}");
+        }
+        let side = |engine: &str| Variant { name: engine.into(), engine: engine.into(), ..Variant::default() };
+        let mut p = bench::make(Plan { variants: vec![side("v1.0.1"), side("v1.0.2")], ..Plan::default() }, 1).unwrap();
+        assert!(bench::pin(&s.0, &cfg, &mut p).unwrap());
+        assert_eq!((p.variants[0].exe_sha256.clone(), p.variants[1].exe_sha256.clone()), (sha(&old.join(before)), sha(&now.join(new))));
+        // With both in one folder the one of now is the engine.
+        std::fs::write(old.join(new), "put beside it").unwrap();
+        cfg.selected = "v1.0.1".into();
+        assert_eq!(plan(&s.0, &cfg, &pc(Arch::Ampere), &Extra::default()).unwrap().exe, old.join(new));
+        assert_eq!(program(&old, Some("znver5")), old.join(zen5_before), "and its build for Zen 5 the one that is there");
     }
 
     /// No SUSPECT_PROMPTS: with it the engine never used the icons chosen in F10 (bindings.ini),

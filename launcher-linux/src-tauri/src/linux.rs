@@ -355,7 +355,7 @@ fn engines_below(root: u32) -> Vec<u32> {
     let tree: Vec<(u32, u32)> = all.iter().map(|p| (p.pid, p.ppid)).collect();
     let below = platform::descendants(&tree, root);
     let procs: Vec<(u32, Vec<String>)> = all.into_iter().filter(|p| below.contains(&p.pid)).map(|p| (p.pid, p.argv)).collect();
-    platform::prepare_pids(&procs, crate::home::ENGINE_EXE)
+    platform::prepare_pids(&procs)
 }
 
 fn signal(name: &str, pids: &[u32]) {
@@ -370,7 +370,7 @@ pub fn stop_prepare(child: &mut Child) {
     let pids = engines_below(child.id());
     let still = |pids: &[u32]| {
         let now: Vec<(u32, Vec<String>)> = scan().into_iter().filter(|p| pids.contains(&p.pid)).map(|p| (p.pid, p.argv)).collect();
-        platform::prepare_pids(&now, crate::home::ENGINE_EXE)
+        platform::prepare_pids(&now)
     };
     signal("TERM", &pids);
     let mut left = pids;
@@ -766,7 +766,7 @@ mod tests {
     fn stand_in_for_umu_run() {
         use std::os::unix::process::CommandExt;
         let Some(dir) = std::env::var_os(STAND_IN) else { return };
-        let mut engine = Command::new("sh").arg0(r"Z:\v\victory-suspect.exe").arg("prepare").current_dir(dir).process_group(0).spawn().unwrap();
+        let mut engine = Command::new("sh").arg0(r"Z:\v\suspect-classic.exe").arg("prepare").current_dir(dir).process_group(0).spawn().unwrap();
         let _ = engine.wait();
     }
 

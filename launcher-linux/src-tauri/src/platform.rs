@@ -484,8 +484,8 @@ pub fn program_name(argv0: &str) -> String {
 
 /// The engines making shaders among `procs` (pid, arguments), in a preparation or behind the game's loading
 /// screen: Proton's own programs name the engine in their arguments, the engine alone has it as its program.
-pub fn prepare_pids(procs: &[(u32, Vec<String>)], exe: &str) -> Vec<u32> {
-    let making = |argv: &[String]| argv.first().is_some_and(|a| program_name(a) == exe) && argv.get(1).is_some_and(|a| a == "prepare" || a == "run");
+pub fn prepare_pids(procs: &[(u32, Vec<String>)]) -> Vec<u32> {
+    let making = |argv: &[String]| argv.first().is_some_and(|a| crate::home::is_engine_name(&program_name(a))) && argv.get(1).is_some_and(|a| a == "prepare" || a == "run");
     procs.iter().filter(|(_, argv)| making(argv)).map(|(pid, _)| *pid).collect()
 }
 
@@ -1025,24 +1025,24 @@ mod tests {
     fn should_set_up_proton_for_the_engine() {
         let p = Path::new;
         let w = WineStart {
-            prefix: p("/home/a/.local/share/VIctorySuspect/proton"),
+            prefix: p("/home/a/.local/share/Suspect/proton"),
             proton: p("/home/a/.local/share/Steam/compatibilitytools.d/GE-Proton11-19-x86_64"),
-            install: p("/home/a/.local/share/VIctorySuspect/versions/v1.0.0"),
+            install: p("/home/a/.local/share/Suspect/versions/v1.0.0"),
             card: Some("NVIDIA GeForce RTX 5070 Ti"),
             folders: &[p("/home/a/x"), p("/mnt/games/game")],
         };
         let got: std::collections::BTreeMap<String, String> = wine_env(&w, &env_of(&[("WINEDLLOVERRIDES", "dxgi=n,b")])).into_iter().collect();
-        assert_eq!(got["WINEPREFIX"], "/home/a/.local/share/VIctorySuspect/proton");
+        assert_eq!(got["WINEPREFIX"], "/home/a/.local/share/Suspect/proton");
         assert_eq!(got["GAMEID"], "umu-default");
         assert_eq!(got["PROTONPATH"], "/home/a/.local/share/Steam/compatibilitytools.d/GE-Proton11-19-x86_64");
         assert_eq!(got["PROTON_ENABLE_NVAPI"], "1");
         assert_eq!(got["WINEDLLOVERRIDES"], "dxgi=n,b;d3dcompiler_47=n");
-        assert_eq!(got["STEAM_COMPAT_INSTALL_PATH"], "/home/a/.local/share/VIctorySuspect/versions/v1.0.0");
+        assert_eq!(got["STEAM_COMPAT_INSTALL_PATH"], "/home/a/.local/share/Suspect/versions/v1.0.0");
         assert_eq!(got["PRESSURE_VESSEL_FILESYSTEMS_RW"], "/mnt/games/game");
         assert_eq!(got["DXVK_FILTER_DEVICE_NAME"], "NVIDIA GeForce RTX 5070 Ti");
         assert_eq!(got["VKD3D_FILTER_DEVICE_NAME"], "NVIDIA GeForce RTX 5070 Ti");
         assert_eq!(got["PROTON_USE_XALIA"], "0");
-        assert_eq!(p(got["__GL_SHADER_DISK_CACHE_PATH"].as_str()), p("/home/a/.local/share/VIctorySuspect/proton/shadercache/nvidiav1"));
+        assert_eq!(p(got["__GL_SHADER_DISK_CACHE_PATH"].as_str()), p("/home/a/.local/share/Suspect/proton/shadercache/nvidiav1"));
         assert_eq!(got["__GL_SHADER_DISK_CACHE_APP_NAME"], "steamapp_shader_cache");
         assert_eq!(got["__GL_SHADER_DISK_CACHE_SIZE"], "10737418240");
         assert_eq!(got.len(), 13);
@@ -1240,7 +1240,7 @@ mod tests {
 
     #[test]
     fn should_read_a_command_line_as_proc_has_it() {
-        assert_eq!(command_words(b"Z:\\v\\victory-suspect.exe\0prepare\0"), [r"Z:\v\victory-suspect.exe", "prepare"]);
+        assert_eq!(command_words(b"Z:\\v\\suspect-classic.exe\0prepare\0"), [r"Z:\v\suspect-classic.exe", "prepare"]);
         assert_eq!(command_words(b"a\0\0b\0"), ["a", "", "b"]);
         assert!(command_words(b"").is_empty());
     }

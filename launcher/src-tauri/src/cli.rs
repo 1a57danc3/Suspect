@@ -41,7 +41,7 @@ struct Asked {
 /// `None`: no command, the window opens.
 fn parse(args: &[String]) -> Option<Result<Asked, String>> {
     let first = args.first()?;
-    let takes = ["--bench", "--bench-new", "--analyze", "--add-engine", "--add-nvidia"].contains(&first.as_str());
+    let takes = ["--bench", "--bench-new", "--analyze", "--add-engine", "--add-nvidia", "--add-native", "--engine"].contains(&first.as_str());
     if !takes && !["--gpu", "--play", "--prepare", "--plan", "--settings", "--report", "--get-engine", "--version"].contains(&first.as_str()) {
         return None;
     }
@@ -81,6 +81,17 @@ fn parse(args: &[String]) -> Option<Result<Asked, String>> {
         Ok(()) => Ok(a),
         Err(e) => Err(e),
     })
+}
+
+/// Whether these arguments are a start of the player's own, the window or `--play`: no other may give the data
+/// folder its new name (`home::start`). A command of a script, or the helper with administrator rights, only looks.
+pub fn normal(args: &[String]) -> bool {
+    use crate::tools::elevate::{LARGE_PAGES, PAGE_FILE};
+    match args.first().map(String::as_str) {
+        Some("--play") => true,
+        Some(LARGE_PAGES | PAGE_FILE) => false,
+        _ => parse(args).is_none(),
+    }
 }
 
 fn act(a: &Asked) -> Result<Value, String> {
@@ -130,7 +141,7 @@ fn act(a: &Asked) -> Result<Value, String> {
         }
         "add-engine" => {
             let i = crate::update::install_local(&home, Path::new(&a.value))?;
-            crate::nvfiles::share(&home, &home.versions().join(&i.tag));
+            crate::nvfiles::share(&home, &home.versions().join(&i.tag), crate::tools::arch());
             value_of(i)
         }
         "add-nvidia" => {
@@ -157,6 +168,21 @@ fn act(a: &Asked) -> Result<Value, String> {
                 })
                 .collect();
             Ok(json!({ "versions": each }))
+        }
+        // Darner's program for Suspect Native, from a file (`--label` says which release it is), and the engine of the next starts.
+        "add-native" => serde_json::to_value(crate::native::install(&home, Path::new(&a.value), &a.label)?).map_err(|e| e.to_string()),
+        "engine" => {
+            if ![crate::native::NATIVE, crate::native::CLASSIC].contains(&a.value.as_str()) {
+                return Err("--engine needs native or classic".into());
+            }
+            // (As the window's own command: not under a game that is open.)
+            if engine::busy() || !engine::running_game().is_empty() {
+                return Err("running".into());
+            }
+            let mut cfg = crate::home::Config::load(&home);
+            cfg.engine = a.value.clone();
+            cfg.save(&home)?;
+            serde_json::to_value(crate::native::engines(&home, &cfg, &crate::pc(true))).map_err(|e| e.to_string())
         }
         "get-engine" => value_of(tauri::async_runtime::block_on(crate::get_own_engine(&home, &|_, _| ()))?),
         "report" => crate::make_report(&home, a.dump).map(|(p, d)| json!({ "report": p, "dump": d.code() })),
@@ -231,6 +257,17 @@ mod tests {
     fn should_open_the_window_without_a_command() {
         assert_eq!(of(""), None);
         assert_eq!(of("something"), None);
+    }
+
+    #[test]
+    fn only_the_window_and_a_start_of_the_game_are_the_players_own_start() {
+        let normal = |line: &str| normal(&line.split(' ').filter(|w| !w.is_empty()).map(str::to_string).collect::<Vec<_>>());
+        for yes in ["", "something", "--play", "--play --safe", "--play --nope"] {
+            assert!(normal(yes), "{yes}");
+        }
+        for no in ["--gpu", "--plan", "--prepare", "--settings", "--report", "--version", "--get-engine", "--bench 12", "--bench", "--engine v2.4.0", "--add-engine x.zip", "--grant-large-pages S-1-5-21", "--fix-pagefile", "--fix-pagefile more"] {
+            assert!(!normal(no), "{no}");
+        }
     }
 
     #[test]

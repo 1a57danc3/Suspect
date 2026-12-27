@@ -9,7 +9,7 @@ same key: `launcher/src-tauri/engine-release.json` and `update-keys.txt`.
 
 `scripts/prepare-version.py` sets its version with the other programs.
 
-    victory-suspect-launcher --doctor
+    suspect-launcher --doctor
 
 says what a PC lacks for a start through Proton (`src-tauri/src/doctor.rs`). The
 command that installs the client, from the repository root:

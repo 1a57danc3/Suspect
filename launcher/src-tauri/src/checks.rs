@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! What is looked at before PLAY, from facts read on this PC alone. Only what cannot work stops a
-//! start: the game already runs, there is no NVIDIA card the engine can run on, no engine, or the
+//! start: the game already runs, there is no card the engine that is to start can run on (the Classic
+//! engine: one of NVIDIA's; Darner Native: any card that can do what it asks), no engine, or the
 //! game folder lacks a file the game cannot start without. The rest is said and the player decides.
 
 use crate::engine::Installed;
@@ -46,12 +47,22 @@ pub struct Facts<'a> {
     pub nvidia_missing: usize,
     /// The engine's value in NVIDIA's driver profile: there or not, None when it could not be read.
     pub driver_profile: Option<bool>,
-    /// The mod menu (`mods::before_play`): "on", it is in the engine; "blocked", another program has it; "": nothing
-    /// to say.
-    pub menu: &'static str,
 }
 
+/// The checks for a start with the Classic engine.
+#[cfg(test)]
 pub fn checks(f: &Facts) -> Vec<Check> {
+    checks_for(f, false)
+}
+
+/// The checks for a start with one engine: Darner Native (`native`) or the Classic one. Each is asked about its own
+/// card ([`Pc::card_for`]) and stopped by its own answer alone ([`Pc::verdict_for`]): a PC without an NVIDIA card is
+/// told so for the Classic engine, and nothing of the kind for Native.
+///
+/// The card's line for Native: "gpu" when it runs, else the reason as its code, with the card's name: `no_gpu`,
+/// `no_dx12`, `no_mesh_shaders`, `gpu_old`, `sm_old`, `driver_old` (`gpu::native_verdict`). For the Classic engine
+/// it is as before, "gpu", "no_nvidia" or "gpu_old"; `pc.features.classic` has its reason.
+pub fn checks_for(f: &Facts, native: bool) -> Vec<Check> {
     let mut out = Vec::new();
     let mut say = |code, level, value: String| out.push(Check { code, level, value, of: String::new() });
     let none = String::new;
@@ -60,10 +71,13 @@ pub fn checks(f: &Facts) -> Vec<Check> {
         "other" => say("other_running", "warn", none()),
         _ => {}
     }
-    match f.pc.features.verdict {
-        "ok" => say("gpu", "ok", f.pc.card.as_ref().map(|c| c.name.clone()).unwrap_or_default()),
-        "no_nvidia" => say("no_nvidia", "block", none()),
-        _ => say("gpu_old", "block", f.pc.card.as_ref().map(|c| c.name.clone()).unwrap_or_default()),
+    let card = f.pc.card_for(native);
+    let name = || card.map(|c| c.name.clone()).unwrap_or_default();
+    match f.pc.verdict_for(native) {
+        "ok" => say("gpu", "ok", name()),
+        why if native => say(why, "block", name()),
+        "no_nvidia" | "no_gpu" => say("no_nvidia", "block", none()),
+        _ => say("gpu_old", "block", name()),
     }
     let dir = Path::new(f.game_dir);
     if crate::home::game_folder_ok(dir) {
@@ -96,12 +110,6 @@ pub fn checks(f: &Facts) -> Vec<Check> {
     if let Some(set) = f.driver_profile {
         say("driver_profile", if set { "ok" } else { "warn" }, none());
     }
-    // Never more than a warning: the game starts without the menu.
-    match f.menu {
-        "on" => say("menu", "info", none()),
-        "blocked" => say("menu", "warn", none()),
-        _ => {}
-    }
     if let Some(gb) = f.free_disk_gb {
         say("disk", if gb >= LOW_DISK_GB { "ok" } else { "warn" }, gb.to_string());
     }
@@ -110,8 +118,20 @@ pub fn checks(f: &Facts) -> Vec<Check> {
     if f.pc.free_ram_mb > 0 && !short {
         say("ram", if f.pc.free_ram_mb < LOW_FREE_RAM_MB { "warn" } else { "ok" }, (f.pc.free_ram_mb / 1024).to_string());
     }
-    if let Some(c) = f.pc.card.as_ref().filter(|c| c.budget_mb > 0 && c.budget_mb * 100 < c.vram_mb * 75) {
+    if let Some(c) = card.filter(|c| c.budget_mb > 0 && c.budget_mb * 100 < c.vram_mb * 75) {
         say("vram_taken", "warn", c.budget_mb.to_string());
+    }
+    // What Darner Native says of its card itself and goes on with. Never more than a warning.
+    if let Some(c) = card.filter(|_| native && f.pc.features.native == "ok") {
+        // It copies what the processor writes to the card instead, which is slower (Darner, `render/card.rs`, `make`).
+        // (Before Windows 11 24H2 its Direct3D cannot say, and "no" there is not of the card's firmware.)
+        let build = f.pc.windows.split('.').next().and_then(|b| b.parse::<u32>().ok()).unwrap_or(0);
+        if !c.rebar && build >= crate::gpu::WINDOWS_24H2 {
+            say("no_rebar", "warn", c.name.clone());
+        }
+        if let Some((floor, false)) = crate::gpu::driver_floor(c) {
+            out.push(Check { code: "driver_old", level: "warn", value: c.driver.clone(), of: floor.into() });
+        }
     }
     // A processor that fails by itself looks like a fault of the game. Never more than a warning.
     if crate::gpu::old_microcode(f.pc) {
@@ -141,23 +161,53 @@ mod tests {
     fn should_stop_only_for_what_cannot_work() {
         let (good, none) = (pc(), Pc { features: features(None, None), ..Pc::default() });
         let engine = Installed { tag: "v1".into(), ..Installed::default() };
-        let base = Facts { pc: &good, running: "", game_dir: "", engine: Some(&engine), prepared: Some(false), free_disk_gb: Some(3), nvidia_missing: 10, driver_profile: None, menu: "on" };
+        let base = Facts { pc: &good, running: "", game_dir: "", engine: Some(&engine), prepared: Some(false), free_disk_gb: Some(3), nvidia_missing: 10, driver_profile: None };
         assert_eq!((level(&base, "folder"), level(&base, "gpu"), level(&base, "disk")), (Some("block"), Some("ok"), Some("warn")));
-        assert_eq!((level(&base, "will_prepare"), level(&base, "nvidia_files"), level(&base, "menu")), (Some("info"), Some("info"), Some("info")));
+        assert_eq!((level(&base, "will_prepare"), level(&base, "nvidia_files")), (Some("info"), Some("info")));
         assert_eq!(level(&Facts { running: "suspect", ..base }, "running"), Some("block"));
-        let base = Facts { pc: &none, running: "other", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu: "" };
+        let base = Facts { pc: &none, running: "other", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None };
         assert_eq!((level(&base, "no_nvidia"), level(&base, "no_engine"), level(&base, "other_running")), (Some("block"), Some("block"), Some("warn")));
     }
 
-    /// A menu that another program took is a warning, never a stop; one that is not there is not said to be on.
+    /// Each engine is asked about its own card. Simulated cards: no AMD or Intel one was read on a real PC.
     #[test]
-    fn should_warn_about_a_menu_that_was_taken_and_say_nothing_of_one_that_is_not_there() {
-        let p = pc();
-        for (menu, said) in [("on", Some("info")), ("blocked", Some("warn")), ("", None)] {
-            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu };
-            assert_eq!(level(&f, "menu"), said, "{menu}");
-            assert!(checks(&f).iter().all(|c| c.code != "menu" || c.level != "block"));
+    fn should_stop_native_only_for_what_native_lacks_and_classic_only_for_what_classic_lacks() {
+        use crate::gpu::{verdicts, AMD};
+        const CARD: [&str; 10] = ["gpu", "no_nvidia", "gpu_old", "no_gpu", "no_dx12", "no_mesh_shaders", "sm_old", "driver_old", "no_rebar", "vram_taken"];
+        let name = "AMD Radeon RX 7800 XT";
+        let amd = Card { name: name.into(), vendor: AMD, vram_mb: 16_384, budget_mb: 15_000, driver: "25.6.1".into(), driver_windows: "32.0.21013.1000".into(), feature_level_12: true, mesh_shaders: true, ray_tracing: 11, sm: 0x68, binding_tier: 3, tiled_tier: 3, enhanced_barriers: Some(true), rebar: true, ..Card::default() };
+        let on = |card: Option<Card>| Pc { features: verdicts(None, card.as_ref(), None), others: card.iter().cloned().collect(), native_card: card, free_ram_mb: 16_000, commit_free_mb: 20_000, windows: "26100.1".into(), ..Pc::default() };
+        fn facts(pc: &Pc) -> Facts<'_> {
+            Facts { pc, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None }
         }
+        let said = |p: &Pc, native: bool| checks_for(&facts(p), native).into_iter().filter(|c| CARD.contains(&c.code)).map(|c| (c.code, c.level, c.value, c.of)).collect::<Vec<_>>();
+        let line = |code, level, value: &str, of: &str| (code, level, value.to_string(), of.to_string());
+
+        // A PC with an AMD card alone: Native starts, the Classic engine says what it is for.
+        let p = on(Some(amd.clone()));
+        assert_eq!(said(&p, true), [line("gpu", "ok", name, "")]);
+        assert_eq!(said(&p, false), [line("no_nvidia", "block", "", "")]);
+        assert_eq!(checks(&facts(&p)), checks_for(&facts(&p), false));
+
+        // What Native goes on without is said and stops nothing: Resizable BAR, a driver older than the one known, a card others hold.
+        let p = on(Some(Card { rebar: false, driver: "25.5.1".into(), driver_windows: "32.0.21013.999".into(), budget_mb: 5000, ..amd.clone() }));
+        assert_eq!(said(&p, true), [line("gpu", "ok", name, ""), line("vram_taken", "warn", "5000", ""), line("no_rebar", "warn", name, ""), line("driver_old", "warn", "25.5.1", "25.6.1 (32.0.21013.1000)")]);
+        assert_eq!(said(&p, false), [line("no_nvidia", "block", "", "")], "none of it is the Classic engine's to say");
+
+        // What Native cannot do without is its reason, by name.
+        for (lacking, why) in [(Card { mesh_shaders: false, ..amd.clone() }, "no_mesh_shaders"), (Card { feature_level_12: false, ..amd.clone() }, "no_dx12"), (Card { binding_tier: 2, ..amd.clone() }, "gpu_old"), (Card { sm: 0x65, ..amd.clone() }, "sm_old"), (Card { enhanced_barriers: Some(false), rebar: false, ..amd.clone() }, "driver_old")] {
+            assert_eq!(said(&on(Some(lacking)), true), [line(why, "block", name, "")], "{why}");
+        }
+        assert_eq!((said(&on(None), true), said(&on(None), false)), (vec![line("no_gpu", "block", "", "")], vec![line("no_nvidia", "block", "", "")]));
+
+        // An NVIDIA card both run on: one line each, and what stops Native does not stop the Classic engine.
+        let rtx = Card { name: "RTX".into(), vendor: NVIDIA, arch: Arch::Ampere, vram_mb: 8018, budget_mb: 7250, ..amd.clone() };
+        let both = |card: &Card| Pc { features: features(Some(card), Some(true)), card: Some(card.clone()), native_card: Some(card.clone()), ..Pc::default() };
+        assert_eq!((said(&both(&rtx), true), said(&both(&rtx), false)), (vec![line("gpu", "ok", "RTX", "")], vec![line("gpu", "ok", "RTX", "")]));
+        let old_windows = Card { enhanced_barriers: Some(false), ..rtx.clone() };
+        assert_eq!((said(&both(&old_windows), true), said(&both(&old_windows), false)), (vec![line("driver_old", "block", "RTX", "")], vec![line("gpu", "ok", "RTX", "")]));
+        let gtx10 = Card { arch: Arch::Older, mesh_shaders: false, ..rtx };
+        assert_eq!((said(&both(&gtx10), true), said(&both(&gtx10), false)), (vec![line("no_mesh_shaders", "block", "RTX", "")], vec![line("gpu_old", "block", "RTX", "")]));
     }
 
     #[test]
@@ -167,7 +217,7 @@ mod tests {
         std::fs::write(dir.join(crate::home::GAME_EXE), "x").unwrap();
         let (p, at) = (pc(), dir.display().to_string());
         let look = || {
-            let f = Facts { pc: &p, running: "", game_dir: &at, engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu: "" };
+            let f = Facts { pc: &p, running: "", game_dir: &at, engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None };
             checks(&f).into_iter().find(|c| c.code == "game_files")
         };
         let all = look().unwrap();
@@ -185,7 +235,7 @@ mod tests {
     fn should_warn_about_the_driver_profile_only_when_it_is_known_to_be_missing() {
         let p = pc();
         for (known, said) in [(None, None), (Some(true), Some("ok")), (Some(false), Some("warn"))] {
-            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: known, menu: "" };
+            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: known };
             assert_eq!(level(&f, "driver_profile"), said);
         }
     }
@@ -195,7 +245,7 @@ mod tests {
         let mut p = pc();
         p.card.as_mut().unwrap().budget_mb = 5000;
         p.free_ram_mb = 2000;
-        let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu: "" };
+        let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: Some(false), free_disk_gb: None, nvidia_missing: 0, driver_profile: None };
         assert_eq!((level(&f, "vram_taken"), level(&f, "ram")), (Some("warn"), Some("warn")));
     }
 
@@ -203,7 +253,7 @@ mod tests {
     fn should_warn_about_an_intel_processor_that_needs_its_bios_update_and_stop_nothing() {
         let said = |cpu: &str, microcode: u32| {
             let p = Pc { cpu: cpu.into(), microcode, ..pc() };
-            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu: "" };
+            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None };
             checks(&f).into_iter().find(|c| c.code == "microcode").map(|c| (c.level, c.value, c.of))
         };
         let core = "Intel(R) Core(TM) i7-14700K";
@@ -219,7 +269,7 @@ mod tests {
     fn should_warn_when_ram_and_page_file_have_less_left_than_the_game_takes() {
         let said = |free_ram_mb: u64, commit_free_mb: u64| {
             let p = Pc { free_ram_mb, commit_free_mb, ..pc() };
-            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None, menu: "" };
+            let f = Facts { pc: &p, running: "", game_dir: "", engine: None, prepared: None, free_disk_gb: None, nvidia_missing: 0, driver_profile: None };
             checks(&f).into_iter().filter(|c| ["ram", "commit"].contains(&c.code)).map(|c| (c.code, c.level, c.value, c.of)).collect::<Vec<_>>()
         };
         let line = |code, level, value: &str, of: &str| vec![(code, level, value.to_string(), of.to_string())];

@@ -130,7 +130,7 @@ fn sentence(c: &Check) -> Option<String> {
         ("proton", _) => "this GE-Proton is older than 11-16: the game may not start",
         ("proton_withdrawn", _) => "GE-Proton 11-18 was withdrawn by its author: choose another one",
         ("cabextract", _) => "cabextract is not installed: it unpacks Microsoft's shader compiler, once",
-        ("data_folder", _) => "the launcher cannot write in its data folder (~/.local/share/VIctorySuspect)",
+        ("data_folder", _) => "the launcher cannot write in its data folder (~/.local/share/Suspect, or VIctorySuspect from before 3.0.0)",
         ("driver_off", _) => "NVIDIA's own driver is not loaded: install it as your distribution says and restart the PC",
         ("driver_restart", _) => "NVIDIA's driver does not answer: after an update of the driver the PC has to be restarted",
         ("no_vulkan", _) => "Vulkan does not list the NVIDIA card: a part of the driver is missing",

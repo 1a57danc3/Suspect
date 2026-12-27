@@ -1,25 +1,41 @@
-![VIctory Suspect · Player guide](media/play.svg)
+![Suspect · Player guide](media/play.svg)
 
 [Home](../README.md)  ·  [Guides](README.md)  ·  [Releases](https://github.com/DKSus17/Suspect/releases)
 
 # Graphics and display compatibility
 
-[Español](GUIA.md#gráficos) · [Cards](#graphics-cards) · [FSR](#fsr-providers) · [Sharpening](#sharpening) · [Displays](#displays) · [Linux](#linux)
+[Español](GUIA.md#gráficos) · [Engines](#the-two-engines) · [Cards](#graphics-cards) · [FSR](#fsr-providers) · [Sharpening](#sharpening) · [Displays](#displays) · [Linux](#linux)
 
-VIctory Suspect 2.4.0 needs 64-bit Windows 10 or 11, a CPU with AVX2 (x86-64-v3), an NVIDIA GTX 16, RTX 20 or newer, and about 10 GB free for the cache.
+Suspect 3.0.0 has two engines, and each one asks its own things of the PC. Suspect Native is a modified version of another free project (GPL-3.0-or-later), named in [the credits](../README.md#license-and-notices). Suspect Classic is the engine of the versions before 3.0.0. You do not have to look your card up: the launcher asks it, and says for each engine whether it can run and, if not, why.
+
+## The two engines
+
+| | Suspect Classic | Suspect Native |
+| --- | --- | --- |
+| **PC** | 64-bit Windows 10 or 11, and a CPU with AVX2 (x86-64-v3) | 64-bit Windows. We have tried it on Windows 11 only |
+| **Graphics card** | NVIDIA GTX 16, RTX 20 or newer | NVIDIA, AMD or Intel, with Direct3D 12 feature level 12_0, Shader Model 6.6, resource binding tier 3, tiled resources tier 2, mesh shaders and enhanced barriers (a recent driver) |
+| **Ray tracing** | Off, lite or full | Optional. It needs DXR 1.1 |
+| **Upscaling and frame generation** | By card: see [Graphics cards](#graphics-cards) | On NVIDIA RTX cards: DLSS Super Resolution, DLAA, Ray Reconstruction and Reflex, and DLSS frame generation on RTX 40 and 50. Not tied to a brand: FSR upscaling and FSR frame generation (experimental). XeSS is not in Native |
+| **Disk** | About 10 GB free for the cache | Room for its own caches |
+
+Suspect Native does not require Resizable BAR: without it you get a warning only. It has code for NVIDIA, AMD and Intel cards. We have no RTX 40 or 50, so nobody has seen DLSS frame generation in Native.
+
+Suspect Native has its own menu inside the game, on **F1**. From here on, this page is about Suspect Classic.
 
 ## Graphics cards
+
+What each NVIDIA card gets in Suspect Classic:
 
 | Card | Upscaling | Ray Reconstruction | Frame generation | DLSS 5 (experimental) |
 | --- | --- | --- | --- | --- |
 | **RTX 50** | DLSS | Yes | NVIDIA | NVIDIA's model comes with the engine |
-| **RTX 40** | DLSS | Yes | NVIDIA | Needs the openNR build, not included |
-| **RTX 20 and 30** | DLSS | Yes | The engine's own (MVFG) | Needs the openNR build, not included |
+| **RTX 40** | DLSS | Yes | NVIDIA | With the openNR build, which the launcher prepares |
+| **RTX 20 and 30** | DLSS | Yes | The engine's own (MVFG) | With the openNR build, which the launcher prepares |
 | **GTX 16** | FSR | No | No documented mode | No |
 
-- NVIDIA's files for DLSS, Ray Reconstruction, Frame Generation, Reflex and Streamline come with the engine since 2.2.1. [What DLSS 5 needs](INSTALLATION.md#dlss-and-dlss-5).
-- We test on an RTX 3070 with 8 GB. We have no RTX 50, so we have not seen DLSS 5 run there. Multi Frame Generation at 3× or more is also untested by us.
-- openNR needs the NVIDIA driver 610.88 or newer.
+- NVIDIA's files for DLSS, Ray Reconstruction, Frame Generation, Reflex and Streamline come with the engine since 2.2.1. In a new installation with an RTX card, Ray Reconstruction is on from the start. [What DLSS 5 needs](INSTALLATION.md#dlss-and-dlss-5).
+- We test on an RTX 3070 with 8 GB. We have no RTX 50, so we have not seen DLSS 5 run there. We have not tried DLSS 5 in the game with the openNR build in this version either. Multi Frame Generation at 3× or more is also untested by us.
+- openNR needs the NVIDIA driver 610.88 or newer. DLSS 5 pauses there while an external MFG Unlocker generates frames.
 - **Beer RR** is available on RTX cards. It sets aside up to 384 MB when card memory is short. On 6 GB cards it stays off by itself: one player runs it on an RTX 3060 with 6 GB after adding a variable by hand.
 - XeSS is Intel's. Use **F10** to see which upscalers you can choose.
 
@@ -49,7 +65,7 @@ Software tests cover resolutions and HUD positions up to 64:9. Physical displays
 
 ## Linux
 
-The [Linux launcher](../launcher/linux/README.md) runs the same Windows engine through Proton and needs the same NVIDIA GPU as on Windows. Linux support is experimental: releases are tested on Windows only, and nobody had played 2.4.0 on Linux when it was published. The Linux launcher has no NVIDIA driver profile. Its guide lists [its limits and what is untested under Proton](../launcher/linux/README.md#limitations).
+The [Linux launcher](../launcher/linux/README.md) runs the Windows engine of Suspect Classic through Proton and needs the same NVIDIA GPU as on Windows. It does not start Suspect Native. Linux support is experimental: releases are tested on Windows only, and nobody has played 3.0.0 on Linux yet. The Linux launcher has no NVIDIA driver profile. Its guide lists [its limits and what is untested under Proton](../launcher/linux/README.md#limitations).
 
 ---
 

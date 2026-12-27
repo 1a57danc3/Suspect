@@ -48,10 +48,10 @@ def prepare(target):
         if name.endswith("package-lock.json"):
             data["packages"][""]["version"] = target
         new = original.replace(f'"version": "{now}"', f'"version": "{target}"', 2 if "package-lock" in name else 1)
-        # The window's title shows it as well, with the stage as a word. The Linux one has no number.
+        # A window's title that shows it follows, with the stage as a word. Since 3.0.0 neither launcher's has a number.
         for window in data.get("app", {}).get("windows", []):
             title = window["title"]
-            window["title"] = re.sub(r"(?<= Edition )\d.*", shown, title)
+            window["title"] = re.sub(r"(?<=Suspect )\d.*", shown, title)
             new = new.replace(json.dumps(title), json.dumps(window["title"]))
         check(json.loads(new) == data, f"Unexpected layout in {name}")
         changes[path] = new

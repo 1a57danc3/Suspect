@@ -10,6 +10,11 @@ use std::collections::BTreeMap;
 
 pub const MOST: usize = 300;
 
+/// The menu that launchers up to 2.4.0 put into an engine, as a session with it is noted, and one with its loader in
+/// place whose menu was not there.
+pub const MENU: &str = "SUSPECT Menu";
+pub const NO_MENU: &str = "VISE (menu missing)";
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct Session {
@@ -50,7 +55,7 @@ pub fn load(home: &Home) -> Vec<Session> {
 /// An earlier launcher noted a session with the name of the menu it had ("<name> + 2").
 fn menu_of_then(mods: &mut String) {
     let name = mods.split(" + ").next().unwrap_or_default();
-    if ![crate::mods::MENU, crate::mods::NO_MENU].contains(&name) && name.parse::<u32>().is_err() {
+    if ![MENU, NO_MENU].contains(&name) && name.parse::<u32>().is_err() {
         mods.replace_range(..name.len(), "Mod menu");
     }
 }

@@ -6,8 +6,9 @@
 //!   Streamline initializes when present (picking Streamline automatically if external proxy +
 //!   Streamline files exist on RTX 30/20-series GPUs via `fg_choice`).
 //! - Built-in `mods\` loader: loads every `.dll` / `.asi` in `SUSPECT_MODS_DIR` (the launcher's folder),
-//!   `<suspect-root>\mods`, `<exe-dir>\mods`, and `%LOCALAPPDATA%\VIctorySuspect\mods` (deduplicated
-//!   by filename). Set `SUSPECT_NO_MODS=1` to disable.
+//!   `<suspect-root>\mods`, `<exe-dir>\mods`, `%LOCALAPPDATA%\Suspect\mods` and
+//!   `%LOCALAPPDATA%\VIctorySuspect\mods` (`suspect_core::config::homes`; deduplicated by filename).
+//!   Set `SUSPECT_NO_MODS=1` to disable.
 //!   Non-proxy `.dll` and `.asi` plugins load after the title image is ready. When a delegated plugin
 //!   host (ViceHook, or the one `SUSPECT_PLUGIN_HOST=<dll>` names) is in a mods folder and loads
 //!   successfully, it owns neighboring `.asi` plugins; if the host fails to load, suspect still tries
@@ -192,6 +193,16 @@ fn winmm_beside_exe() -> Option<PathBuf> {
     std::env::current_exe().ok().and_then(|exe| exe.parent().map(|dir| dir.join("winmm.dll")))
 }
 
+/// Suspect's own folders, today's name first (`suspect_core::config::homes`); none, said once, when they cannot be
+/// told.
+fn homes() -> Vec<PathBuf> {
+    static SAID: std::sync::Once = std::sync::Once::new();
+    suspect_core::config::homes(|key| std::env::var_os(key)).unwrap_or_else(|error| {
+        SAID.call_once(|| tracing::warn!("no mods are looked for in Suspect's own folder: {error:#}"));
+        Vec::new()
+    })
+}
+
 /// Where an external MFG Unlocker DLL (`winmm.dll` or `MFGUnlocker.dll`) is
 /// looked for, in order: `SUSPECT_MFG_UNLOCKER_DLL` alone when set, else the
 /// `mfg` folders, falling back to a `winmm.dll` proxy beside `victory-suspect.exe`.
@@ -211,10 +222,7 @@ fn mfg_candidates() -> Vec<PathBuf> {
             }
         }
     }
-    if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        dirs.push(local.join("VIctorySuspect").join("mfg"));
-        dirs.push(local.join("VIctorySuspect").join("mfg-unlocker"));
-    }
+    dirs.extend(homes().iter().flat_map(|home| [home.join("mfg"), home.join("mfg-unlocker")]));
     let mut candidates: Vec<PathBuf> = dirs
         .into_iter()
         .flat_map(|dir| [dir.join("winmm.dll"), dir.join("MFGUnlocker.dll")])
@@ -286,7 +294,7 @@ fn fg_warning(missing: Missing, streamline: Option<&suspect_hle::slfg::MissingFi
             "MFG Unlocker: its winmm.dll was not found (looked for: {}), so it is not loaded",
             folders(proxy)
         ));
-        lines.push("put it in the mfg folder beside victory-suspect.exe, or set SUSPECT_MFG_UNLOCKER_DLL to the file".to_owned());
+        lines.push("put it in the mfg folder beside suspect-classic.exe, or set SUSPECT_MFG_UNLOCKER_DLL to the file".to_owned());
     }
     if matches!(missing, Missing::Streamline | Missing::Both) {
         let nowhere: &[PathBuf] = &[];
@@ -298,7 +306,7 @@ fn fg_warning(missing: Missing, streamline: Option<&suspect_hle::slfg::MissingFi
         ));
         lines.push(
             "put sl.interposer.dll, sl.common.dll, sl.dlss_g.dll, sl.reflex.dll and sl.pcl.dll in the streamline \
-             folder beside victory-suspect.exe, or set SUSPECT_STREAMLINE_DIR to their folder"
+             folder beside suspect-classic.exe, or set SUSPECT_STREAMLINE_DIR to their folder"
                 .to_owned(),
         );
     }
@@ -394,7 +402,7 @@ fn load_mfg() -> bool {
         }
         tracing::info!(
             path = %proxy.display(),
-            "MFG Unlocker active via winmm.dll proxy already loaded beside victory-suspect.exe (Backspace opens its menu)"
+            "MFG Unlocker active via winmm.dll proxy already loaded beside suspect-classic.exe (Backspace opens its menu)"
         );
         eprintln!("MFG Unlocker active ({}). Backspace opens its menu.", proxy.display());
         warn_ampere_external_unlocker_dlss();
@@ -702,14 +710,14 @@ fn plan_installed_mods() -> ModPlan {
     plan_mods(mod_folders(
         folder("SUSPECT_MODS_DIR"),
         exe.as_deref().and_then(Path::parent),
-        folder("LOCALAPPDATA"),
+        &homes(),
         configured_plugin_host().as_deref(),
     ))
 }
 
 /// The mods of each folder, in search order. `host` is the plugin host also looked for beside the
 /// program, when the user named one.
-fn mod_folders(asked: Option<PathBuf>, bin_dir: Option<&Path>, local: Option<PathBuf>, host: Option<&str>) -> Vec<Vec<PathBuf>> {
+fn mod_folders(asked: Option<PathBuf>, bin_dir: Option<&Path>, homes: &[PathBuf], host: Option<&str>) -> Vec<Vec<PathBuf>> {
     let mut folders: Vec<Vec<PathBuf>> = asked.and_then(read_dir_mods).into_iter().collect();
     if let Some(bin_dir) = bin_dir {
         if let Some(root) = bin_dir.parent()
@@ -731,9 +739,7 @@ fn mod_folders(asked: Option<PathBuf>, bin_dir: Option<&Path>, local: Option<Pat
             }
         }
     }
-    if let Some(files) = local.and_then(|local| read_dir_mods(local.join("VIctorySuspect").join("mods"))) {
-        folders.push(files);
-    }
+    folders.extend(homes.iter().filter_map(|home| read_dir_mods(home.join("mods"))));
     folders
 }
 
@@ -747,7 +753,7 @@ pub(crate) fn lock_reader() -> Option<String> {
     let folder = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let exe = std::env::current_exe().ok();
     let bin_dir = exe.as_deref().and_then(Path::parent);
-    let mut folders = mod_folders(folder("SUSPECT_MODS_DIR"), bin_dir, folder("LOCALAPPDATA"), None);
+    let mut folders = mod_folders(folder("SUSPECT_MODS_DIR"), bin_dir, &homes(), None);
     folders.extend(bin_dir.and_then(|dir| read_dir_mods(dir.join("plugins"))));
     find_lock_reader(folders.iter().flatten())
 }
@@ -865,8 +871,8 @@ fn load_winmm(host_name: Option<&str>, skip_adjacent: bool) {
     } else if skip_adjacent {
         tracing::warn!("a non-system winmm.dll was already loaded when the adjacent MFG Unlocker candidate was declined");
     } else if is_system && beside.is_some() {
-        tracing::warn!("a winmm.dll beside victory-suspect.exe exists, but Windows' own is the one loaded");
-        println!("mods           winmm.dll beside victory-suspect.exe NOT in use: Windows' own was loaded first");
+        tracing::warn!("a winmm.dll beside suspect-classic.exe exists, but Windows' own is the one loaded");
+        println!("mods           winmm.dll beside suspect-classic.exe NOT in use: Windows' own was loaded first");
     }
 }
 
@@ -1080,7 +1086,7 @@ mod mods_folder_tests {
             let _ = std::fs::remove_dir_all(&dir);
             let install = Self(dir);
             install.put(&[
-                "v/victory-suspect.exe",
+                "v/suspect-classic.exe",
                 "v/xinput1_4.dll",
                 "v/vise_core.dll",
                 "v/ViceHook.dll",
@@ -1102,7 +1108,7 @@ mod mods_folder_tests {
             let plan = plan_mods(mod_folders(
                 asked.map(|dir| self.0.join(dir)),
                 Some(&self.0.join("v")),
-                Some(self.0.join("local")),
+                &["Suspect", "VIctorySuspect"].map(|name| self.0.join("local").join(name)),
                 host,
             ));
             assert!(plan.skipped.is_empty(), "{:?}", plan.skipped);
@@ -1138,6 +1144,10 @@ mod mods_folder_tests {
             pc.at(&["mods/SHARED.dll", "mods/b.dll", "v/mods/c.dll", "local/VIctorySuspect/mods/d.dll"])
         );
         assert_eq!(pc.loaded(Some("nowhere"), None), pc.loaded(None, None), "a folder that is not there");
+        // Suspect's folder under today's name comes before the one it had, which is still read.
+        pc.put(&["local/Suspect/mods/D.dll", "local/Suspect/mods/e.dll"]);
+        assert_eq!(pc.loaded(None, None)[3..], pc.at(&["local/Suspect/mods/D.dll", "local/Suspect/mods/e.dll"]));
+        std::fs::remove_dir_all(pc.0.join("local").join("Suspect")).unwrap();
         // The launcher's folder is the last one too: nothing loads twice.
         assert_eq!(
             pc.loaded(Some("local/VIctorySuspect/mods"), None),
@@ -1162,7 +1172,7 @@ mod mods_folder_tests {
         let pc = Install::new("menu");
         pc.put(&["asked/menu.asi", "asked/ViceHook.dll", "asked/trainer.asi"]);
         assert_eq!(pc.loaded(Some("asked"), None), pc.at(&["asked/ViceHook.dll"]));
-        let plan = plan_mods(mod_folders(Some(pc.0.join("asked")), Some(&pc.0.join("v")), None, None));
+        let plan = plan_mods(mod_folders(Some(pc.0.join("asked")), Some(&pc.0.join("v")), &[], None));
         let mut tried = Vec::new();
         plan.late.load_with(|path| {
             tried.push(path.to_owned());
@@ -1332,7 +1342,7 @@ mod fg_choice_tests {
         let dir = std::env::temp_dir().join(format!("suspect-bin-ph-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        for f in ["SDL3.dll", "PluginHost.dll", "SampleMod.asi", "._foo.dll", "._foo.asi", "victory-suspect.exe"] {
+        for f in ["SDL3.dll", "PluginHost.dll", "SampleMod.asi", "._foo.dll", "._foo.asi", "suspect-classic.exe"] {
             std::fs::write(dir.join(f), b"x").unwrap();
         }
         let mut got = bin_plugin_host_files(&dir, "pluginhost.dll").expect("should detect beside-exe plugin host");

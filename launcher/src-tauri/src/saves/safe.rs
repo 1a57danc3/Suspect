@@ -13,6 +13,12 @@ pub fn hold(p: &Places) -> Result<Held, String> {
     hold_for(p, Duration::from_secs(10))
 }
 
+/// The same without waiting, for as long as a game of ours is open (`engine::play`): a launcher before 3.0.0 that
+/// shares the folder does not know that game by its name, and finds the saved games busy by this.
+pub fn hold_now(p: &Places) -> Option<Held> {
+    hold_for(p, Duration::ZERO).ok()
+}
+
 pub(super) fn hold_for(p: &Places, most: Duration) -> Result<Held, String> {
     use std::os::windows::fs::OpenOptionsExt;
     let file = p.library.with_file_name("saves.lock");

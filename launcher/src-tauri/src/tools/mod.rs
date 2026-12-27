@@ -169,7 +169,8 @@ pub async fn mfg_state() -> Answer<mfg::State> {
     look(|home| Ok(mfg::state(home, &Config::load(home), arch()))).await
 }
 
-fn arch() -> crate::gpu::Arch {
+/// Of NVIDIA's card, which is the one Classic uses.
+pub(crate) fn arch() -> crate::gpu::Arch {
     pc(false).card.map(|c| c.arch).unwrap_or_default()
 }
 
@@ -181,7 +182,7 @@ pub async fn mfg_install(path: String) -> Answer<mfg::Done> {
         let later = later(home, &cfg);
         // The earlier choices first: without a settings file there would be nothing to set.
         if later {
-            carry::settle(home, &cfg)?;
+            carry::settle(home, &cfg, arch())?;
         }
         mfg::install(home, &mut cfg, path_in(&path).ok_or("mfg_missing")?, later)
     })
@@ -214,7 +215,7 @@ mod tests {
         }
         let with = |tag: &str, options: &[(&str, &str)]| Config { selected: tag.into(), options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Config::default() };
         let (old, new) = (with("v1.2.0", &[]), with("v2.0.0", &[]));
-        carry::settle(&s.0, &new).unwrap();
+        carry::settle(&s.0, &new, Default::default()).unwrap();
         settings::change(&s.0, &[settings::Change { id: "graphics.fg_multiplier".into(), value: Some("2x".into()) }]).unwrap();
         assert!(generates(&s.0, &new) && !generates(&s.0, &old));
         assert!(generates(&s.0, &with("v1.2.0", &[("frame_generation", "2x")])));

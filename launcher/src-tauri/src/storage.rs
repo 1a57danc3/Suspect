@@ -2,7 +2,7 @@
 //! The Storage page: where the game keeps its caches, saved games and settings, how much each
 //! takes, and the few safe things the player can do with them.
 //!
-//! Places (all below `%LOCALAPPDATA%\VIctorySuspect`, this edition's own):
+//! Places (all below `%LOCALAPPDATA%\Suspect`, this edition's own; `VIctorySuspect` before 3.0.0):
 //! - `suspect-cache` (`SUSPECT_CACHE_DIR`): the translated shaders, the pipelines and their list, the
 //!   decoded DirectStorage store (`dstorage`) and the launcher's "prepared" marks; the engines after
 //!   2.0.0-beta have theirs in `suspect-cache-2`;
@@ -191,10 +191,10 @@ fn empty(dir: &Path) -> u64 {
     freed
 }
 
-/// `VIctory Suspect Saves 2026-12-08 21-30-05.zip`, or with `prefix` ("before restore").
+/// `Suspect Saves 2026-12-08 21-30-05.zip`, or with `prefix` ("before restore").
 pub fn backup_name(prefix: &str, now: std::time::SystemTime) -> String {
     let (y, mo, d, h, mi, s) = civil(seconds(now) as i64 + local_offset_s());
-    let head = if prefix.is_empty() { "VIctory Suspect Saves".to_string() } else { format!("VIctory Suspect Saves ({prefix})") };
+    let head = if prefix.is_empty() { "Suspect Saves".to_string() } else { format!("Suspect Saves ({prefix})") };
     format!("{head} {y:04}-{mo:02}-{d:02} {h:02}-{mi:02}-{s:02}.zip")
 }
 
@@ -381,7 +381,13 @@ pub fn documents() -> Option<PathBuf> {
 }
 
 pub fn default_backups() -> Option<PathBuf> {
-    documents().map(|d| d.join("VIctory Suspect Backups"))
+    documents().map(|d| backups_in(&d))
+}
+
+/// The folder of before 3.0.0 while the player has it, with the backups made until then; else the one of now.
+fn backups_in(documents: &Path) -> PathBuf {
+    let before = documents.join("VIctory Suspect Backups");
+    if before.is_dir() { before } else { documents.join("Suspect Backups") }
 }
 
 #[cfg(test)]
@@ -398,6 +404,16 @@ mod tests {
     fn put(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn the_backups_stay_in_the_folder_the_player_has_them_in() {
+        let documents = scratch("backups-folder");
+        assert_eq!(backups_in(&documents), documents.join("Suspect Backups"));
+        assert!(std::fs::read_dir(&documents).unwrap().next().is_none(), "asking makes no folder");
+        put(&documents.join("VIctory Suspect Backups").join("2026-11-02.zip"), "a backup of before 3.0.0");
+        assert_eq!(backups_in(&documents), documents.join("VIctory Suspect Backups"));
+        let _ = std::fs::remove_dir_all(&documents);
     }
 
     fn game(private: &Path, story: &str) {
@@ -439,11 +455,11 @@ mod tests {
     fn should_name_backups_by_the_date() {
         let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_796_752_945);
         let n = backup_name("", t);
-        assert!(n.starts_with("VIctory Suspect Saves 2026-12-0"), "{n}");
+        assert!(n.starts_with("Suspect Saves 2026-12-0"), "{n}");
         assert!(n.ends_with(".zip"));
         assert_eq!(civil(0), (1970, 1, 1, 0, 0, 0));
         assert_eq!(civil(951_782_400), (2000, 2, 29, 0, 0, 0));
-        assert!(backup_name("before restore", t).starts_with("VIctory Suspect Saves (before restore) "));
+        assert!(backup_name("before restore", t).starts_with("Suspect Saves (before restore) "));
     }
 
     /// `v3.new` is a save the engine has not finished, and takes away by itself. A folder the game names so in its own

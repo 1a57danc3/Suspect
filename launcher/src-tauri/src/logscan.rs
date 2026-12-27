@@ -107,7 +107,7 @@ fn streamline_error(line: &str, level: Option<&str>) -> bool {
 }
 
 /// The line without terminal colour codes (`ESC [ ... m`).
-fn plain(line: &str) -> std::borrow::Cow<'_, str> {
+pub(crate) fn plain(line: &str) -> std::borrow::Cow<'_, str> {
     if !line.contains('\x1b') {
         return line.into();
     }

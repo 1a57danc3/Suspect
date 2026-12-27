@@ -16,7 +16,7 @@
     </g>
   </g>
   <g transform="translate(22 18) scale(1.16)" stroke="#baff36" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h10a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h10"/></g>
-  <text x="66" y="40" font-weight="800" font-size="22" font-style="italic" fill="white">VICTORY <tspan fill="#baff36">SUSPECT</tspan></text>
-  <path d="M303 19v26" stroke="#54615b"/>
-  <text x="330" y="39" font-size="19" letter-spacing="2" font-weight="600" fill="#e1e9ed">TESTING ROADMAP</text>
+  <text x="66" y="40" font-weight="800" font-size="22" font-style="italic" fill="white"><tspan fill="#baff36">SUSPECT</tspan></text>
+  <path d="M200 19v26" stroke="#54615b"/>
+  <text x="227" y="39" font-size="19" letter-spacing="2" font-weight="600" fill="#e1e9ed">TESTING ROADMAP</text>
 </svg>
