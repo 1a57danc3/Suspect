@@ -137,11 +137,7 @@ Nobody has tried 3.0.0 on Linux yet.
 
 These are the features of Suspect Classic and of the launcher. Suspect Native has its own menu inside the game, on **F1**, and the launcher's pages of options, controls and benchmarks say that they are Classic's while Native is in use. The **Mods** page is for both.
 
-<<<<<<< HEAD
 | [![First page of the 3.0.0 launcher: the engine, Native or Classic, the graphics card and the Play button](docs/media/v3.0.0/play.webp)](docs/media/v3.0.0/play.webp) | [![Graphics page of the 3.0.0 launcher: picture mode, textures, ray tracing and view distance](docs/media/v3.0.0/graphics.webp)](docs/media/v3.0.0/graphics.webp) |
-=======
-| [![Graphics page of the 2.2.1 launcher: picture mode, textures, ray tracing and view distance](docs/media/v2.2.1/graphics.webp)](docs/media/v2.2.1/graphics.webp) | [![NVIDIA settings page of the 2.2.1 launcher: DLSS, Ray Reconstruction, Reflex and frame generation](docs/media/v2.2.1/nvidia.webp)](docs/media/v2.2.1/nvidia.webp) |
->>>>>>> origin/main
 | :---: | :---: |
 | **Play** | **Graphics → Quality** |
 | [![Advanced tab of Graphics in the 3.0.0 launcher: upscaler, Ray Reconstruction, DLSS 5 and latency mode](docs/media/v3.0.0/nvidia.webp)](docs/media/v3.0.0/nvidia.webp) | [![Mods page of the 3.0.0 launcher: drop a ZIP, a folder or .asi and .dll files](docs/media/v3.0.0/mods.webp)](docs/media/v3.0.0/mods.webp) |

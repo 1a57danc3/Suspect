@@ -136,11 +136,7 @@ Nadie ha probado todavía la 3.0.0 en Linux.
 
 Esto es lo que tienen Suspect Classic y el launcher. Suspect Native tiene su propio menú dentro del juego, en **F1**, y las páginas del launcher con opciones, controles y benchmarks dicen que son de Classic mientras Native está en uso. La página **Mods** es de los dos.
 
-<<<<<<< HEAD
 | [![Primera página del launcher 3.0.0: el motor, Native o Classic, la tarjeta gráfica y el botón Jugar](docs/media/v3.0.0/play-es.webp)](docs/media/v3.0.0/play-es.webp) | [![Página Gráficos del launcher 3.0.0: modo de imagen, texturas, trazado de rayos y distancia de visión](docs/media/v3.0.0/graphics-es.webp)](docs/media/v3.0.0/graphics-es.webp) |
-=======
-| [![Página Gráficos del launcher 2.2.1: modo de imagen, texturas, trazado de rayos y distancia de visión](docs/media/v2.2.1/graphics-es.webp)](docs/media/v2.2.1/graphics-es.webp) | [![Página Ajustes NVIDIA del launcher 2.2.1: DLSS, Ray Reconstruction, Reflex y generación de fotogramas](docs/media/v2.2.1/nvidia-es.webp)](docs/media/v2.2.1/nvidia-es.webp) |
->>>>>>> origin/main
 | :---: | :---: |
 | **Jugar** | **Gráficos → Calidad** |
 | [![Pestaña Avanzado de Gráficos en el launcher 3.0.0: escalador, Ray Reconstruction, DLSS 5 y modo de latencia](docs/media/v3.0.0/nvidia-es.webp)](docs/media/v3.0.0/nvidia-es.webp) | [![Página Mods del launcher 3.0.0: suelta un ZIP, una carpeta o archivos .asi y .dll](docs/media/v3.0.0/mods-es.webp)](docs/media/v3.0.0/mods-es.webp) |
