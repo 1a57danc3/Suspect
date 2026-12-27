@@ -12,7 +12,7 @@
 | --- | --- |
 | [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Launcher.exe) | Start here if this is a new installation. The launcher downloads the engine you choose, Suspect Native or Suspect Classic. |
 | [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) | The same launcher, byte for byte, under the name it had up to 2.4.0. Use it to [replace an earlier launcher by hand](#upgrade-or-switch-engines). It is also the file that the launchers of 2.x download to update themselves. |
-| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Only to install Suspect Classic by hand. It is about 371 MB. Do not extract it. |
+| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Only to install Suspect Classic by hand. It is about 380 MB. Do not extract it. |
 | `Suspect-Native-3.0.0.exe` | Suspect Native 3.0.0, a modified version of another free project (GPL-3.0-or-later, [credits](../README.md#license-and-notices)), with Suspect's identity. The launcher downloads it, checks it and puts it in its place by itself. |
 | [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/SHA256SUMS.txt) | To check that a download is the published file. |
 | Archives ending in `-source.zip` or `-licenses.zip` | To read or build the source and review the licenses: `Suspect-v3.0.0-source.zip` and `Suspect-v3.0.0-licenses.zip`. `Suspect-Native-3.0.0-source.zip` is the source of Suspect Native, apart from ours. They cannot be installed as engines. |

@@ -34,7 +34,7 @@ Each engine keeps its own files, caches, settings and saved games.
 | **Graphics card** | NVIDIA GTX 16, RTX 20 or newer | NVIDIA, AMD or Intel, with Direct3D 12 feature level 12_0, Shader Model 6.6, resource binding tier 3, tiled resources tier 2, mesh shaders and enhanced barriers (a recent driver) |
 | **Ray tracing** | Off, lite or full | Optional. It needs DXR 1.1 |
 | **Game** | Your own copy, version 1.0.2.1 | Your own copy, version 1.0.2.1 |
-| **Disk** | About 10 GB free for the cache. The engine's download is about 371 MB | Room for its own caches. It is one file, which the launcher downloads |
+| **Disk** | About 10 GB free for the cache. The engine's download is about 380 MB | Room for its own caches. It is one file, which the launcher downloads |
 
 You do not have to look your card up: the launcher asks it, and says for each engine whether it can run and, if not, why. Native does not require Resizable BAR: without it you get a warning only.
 

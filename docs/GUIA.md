@@ -19,7 +19,7 @@ No hace falta que busques los datos de tu tarjeta: el launcher se lo pregunta a 
 | --- | --- |
 | [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Launcher.exe) | Empieza por aquí si es una instalación nueva. El launcher descarga el motor que elijas, Suspect Native o Suspect Classic. |
 | [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/VIctory-Suspect-Launcher.exe) | El mismo launcher, byte a byte, con el nombre que tenía hasta la 2.4.0. Úsalo para [sustituir a mano un launcher anterior](#actualizar). También es el archivo que descargan los launchers 2.x para actualizarse. |
-| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Solo si quieres instalar Suspect Classic a mano. Pesa unos 371 MB. No lo extraigas. |
+| [Suspect-Classic-3.0.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/Suspect-Classic-3.0.0.zip) | Solo si quieres instalar Suspect Classic a mano. Pesa unos 380 MB. No lo extraigas. |
 | `Suspect-Native-3.0.0.exe` | Suspect Native 3.0.0, una versión modificada de otro proyecto libre ([créditos](../LEEME.md#créditos)), con la identidad de Suspect. El launcher lo descarga, lo comprueba y lo pone en su sitio él solo. Su código fuente va aparte, en `Suspect-Native-3.0.0-source.zip`. |
 | [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.0.0/SHA256SUMS.txt) | Para comprobar que una descarga es el archivo publicado. |
 | Archivos que acaban en `-source.zip` o `-licenses.zip` | Para leer o compilar el código y revisar las licencias: `Suspect-v3.0.0-source.zip` y `Suspect-v3.0.0-licenses.zip`. No se pueden instalar como motor. |

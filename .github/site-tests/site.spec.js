@@ -1,8 +1,8 @@
 const { test, expect } = require("@playwright/test");
 const { AxeBuilder } = require("@axe-core/playwright");
 const repo = "https://github.com/DKSus17/Suspect";
-// The name up to 2.4.0. From 3.0.0 on a release has the launcher under both, the same file: the home page's link
-// and the launchers 1.x and 2.x still ask for this one.
+// The name up to 2.4.0. From 3.0.0 on a release has the launcher under both, the same file: the launchers 1.x
+// and 2.x still ask for this one, and the home page's link for the new one.
 const launcher = "VIctory-Suspect-Launcher.exe";
 const launcherNow = "Suspect-Launcher.exe";
 const errors = new WeakMap();
@@ -171,7 +171,7 @@ test("all releases, file targets and checksums match the published catalog",asyn
   const data = page.waitForResponse(resp=>resp.url().endsWith("/catalog.json"));
   await open(page);
   const catalog=await (await data).json();
-  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcher);
+  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcherNow);
   await expect(page.locator("#stable")).toHaveText(catalog.releases[0].tag);
   await page.route("https://api.github.com/repos/DKSus17/Suspect**",route=>{
     const releases=catalog.releases.map(r=>({tag_name:r.tag,assets:r.files.map(()=>({state:"uploaded",download_count:1}))}));
@@ -242,7 +242,7 @@ test("download fallback and nested 404 routes",async({page})=>{
   await page.goto("./");
   await expect(page.locator("#synced")).toContainText("unavailable");
   await expect(page.locator("#catalog a")).toHaveAttribute("href",repo+"/releases/latest");
-  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcher);
+  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcherNow);
   const response=await page.goto("./unknown/path/");
   expect(response.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("404");
@@ -359,14 +359,14 @@ test("2.0.0 standalone engine ZIP and release links",async({page})=>{
   await expect(page.locator("#release-200-links a")).toHaveCount(4);
   await expect(page.locator(".bundle .file-row")).toHaveCount(9);
   await expect(page.locator("#stable")).toHaveText("v2.0.0");
-  await expect(page.locator("#caption")).toContainText("v2.2.1");
-  await expect(page.locator("#launcher .choice[data-image^='assets/v2/']")).toHaveCount(7);
+  await expect(page.locator("#caption")).toContainText("v3.0.0");
+  await expect(page.locator("#launcher .choice[data-image^='assets/v3/']")).toHaveCount(7);
   await expect(page.locator("#windows")).toContainText("30 minutes");
   await expect(page.locator("#windows")).toContainText("Advanced settings");
   await expect(page.locator("a[href='https://fluxer.gg/yH120KAu']").first()).toHaveAttribute("href","https://fluxer.gg/yH120KAu");
   await expect(page.locator("[data-latest-engine]").first()).toHaveAttribute("href",release.files[1].url);
-  await expect(page.locator("#engine-200")).toContainText("Insert");
-  await expect(page.locator("#engine-200")).toContainText("Earlier 2.0.0 build");
+  await expect(page.locator("#engine-200")).toContainText("Two engines in one launcher");
+  await expect(page.locator("#engine-200")).toContainText("no longer comes with mods");
 });
 
 test("2.0.1 standalone engine ZIP and release links",async({page})=>{
@@ -382,14 +382,14 @@ test("2.0.1 standalone engine ZIP and release links",async({page})=>{
   await expect(page.locator("#release-201-links a")).toHaveCount(4);
   await expect(page.locator(".bundle .file-row")).toHaveCount(9);
   await expect(page.locator("#stable")).toHaveText("v2.0.1");
-  await expect(page.locator("#caption")).toContainText("v2.2.1");
-  await expect(page.locator("#launcher .choice[data-image^='assets/v2/']")).toHaveCount(7);
+  await expect(page.locator("#caption")).toContainText("v3.0.0");
+  await expect(page.locator("#launcher .choice[data-image^='assets/v3/']")).toHaveCount(7);
   await expect(page.locator("#windows")).toContainText("30 minutes");
   await expect(page.locator("#windows")).toContainText("Advanced settings");
   await expect(page.locator("a[href='https://fluxer.gg/yH120KAu']").first()).toHaveAttribute("href","https://fluxer.gg/yH120KAu");
   await expect(page.locator("[data-latest-engine]").first()).toHaveAttribute("href",release.files[1].url);
-  await expect(page.locator("#engine-200")).toContainText("Insert");
-  await expect(page.locator("#engine-200")).toContainText("Earlier 2.0.0 build");
+  await expect(page.locator("#engine-200")).toContainText("Two engines in one launcher");
+  await expect(page.locator("#engine-200")).toContainText("no longer comes with mods");
 });
 
 test("2.1.0 standalone engine ZIP and release links",async({page})=>{
@@ -405,15 +405,15 @@ test("2.1.0 standalone engine ZIP and release links",async({page})=>{
   await expect(page.locator("#release-210-links a")).toHaveCount(4);
   await expect(page.locator(".bundle .file-row")).toHaveCount(9);
   await expect(page.locator("#stable")).toHaveText("v2.1.0");
-  await expect(page.locator("#caption")).toContainText("v2.2.1");
-  await expect(page.locator("#launcher .choice[data-image^='assets/v2/']")).toHaveCount(7);
+  await expect(page.locator("#caption")).toContainText("v3.0.0");
+  await expect(page.locator("#launcher .choice[data-image^='assets/v3/']")).toHaveCount(7);
   await expect(page.locator("#windows")).toContainText("30 minutes");
   await expect(page.locator("#windows")).toContainText("Advanced settings");
   await expect(page.locator("a[href='https://fluxer.gg/yH120KAu']").first()).toHaveAttribute("href","https://fluxer.gg/yH120KAu");
   await expect(page.locator("[data-latest-engine]").first()).toHaveAttribute("href",release.files[1].url);
   await expect(page.locator("#release-210")).toContainText("may still be there");
-  await expect(page.locator("#engine-200")).toContainText("Insert");
-  await expect(page.locator("#engine-200")).toContainText("Earlier 2.0.0 build");
+  await expect(page.locator("#engine-200")).toContainText("Two engines in one launcher");
+  await expect(page.locator("#engine-200")).toContainText("no longer comes with mods");
 });
 
 test("2.4.0 standalone engine ZIP and release links",async({page})=>{
@@ -429,37 +429,57 @@ test("2.4.0 standalone engine ZIP and release links",async({page})=>{
   await expect(page.locator("#release-240-links a")).toHaveCount(4);
   await expect(page.locator(".bundle .file-row")).toHaveCount(9);
   await expect(page.locator("#stable")).toHaveText("v2.4.0");
-  await expect(page.locator("#caption")).toContainText("v2.2.1");
-  await expect(page.locator("#launcher .choice[data-image^='assets/v2/']")).toHaveCount(7);
+  await expect(page.locator("#caption")).toContainText("v3.0.0");
+  await expect(page.locator("#launcher .choice[data-image^='assets/v3/']")).toHaveCount(7);
   await expect(page.locator("#windows")).toContainText("30 minutes");
   await expect(page.locator("#windows")).toContainText("Advanced settings");
   await expect(page.locator("a[href='https://fluxer.gg/yH120KAu']").first()).toHaveAttribute("href","https://fluxer.gg/yH120KAu");
   await expect(page.locator("[data-latest-engine]").first()).toHaveAttribute("href",release.files[1].url);
-  await expect(page.locator("#engine-200 h2")).toContainText("2.4.0");
+  await expect(page.locator("#engine-200 h2")).toContainText("3.0.0");
   await expect(page.locator("#release-240")).toContainText("may still be there");
   await expect(page.locator("#release-230")).toContainText("may still be there");
   await expect(page.locator("#release-221")).toContainText("on an RTX 3070 with 8 GB");
   // 2.2.0 was not published on GitHub: a link to it would lead nowhere.
   expect(await page.content()).not.toContain("/v2.2.0");
-  await expect(page.locator("#engine-200")).toContainText("Insert");
-  await expect(page.locator("#engine-200")).toContainText("Earlier 2.0.0 build");
+  await expect(page.locator("#engine-200")).toContainText("Two engines in one launcher");
+  await expect(page.locator("#engine-200")).toContainText("no longer comes with mods");
 });
 
-test("3.0.0 release with both launcher names and Suspect's file names",async({page})=>{
+test("3.0.0 release with two engines, both launcher names and Suspect's file names",async({page})=>{
   const tag="v3.0.0";
-  const names=[launcherNow,launcher,"Suspect-Classic-3.0.0.zip","SHA256SUMS.txt","stable.json","stable.json.sig","LEEME.txt","README.txt","Suspect-v3.0.0-source.zip","Suspect-v3.0.0-licenses.zip"];
-  const release={tag,published:"2026-12-27T00:00:00Z",files:names.map(name=>({
-    name,size:1024,sha:(name.endsWith("Launcher.exe")?"b":"a").repeat(64),url:repo+"/releases/download/"+tag+"/"+name
-  }))};
+  const names=[launcherNow,launcher,"Suspect-Classic-3.0.0.zip","Suspect-Native-3.0.0.exe","Suspect-Native-3.0.0-source.zip","SHA256SUMS.txt","stable.json","stable.json.sig","LEEME.txt","README.txt","Suspect-v3.0.0-source.zip","Suspect-v3.0.0-licenses.zip"];
+  const make=(tag,names)=>({tag,published:"2026-12-27T00:00:00Z",files:names.map(name=>({
+    name,size:name===launcherNow?2097152:1024,sha:(name.endsWith("Launcher.exe")?"b":"a").repeat(64),url:repo+"/releases/download/"+tag+"/"+name
+  }))});
+  const release=make(tag,names);
+  const before=make("v2.4.0",[launcher,"VIctory-Suspect-Engine-2.4.0.zip","SHA256SUMS.txt"]);
   await page.route("**/catalog.json",route=>route.fulfill({json:{
-    releases:[release],updated:release.published,downloads:1,stars:1,reports:[]
+    releases:[release,before],updated:release.published,downloads:1,stars:1,reports:[]
   }}));
   await open(page);
   await expect(page.locator("#stable")).toHaveText("v3.0.0");
-  await expect(page.locator(".bundle .file-row")).toHaveCount(names.length);
-  for (const name of [launcherNow,launcher]) {
-    await expect(page.locator('.bundle .file-row a[aria-label="Download '+name+'"]')).toHaveAttribute("href",repo+"/releases/download/"+tag+"/"+name);
+  await expect(page.locator(".hero .version")).toHaveText("v3.0.0");
+  await expect(page.locator("#install-size")).toHaveText("2.0 MiB");
+  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcherNow);
+  await expect(page.locator("[data-latest-engine]").first()).toHaveAttribute("href",release.files[2].url);
+  const newest=page.locator(".bundle").first();
+  await expect(newest.locator(".file-row")).toHaveCount(names.length);
+  for (const [name,label] of [[launcherNow,"Windows launcher"],[launcher,"Same launcher, to update 1.x and 2.x"],["Suspect-Classic-3.0.0.zip","Suspect Classic engine ZIP"],["Suspect-Native-3.0.0.exe","Suspect Native engine"],["Suspect-Native-3.0.0-source.zip","Suspect Native source"],["Suspect-v3.0.0-source.zip","Project source"],["Suspect-v3.0.0-licenses.zip","Licenses"]]) {
+    const button=newest.getByRole("link",{name:"Download "+name,exact:true});
+    await expect(button).toHaveAttribute("href",repo+"/releases/download/"+tag+"/"+name);
+    await expect(button.locator("..").locator("strong")).toHaveText(label);
   }
-  // The link of the home page is the one every version answers: the name of before.
-  await expect(page.locator(".hero .main")).toHaveAttribute("href",repo+"/releases/latest/download/"+launcher);
+  await expect(newest.locator(".file-row strong").first()).toHaveText("Windows launcher");
+  await expect(page.locator(".bundle").nth(1).locator(".file-row strong").first()).toHaveText("Windows launcher");
+  await expect(page.locator("#release-300-status")).toContainText("2026");
+  await expect(page.locator("#release-300-links a")).toHaveText(["Release notes","Launcher EXE","Classic ZIP","Native EXE","SHA-256"]);
+  await expect(page.locator("#release-300-links a").nth(1)).toHaveAttribute("href",release.files[0].url);
+  await expect(page.locator("#release-240-links a")).toHaveText(["Release notes","Launcher EXE","Engine ZIP","SHA-256"]);
+  await expect(page.locator("#release-300")).toContainText("Nobody has tried 3.0.0 on Linux yet");
+  await expect(page.locator("#engine-200 h2")).toContainText("3.0.0");
+  await expect(page.locator("#engine-200")).toContainText("Nobody has tried it on AMD or Intel cards yet");
+  // No frame rate was measured for this version.
+  await expect(page.locator("#engine-200")).not.toContainText(/\d\s*FPS/);
+  await expect(page.locator("#engine-200 .upgrade-downloads p a")).toHaveAttribute("href",repo+"#license-and-notices");
+  await fits(page);
 });

@@ -34,7 +34,7 @@ Cada motor tiene sus propios archivos, cachés, ajustes y partidas.
 | **Tarjeta gráfica** | NVIDIA GTX 16, RTX 20 o posterior | NVIDIA, AMD o Intel, con Direct3D 12 de nivel de características 12_0, Shader Model 6.6, resource binding de nivel 3, tiled resources de nivel 2, mesh shaders y enhanced barriers (un driver reciente) |
 | **Trazado de rayos** | Desactivado, ligero o completo | Opcional. Necesita DXR 1.1 |
 | **Juego** | Tu propia copia, versión 1.0.2.1 | Tu propia copia, versión 1.0.2.1 |
-| **Disco** | Unos 10 GB libres para la caché. La descarga del motor pesa unos 371 MB | Sitio para sus propias cachés. Es un solo archivo, que descarga el launcher |
+| **Disco** | Unos 10 GB libres para la caché. La descarga del motor pesa unos 380 MB | Sitio para sus propias cachés. Es un solo archivo, que descarga el launcher |
 
 No hace falta que busques los datos de tu tarjeta: el launcher se lo pregunta a ella y dice, para cada motor, si puede funcionar y, si no, por qué. Native no exige Resizable BAR: sin él solo sale un aviso.
 
