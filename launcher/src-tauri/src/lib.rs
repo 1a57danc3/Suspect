@@ -5,6 +5,7 @@
 mod addons;
 mod agree;
 mod bench;
+mod boost;
 mod cachesize;
 mod carry;
 mod checks;
@@ -23,6 +24,7 @@ mod logscan;
 mod mods;
 mod music;
 mod native;
+mod native_settings;
 mod nvfiles;
 mod old_keys;
 mod options;
@@ -44,6 +46,8 @@ mod tools;
 mod uiacl;
 mod unlocker;
 mod update;
+mod virage;
+mod virage_run;
 mod vram;
 
 use dialect::Dialect;
@@ -551,9 +555,16 @@ fn start_thread(app: AppHandle, work: impl FnOnce(&dyn Fn(Progress)) -> Answer<O
                     }
                 }
             }
+            let running = p.state == "running";
             let _ = app.emit("engine", p);
+            if running && boost::on() {
+                startup::rest(&app);
+            }
         };
-        let end = match work(&say) {
+        let end = work(&say);
+        // Before the first word of the end: a page that is suspended hears nothing.
+        startup::wake(&app);
+        let end = match end {
             Ok(Some(s)) => {
                 let _ = app.emit("session", &s);
                 Progress { state: "ended", message: s.outcome, ..Progress::default() }
@@ -580,6 +591,20 @@ fn start_thread(app: AppHandle, work: impl FnOnce(&dyn Fn(Progress)) -> Answer<O
             }
         }
     });
+}
+
+/// A start of the player's own, with Suspect Boost around it where they turned it on. Neither a benchmark nor VIrage's
+/// passes come through here: they measure the PC as it is.
+pub(crate) fn run_boosted(home: &Home, cfg: &Config, extra: &Extra, say: &dyn Fn(Progress), tell: &dyn Fn(&boost::Outcome)) -> Answer<sessions::Session> {
+    let pc = pc(false);
+    let ready = || {
+        let fine = match native::active(home, cfg, &pc) {
+            native::NATIVE => native::verdict(&pc) == "ok" && native::plan(home, cfg, &pc).is_ok(),
+            _ => card_ok(&pc).is_ok() && engine::plan(home, cfg, &pc, extra).is_ok(),
+        };
+        fine && !mods::held(home)
+    };
+    boost::around(home, cfg, &pc, ready, say, tell, || run_once(home, cfg, extra, say))
 }
 
 /// Whether a start would first run the shader preparation (`--play` without a console asks).
@@ -699,8 +724,42 @@ fn play(app: AppHandle, safe: bool, clean: bool) -> Answer<()> {
     if engine::busy() {
         return Err("busy".into());
     }
-    start_thread(app, move |say| run_once(&home, &agree::settled(&home), &Extra { safe, clean, ..Extra::default() }, say).map(Some));
+    // A cancel of an earlier start is over; one from here on is this one's.
+    engine::cancelled();
+    let page = app.clone();
+    start_thread(app, move |say| {
+        let tell = |out: &boost::Outcome| drop(page.emit("boost", out));
+        run_boosted(&home, &agree::settled(&home), &Extra { safe, clean, ..Extra::default() }, say, &tell).map(Some)
+    });
     Ok(())
+}
+
+/// What Suspect Boost's page shows. `set`: what the player chose, kept first.
+#[tauri::command]
+async fn boost_look(set: Option<boost::Settings>) -> Answer<boost::View> {
+    off(move || {
+        let home = Home::find()?;
+        if let Some(set) = set {
+            boost::save(&home, &set)?;
+        }
+        Ok(boost::look(&home, &agree::settled(&home), &pc(false)))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn boost_free() -> Answer<boost::Outcome> {
+    off(|| {
+        let home = Home::find()?;
+        boost::free_now(&home, &agree::settled(&home), &pc(false))
+    })
+    .await
+}
+
+/// "Play now" while PLAY waits for the memory.
+#[tauri::command]
+fn boost_play_now() {
+    boost::play_now();
 }
 
 /// The last settings the engine played well with, in place of the present ones.
@@ -756,6 +815,22 @@ pub(crate) fn settings_do(f: impl FnOnce(&Home) -> Answer<()>) -> Answer<setting
 #[tauri::command]
 async fn settings_view() -> Answer<settings::View> {
     off(settings_now).await
+}
+
+/// SUSPECT NATIVE's options: the lines of its own files. `changes` writes some first, `ps5` the PS5 Pro profile.
+#[tauri::command]
+async fn native_options() -> Answer<native_settings::View> {
+    off(|| native_settings::view(&Home::find()?, &pc(false))).await
+}
+
+#[tauri::command]
+async fn native_options_change(changes: Vec<native_settings::Change>) -> Answer<native_settings::View> {
+    off(move || native_settings::change(&Home::find()?, &pc(false), &changes)).await
+}
+
+#[tauri::command]
+async fn native_options_ps5() -> Answer<native_settings::View> {
+    off(|| native_settings::ps5(&Home::find()?, &pc(false))).await
 }
 
 /// Classic's controls for the first page; nothing is written.
@@ -964,6 +1039,55 @@ fn bench_run(app: AppHandle, id: u64) -> Answer<()> {
     }
     start_thread(app, move |say| run_bench(&home, &agree::settled(&home), id, say).map(Some));
     Ok(())
+}
+
+// ---- VIrage ----
+
+/// The runs of VIrage kept, newest first.
+#[tauri::command]
+async fn virage_list() -> Answer<Vec<virage::View>> {
+    off(|| Ok(virage::list(&Home::find()?))).await
+}
+
+/// The run going on, for its progress; `None` without one.
+#[tauri::command]
+async fn virage_status() -> Answer<Option<virage::View>> {
+    off(|| Ok(virage::running(&Home::find()?))).await
+}
+
+/// One run of VIrage with `engine` as `console`, of `kind` "quick", "reference" or "portwatch". The engine chosen for
+/// Play is not touched.
+#[tauri::command]
+fn virage_run(app: AppHandle, engine: String, console: String, kind: String) -> Answer<()> {
+    let home = Home::find()?;
+    if engine::busy() {
+        return Err("busy".into());
+    }
+    start_thread(app, move |say| virage::run(&home, &agree::settled(&home), &pc(true), &engine, &console, &kind, say).map(|()| None));
+    Ok(())
+}
+
+#[tauri::command]
+fn virage_cancel() {
+    virage::cancel();
+}
+
+/// Copies one run's documents for PortWatch and opens the folder.
+#[tauri::command]
+async fn virage_export(id: String) -> Answer<virage::Exported> {
+    off(move || {
+        let done = virage::export(&Home::find()?, &id)?;
+        // (The list is shown in any case.)
+        let _ = tauri_plugin_opener::open_path(&done.folder, None::<&str>);
+        Ok(done)
+    })
+    .await
+}
+
+/// VIrage's own HTML report of one pass, in the browser.
+#[tauri::command]
+async fn virage_report(id: String, pass: u32) -> Answer<()> {
+    off(move || tauri_plugin_opener::open_path(virage::report(&Home::find()?, &id, pass)?, None::<&str>).map_err(|e| e.to_string())).await
 }
 
 // ---- sessions, diagnostics, reports ----
@@ -1572,6 +1696,7 @@ async fn storage_do(what: String, path: String) -> Answer<String> {
             "backup" => storage::backup(&home.root, &backups, "").map(shown),
             "restore" => storage::restore(&home.root, Path::new(&path), &backups).map(shown),
             "purge_driver" => Ok(storage::empty_driver_caches(&home::local_app_data()?).to_string()),
+            "purge_virage" => storage::delete_virage_caches(&home.root).map(|n| n.to_string()),
             _ => Err("unknown".into()),
         }
     })
@@ -1622,6 +1747,7 @@ fn link(which: &str) -> Option<String> {
         "tiktok" => Some("https://www.tiktok.com/@dksuspect".into()),
         "patreon" => Some(PATREON.into()),
         "fluxer" => Some("https://fluxer.gg/yH120KAu".into()),
+        "virage" => Some("https://github.com/VIrage-bench/VIrage".into()),
         // The community's channel where the way to get the DLSS 5 model is explained (for who is on the server: "fluxer" invites).
         "dlss5_help" => Some("https://fluxer.com/channels/1584997119159173126/1585448198913138692".into()),
         "streamline" => Some(nvfiles::SDK_PAGE.into()),
@@ -1643,7 +1769,7 @@ fn suspect_official_social_links() {
 #[test]
 fn links_are_fixed_https_addresses() {
     assert_eq!(link("streamline").as_deref(), Some("https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16"));
-    for which in ["patreon", "x", "tiktok", "fluxer", "streamline"] {
+    for which in ["patreon", "x", "tiktok", "fluxer", "streamline", "virage"] {
         assert!(link(which).is_some_and(|u| u.starts_with("https://")), "{which}");
     }
     for which in ["", "vise", "Streamline","https://example.com", "file:///C:/Windows"] {
@@ -1838,6 +1964,9 @@ pub fn run() {
         .on_window_event(startup::window_event)
         .invoke_handler(tauri::generate_handler![
             boot,
+            boost_look,
+            boost_free,
+            boost_play_now,
             set_optiscaler,
             old_menu,
             mods_look,
@@ -1865,6 +1994,9 @@ pub fn run() {
             settings_change,
             settings_reset,
             settings_undo,
+            native_options,
+            native_options_change,
+            native_options_ps5,
             old_keys_bring,
             settings_seen,
             settings_variable,
@@ -1884,6 +2016,12 @@ pub fn run() {
             bench_again,
             bench_remove,
             bench_run,
+            virage_list,
+            virage_status,
+            virage_run,
+            virage_cancel,
+            virage_export,
+            virage_report,
             session_list,
             session_curve,
             session_compare,

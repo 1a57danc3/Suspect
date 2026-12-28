@@ -6,7 +6,43 @@
 
 Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
 
-[v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+[v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.1.0
+
+The launcher, Suspect Classic and Suspect Native.
+
+### Launcher
+
+- **Suspect Native's options in the launcher** — With Suspect Native chosen, the Graphics, Display, NVIDIA and Performance pages show and change its options, in the launcher's thirteen languages. Nothing changes by itself.
+- **PS5 Pro profile for Suspect Native** — One button: DLSS Balanced (FSR without DLSS), 2x frame generation, ray tracing, high shadows and reflections, and the Series X picture. It has no RT Ultra and no hair shadows. It asks first and keeps a copy of your options. With 8 GB and a 4K output, turn frame generation off afterwards (see Known problems).
+- **VIrage in Benchmarks** — [VIrage](https://github.com/VIrage-bench/VIrage), an open benchmark made by another project (GPL-3.0-or-later), for both engines: a quick test, the reference one of seven passes, and the same seven for PortWatch. It is downloaded when you ask for it and is not inside the launcher. It needs the engine at 3.1.0.
+- **Suspect Boost** — Off by default. Before the game it closes the programs you tick, to free RAM and graphics memory, and can open them again afterwards. Smart acts only when memory is short; Custom always closes what you tick. It closes them as their X does: one that asks whether to save stays open, but one that does not ask loses what was unsaved. It never closes Windows, the antivirus or other protected programs.
+- **First page** — It says Suspect, not the game's name.
+
+### Suspect Native
+
+- **More settings** — In F1: your own key to open the menu, a frame limit while another window is in front, and the monitor the game opens on. Fog and smoke filter and Water reflections filter, both off until you turn them on.
+- **DLSS model on RTX 20 and 30** — Model K in Quality and Balanced, if you have not chosen one.
+- **Textures** — With DLSS or FSR they are read at the detail the game asks for: leaves, buildings and the ground come out sharper than in 3.0.1. Gratings and cloth may shimmer a little in motion. On cards with 8 GB at 3840x2160 surfaces are read one level less fine, to spare memory. For the full detail, choose Auto (DLSS) in F1 > Picture > Texture LOD bias and restart the game.
+- **Card memory** — Textures that are no longer seen have a limit and do not fill the card.
+- **Pauses** — Fewer pauses when you go back to places you have already been. New places may still have them. Trees and other things that begin to fade no longer vanish for a few frames. On auto, frame pacing gets to your PC's rate within seconds.
+- **Shadows and light** — With ray-traced sun shadows above low, trees cast the shadow of their leaves and not of whole squares. Fixes for lamps' ray-traced shadows, dark squares in sunlight, leaves at night and pictures more than 4096 pixels wide.
+- **Frame generation** — F1 says how it stands and why there is none. With FSR, the car's shadow is no longer drawn twice on the road. Checked with FSR 2x at 1080p on an RTX 3070.
+- **Crashes** — Fixed: shortly after a teleport, with some shadow options raised, and several that Suspect Classic already guarded against (add-on cars, very full scenes, interiors, menus and more). The mouse works again after you come back to the game, and Windows' Sticky Keys question no longer opens over it.
+
+### Suspect Classic
+
+- **Frame generation** — With Auto (VRR) it no longer stays at 1x. A generation that is refused no longer holds the frame rate at half. MVFG no longer stops the game for about two seconds the first time it is turned on. The menu says when no generated frame is being shown, when the card gives less than asked, and why your MFG Unlocker was not loaded. Only MVFG and FSR have been checked, in Classic on an RTX 3070.
+- **Weather** — A fix for the game's clock being taken for stopped (reported by a player; not yet seen working in the game).
+
+### Known problems and not tried
+
+- Suspect Classic stutters when driving very fast, the same as in 3.0.0.
+- In Suspect Native, some Radeon RX 9000 cards can show a grid of blue dots over sky, fog and dark places, as in 3.0.1.
+- In Suspect Native, FSR frame generation at 4K on a card with 8 GB lowers the frame rate a lot, and the game takes a while to recover once it is off. At 1080p it works well.
+- In Suspect Native, VIrage with its own settings can give figures well below what you see while playing. It comes from how the benchmark measures.
+- Not tried: DLSS frame generation (RTX 40 and 50); Radeon and Intel cards; Suspect Boost in a real game session; Linux.
 
 ## v3.0.1
 
