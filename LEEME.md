@@ -101,7 +101,7 @@ No se ha probado en Linux. [Todo lo que cambia](docs/v3.1.0/release/notas.md)
 
 ## Novedades de la 3.0.1
 
-- **Tus contenidos adicionales en Suspect Native** — Ultimate Edition y Vice City Pack ya llegan al juego con Suspect Native. En la 3.0.0 solo se le indicaban a Suspect Classic.
+- **Tus contenidos adicionales en Suspect Native** — Los dos motores ya reconocen los paquetes instalados. En la 3.0.0 solo los reconocía Suspect Classic.
 - **Un interruptor para cada uno con Native** — En **Ajustes → Contenido adicional**. Activa uno solo si lo tienes.
 - **Tus partidas, en cualquiera de los dos motores** — **Biblioteca → Partidas** las trae de Classic a Native y de Native a Classic. Antes se guarda una copia de las que sustituye.
 - **Copias de las partidas de Native** — El launcher hace una cada vez que terminas de jugar, como ya hacía con Classic.
@@ -325,4 +325,4 @@ GPL-3.0-or-later · Suspect Native es una versión modificada de Darner Native v
 
 VIctory Suspect se basa en VIctory Bogdy. El menú adapta Bogdy Menu de ByBogdy, basado en Kerosene de ACDevkit, y usa ViceHook de Ethan Aldrich. La modificación opcional FSR 4 INT8 es de fsr4xyz. [Licencia](LICENSE) · [Avisos del motor](legacy/1.x/engine/NOTICE.md) · [Avisos del launcher](legacy/1.x/launcher/NOTICE.md) · [Colaboraciones](README.md#contribute)
 
-Suspect es un proyecto independiente. No tiene relación con Rockstar Games, Take-Two, Microsoft, NVIDIA, AMD ni Intel.
+Suspect es un proyecto independiente. No está afiliado a los desarrolladores o editores del juego ni a Microsoft, NVIDIA, AMD ni Intel.

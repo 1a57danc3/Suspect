@@ -262,7 +262,7 @@ Los dos avisos salen al usar un launcher antiguo con un motor 2.x. Actualiza el 
 
 ### ¿Por qué faltan complementos al copiar una partida?
 
-La partida guarda tu progreso. El launcher comprueba por separado si **Ultimate Edition** y **Vice City Pack** tienen su propio paquete instalado en la carpeta del juego seleccionada. Revisa la ruta y el estado de ambos antes de tocar la partida. No necesitas ejecutar órdenes de PowerShell de los comentarios. Si detecta los dos paquetes, indica en [#32](https://github.com/DKSus17/Suspect/issues/32) qué objeto falta. No subas tu partida.
+La partida guarda tu progreso. El launcher comprueba por separado si cada uno de los dos paquetes de contenido adicional está instalado en la carpeta del juego seleccionada. Revisa la ruta y el estado de ambos antes de tocar la partida. No necesitas ejecutar órdenes de PowerShell de los comentarios. Si detecta los dos paquetes, indica en [#32](https://github.com/DKSus17/Suspect/issues/32) qué objeto falta. No subas tu partida.
 
 ### ¿Qué pruebo si no oigo la lluvia?
 

@@ -101,7 +101,7 @@ Not tried on Linux. [Everything that changes](docs/v3.1.0/release/notes.md)
 
 ## What's new in 3.0.1
 
-- **Your add-ons in Suspect Native** — Ultimate Edition and Vice City Pack now reach the game with Suspect Native. In 3.0.0 only Suspect Classic was told of them.
+- **Your add-ons in Suspect Native** — Both engines now recognize your installed add-ons. In 3.0.0, only Suspect Classic recognized them.
 - **A switch for each add-on with Native** — In **Settings → Additional content**. Turn one on only if you own it.
 - **Your saved games, in either engine** — **Library → Saved games** brings them from Classic to Native and from Native to Classic. The ones it replaces are copied first.
 - **Copies of Native's saved games** — The launcher makes one each time you finish playing, as it already did with Classic.
@@ -351,4 +351,4 @@ GPL-3.0-or-later · Suspect Native is a modified version of Darner Native v2026.
 
 VIctory Suspect is based on VIctory Bogdy. SUSPECT Menu adapts Bogdy Menu by ByBogdy, based on Kerosene by ACDevkit, and uses ViceHook by Ethan Aldrich. The optional FSR 4 INT8 modification is by fsr4xyz. See the [menu source notes](legacy/1.x/menu/README.md) and the license files shipped with each component.
 
-Suspect is an independent project with no affiliation with Rockstar Games, Take-Two, Microsoft, NVIDIA, AMD or Intel.
+Suspect is an independent project. It has no affiliation with the game’s developers, its publishers, Microsoft, NVIDIA, AMD or Intel.

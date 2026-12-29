@@ -126,7 +126,7 @@ Both messages come from an old launcher with a 2.x engine. Update the launcher. 
 
 ### Why are add-ons missing after I copy a save?
 
-A save carries your progress. The launcher checks the selected game folder for **Ultimate Edition** and **Vice City Pack** separately. Each needs its own installed package. Check the folder and the status of both add-ons before changing the save. You do not need to run PowerShell commands from comments. If the launcher detects both packages but items are missing, report which item is missing in [#32](https://github.com/DKSus17/Suspect/issues/32). Keep your save private.
+A save carries your progress. The launcher checks the selected game folder for each of the two add-ons separately. Each needs its own installed package. Check the folder and the status of both add-ons before changing the save. You do not need to run PowerShell commands from comments. If the launcher detects both packages but items are missing, report which item is missing in [#32](https://github.com/DKSus17/Suspect/issues/32). Keep your save private.
 
 ### My antivirus warns about suspect-native. Is it a virus?
 
