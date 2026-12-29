@@ -347,6 +347,8 @@ test("v1.2.0 upgrade distinguishes the signed install, manual ZIP and existing f
 
 test("community and optional Ko-fi support links go to Suspect",async({page})=>{
   await open(page);
+  await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content","no-referrer");
+  await expect(page.locator('a[href^="https://"]:not([rel~="noreferrer"])')).toHaveCount(0);
   for(const area of [".nav-actions",".community"]){
     const links=page.locator(area);
     await expect(links.getByRole("link",{name:"Join Fluxer"})).toHaveAttribute("href","https://fluxer.gg/yH120KAu");
