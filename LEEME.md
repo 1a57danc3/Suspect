@@ -16,7 +16,8 @@ Windows x64 &nbsp; · &nbsp; Juego 1.0.2.1 &nbsp; · &nbsp; Gráficas NVIDIA &nb
 <a href="https://github.com/DKSus17/Suspect/releases/tag/v3.1.1">Notas de la versión</a> &nbsp; · &nbsp; <a href="https://github.com/DKSus17/Suspect/releases/download/v3.1.1/Suspect-v3.1.1-source.zip">Código fuente completo (ZIP)</a> &nbsp; · &nbsp; <a href="https://github.com/DKSus17/Suspect/releases/download/v3.1.1/SHA256SUMS.txt">SHA-256</a></p>
 
 <p align="center">
-  <a href="https://fluxer.gg/yH120KAu"><img src="docs/buttons/fluxer.svg" alt="Fluxer"></a><br>
+  <a href="https://fluxer.gg/yH120KAu"><img src="docs/buttons/fluxer.svg" alt="Fluxer"></a>
+  <a href="https://ko-fi.com/dksuspect"><img src="docs/buttons/ko-fi.svg" alt="Apoya a Suspect en Ko-fi"></a><br>
   <a href="https://x.com/DKSuspect"><img src="docs/buttons/x.svg" alt="X · @DKSuspect"></a>
   <a href="https://www.tiktok.com/@dksuspect"><img src="docs/buttons/tiktok.svg" alt="TikTok · @dksuspect"></a>
 </p>
@@ -268,7 +269,7 @@ En la v1.2.0, **SUSPECT consiguió la mayor media de FPS reales**, un 2,43 % má
 | **v2.0.0** | [Motor NVIDIA, Beer RR y VISE](https://github.com/DKSus17/Suspect/releases/tag/v2.0.0) | [Ver v2.0.0](https://github.com/DKSus17/Suspect/tree/v2.0.0) |
 | v1.2.0 | [Launcher, FPS reales y opciones de Discord](https://github.com/DKSus17/Suspect/releases/tag/v1.2.0) | [Ver v1.2.0](https://github.com/DKSus17/Suspect/tree/v1.2.0) |
 
-[Todas las versiones](https://github.com/DKSus17/Suspect/releases) · [Guía anterior](https://github.com/DKSus17/Suspect/blob/v1.2.0/LEEME.md) · [Colaboraciones](README.md#contribute) · [Informar de un problema](https://github.com/DKSus17/Suspect/issues/new/choose)
+[Todas las versiones](https://github.com/DKSus17/Suspect/releases) · [Guía anterior](https://github.com/DKSus17/Suspect/blob/v1.2.0/LEEME.md) · [Colaboraciones](README.md#contribute) · [Informar de un problema](https://github.com/DKSus17/Suspect/issues/new/choose) · [Apoya el desarrollo en Ko-fi](https://ko-fi.com/dksuspect)
 
 ### Comprobaciones del proyecto
 
