@@ -503,7 +503,10 @@ function playButton() {
     const left = e.eta_s != null && e.parts > 1 && !said ? say('eta_step', eta(e.eta_s)) : eta(e.eta_s);
     // What the engine measured, and only that: its step of how many, its pace and the time it gives.
     const measured = [e.parts > 0 && !said && say('step_of', num(e.part), num(e.parts)), e.rate != null && say('rate_per_s', num(e.rate, e.rate < 10 ? 1 : 0)), left].filter(Boolean).join(' \u00b7 ');
-    return [h('button', { class: 'play is-busy', disabled: true }, h('i', { class: 'fill', style: `width:${pct}%` }), h('span', null, say('preparing'))),
+    // Why a start from a shortcut waits, and that Native writes a program of its own now, which an antivirus program may ask about.
+    const why = [S.quick === 'prepare_first' && say('quick_prepare'), e.message === 'native_new' && say('play_build_native')].filter(Boolean).join(' ');
+    return [why && h('p', { class: 'vs-quick', role: 'status' }, why),
+      h('button', { class: 'play is-busy', disabled: true }, h('i', { class: 'fill', style: `width:${pct}%` }), h('span', null, say('preparing'))),
       h('div', { class: 'progress', role: 'group', 'aria-label': say('preparing') },
         h('div', { class: 'spread num' }, h('span', { class: 'note' }, `${say(e.step ? 'step_first' : stage)}${e.total || e.done ? (e.step ? '\u00a0\u00b7 ' : ': ') : ''}`, e.total ? h('span', { class: 'p-count' }, `${num(e.done)} / ${num(e.total)}`) : e.done ? num(e.done) : ''), h('span', { class: 'p-pct' }, open ? '' : percent(Math.round(pct)))),
         h('div', { class: `meter${open ? ' is-open' : ''}`, role: 'progressbar', 'aria-label': say('preparing'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': open ? null : Math.round(pct) }, h('i', { style: `width:${pct}%` })),
@@ -543,7 +546,8 @@ const startFailed = () => nativeOn() && !!S.nativeFail && !working() && S.boot.g
 function tellPrep() {
   const at = $('play-slot'), next = h('div', null, playButton());
   const parts = ['.play .fill', '.note', '.p-pct', '.meter', '.measure'], keys = (el) => [...el.querySelectorAll('.btn')].map((b) => b.textContent).join('|');
-  if (keys(at) !== keys(next) || parts.some((s) => !at.querySelector(s) || !next.querySelector(s))) return at.replaceChildren(...next.childNodes);
+  const why = (el) => el.querySelector('.vs-quick')?.textContent;
+  if (keys(at) !== keys(next) || why(at) !== why(next) || parts.some((s) => !at.querySelector(s) || !next.querySelector(s))) return at.replaceChildren(...next.childNodes);
   for (const s of ['.note', '.p-pct', '.measure']) at.querySelector(s).replaceChildren(...next.querySelector(s).childNodes);
   const bar = at.querySelector('.meter'), now = next.querySelector('.meter'), n = now.getAttribute('aria-valuenow');
   bar.className = now.className;
@@ -554,7 +558,7 @@ function tellPrep() {
 
 function playText() {
   const b = S.boot;
-  if (S.engine.state === 'preparing') return say(prep.after && toml() ? 'prepare_running' : toml() || nativeOn() ? 'play_build' : 'play_first');
+  if (S.engine.state === 'preparing') return say(prep.after && toml() ? 'prepare_running' : S.engine.message === 'native_new' ? 'play_build_native' : toml() || nativeOn() ? 'play_build' : 'play_first');
   if (working()) return say('play_running');
   if (S.down) return say('downloading', S.down.what);
   if (nativeOn()) return S.engines.native.old ? say('eng_fail_old_engine') : !b.game_ok ? say('play_no_game') : engineBar('native') ? whyText(engineBar('native')) : S.nativeFail ? say('play_failed') : say('play_ready');
@@ -2438,7 +2442,6 @@ function vsHome(b,session,controls,warnings,place){
      warnings),
    place,
    h('div',{class:'vs-actions'},
-     S.quick==='prepare_first'&&h('p',{class:'vs-quick',role:'status'},say('quick_prepare')),
      h('div',{id:'play-slot'},playButton()),
      h('div',{class:'vs-foot'},
        // How the game starts is Classic's to say.

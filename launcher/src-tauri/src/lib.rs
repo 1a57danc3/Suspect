@@ -1185,6 +1185,7 @@ pub(crate) fn report_files(home: &Home) -> Vec<(String, PathBuf)> {
     [("suspect.toml", settings::path(home)), ("settings-brought.json", home.launcher().join("settings-brought.json")), ("engine/first-build.json", home.logs().join("first-build.json")), ("engine/stalls.log", home.data().join("stalls.log")), ("settings.ini", title.join("settings.ini")), ("settings.stable.ini", title.join("settings.stable.ini")), ("engine/crashes.log", title.join("crashes.log")), ("mods/ViceHook.log", home.mods().join("ViceHook.log")), ("sessions.json", home.launcher().join("sessions.json"))]
         .map(|(name, path)| (name.to_string(), path))
         .into_iter()
+        .chain(["settings.ini", "menu_style.ini", "crashes.log"].map(|f| (format!("native/{f}"), native::saves(home).saves.with_file_name(f))))
         .chain(agree::benchmarks(home, 4))
         .collect()
 }
@@ -1210,11 +1211,11 @@ async fn log_problems() -> Answer<Option<LogTail>> {
             .flatten()
             .flatten()
             .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.file_name().into_string().ok()?)))
-            .filter(|(_, n)| n.ends_with("-runtime.log"))
+            .filter(|(_, n)| report::RUN_LOGS.iter().any(|end| n.ends_with(end)))
             .max();
         let Some((_, name)) = newest else { return Ok(None) };
         let secrets = report::secrets(&home, &Config::load(&home).game_dir);
-        let text = report::end_of(&home.logs().join(&name)).unwrap_or_default();
+        let text = report::without_online(&report::end_of(&home.logs().join(&name)).unwrap_or_default());
         let found: Vec<&str> = text.lines().filter(|l| l.contains("ERROR") || l.contains("WARN") || l.contains("panick")).collect();
         let lines = found[found.len().saturating_sub(60)..].iter().map(|l| redact::sanitize(l, &secrets)).collect();
         Ok(Some(LogTail { name, lines }))
@@ -1242,14 +1243,17 @@ async fn update_check() -> Answer<UpdateView> {
     *held(&MANIFEST) = None;
     let home = Home::find()?;
     let cfg = Config::load(&home);
-    let manifest = update::fetch(&home, &cfg.channel).await?;
+    let mut manifest = update::fetch(&home, &cfg.channel).await?;
     let launcher_newer = manifest.launcher.as_ref().is_some_and(|l| engine::version_key(&l.version) > engine::version_key(VERSION));
     let chosen = engine::chosen(&home, &cfg);
     let engine_tag = update::offered(&manifest, chosen.as_ref(), update::own_engine().as_ref()).map(|r| r.tag.clone());
     let cache = cachesize::toml_cache_in(&home.root);
     let shaders = manifest.engines.iter().filter(|_| chosen.is_some()).filter_map(|r| Some((r.tag.clone(), update::keeps_shaders(r, &cache)?))).collect();
     *held(&MANIFEST) = Some(manifest.clone());
-    let native_newer = native_offered(&home, Some(&manifest)).is_some();
+    // The window names the one that would be fetched: the launcher's own while the list is behind it.
+    let native = native_offered(&home, Some(&manifest));
+    let native_newer = native.is_some();
+    manifest.native = native.or(manifest.native);
     Ok(UpdateView { manifest, launcher_newer, engine_newer: engine_tag.is_some(), engine_tag, native_newer, shaders })
 }
 
@@ -1420,14 +1424,9 @@ fn cancel_download() {
     update::cancel();
 }
 
-/// The program of Suspect Native to fetch: the signed list's, else the one this launcher came out with; none when that very one is installed.
+/// The program of Suspect Native to fetch ([`native::offer`]).
 fn native_offered(home: &Home, manifest: Option<&update::Manifest>) -> Option<update::Release> {
-    let have = native::installed(home);
-    // (One too old to start is replaced whichever release it was, and never by another such.)
-    let old = have.as_ref().is_some_and(|n| n.old);
-    let pin = || update::own_native().filter(|pin| old || have.as_ref().is_none_or(|n| native::no_later_than(&n.version, &pin.tag)));
-    let r = manifest.and_then(|m| m.native.clone()).filter(|r| !native::too_old(&r.tag)).or_else(pin)?;
-    (old || !have.map(|n| n.exe_sha256).unwrap_or_default().eq_ignore_ascii_case(&r.sha256)).then_some(r)
+    native::offer(manifest.and_then(|m| m.native.clone()), update::own_native(), native::installed(home).as_ref())
 }
 
 /// Installs or updates Suspect Native by itself: Classic, the saved games and what Native made before stay as they are.

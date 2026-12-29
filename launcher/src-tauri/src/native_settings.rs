@@ -50,7 +50,7 @@ const RTX: Need = Need::Rtx;
 
 #[rustfmt::skip]
 const DEFS: &[Def] = &[
-    d("resolution", "display", "screen", &["5120x1440", "3840x2400", "3840x2160", "3840x1600", "3440x1440", "2560x1600", "2560x1440", "2560x1080", "1920x1200", "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720"], "restart", INI, ANY),
+    d("resolution", "display", "screen", &["5120x2160", "5120x1440", "3840x2400", "3840x2160", "3840x1600", "3840x1200", "3840x1080", "3440x1440", "2560x1600", "2560x1440", "2560x1080", "1920x1200", "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720"], "restart", INI, ANY),
     d("display_mode", "display", "screen", &["borderless", "windowed"], "live", INI, ANY),
     d("frame_rate", "display", "limits", &["20", "30", "40", "60", "116", "120", "138", "144", "158", "165", "224", "240", "unlimited"], "live", INI, ANY),
     d("sync_interval", "display", "limits", &["1", "2", "3", "4"], "frame_reset", INI, ANY),
@@ -94,7 +94,7 @@ const DEFS: &[Def] = &[
     d("ray_tracing", "graphics", "rt", &["hardware", "software", "off"], "restart", INI, ANY),
     d("rt_local_shadows", "graphics", "rt", &["low", "medium", "high", "ultra"], "restart", UNTESTED, ANY),
     // Above low hair glows in sunlight; Classic holds its own there too.
-    d("rt_directional_shadows", "graphics", "rt", &["low"], "live", UNTESTED, ANY),
+    d("rt_directional_shadows", "graphics", "rt", &["low"], "restart", UNTESTED, ANY),
     d("rt_lod_light_shadows", "graphics", "rt", &["off", "on"], "live", UNTESTED, ANY),
     d("rt_dynamic_shadows", "graphics", "rt", &["off", "on"], "live", UNTESTED, ANY),
     d("global_illumination_quality", "graphics", "rt", &["low", "medium", "high"], "frame_reset", UNTESTED, ANY),

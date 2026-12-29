@@ -6,7 +6,37 @@
 
 Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
 
-[v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+[v3.1.1](#v311) · [v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.1.1
+
+The launcher and Suspect Native. Suspect Classic stays at 3.1.0, the same file.
+
+### Suspect Native
+
+- **Sun shadows** — With **Ray-traced sun shadows** above low, 3.1.0 showed rows of squares without sunlight on the ground, walls and trees. Fixed. Reported by players.
+- **Lamps' shadows** — With **Ray-traced local shadows** above low, lamps cast no shadow and shone through walls. Fixed. Reported by a player.
+- **Ultrawide screens** — The HUD, the menus, the map and the marks in the world use the whole width of the picture on 21:9 and 32:9, and take its shape on 16:10 and 4:3 too. The map's cursor and the menus' pointer are where the mouse is. F1 > Picture has **Ultrawide compatibility**, to turn it off, and **Ultrawide UI scale**.
+- **A picture of the screen's shape** — With no resolution chosen, a 21:9, 32:9 or 16:10 screen gets one of its own shape by itself. Not with Series S settings, which every card with 8 GB or less starts with, and not where an earlier version has already saved a 16:9 one: choose yours once in F1 > Picture.
+- **Resolutions** — 3840x1200 and 3840x1080 are new in F1 and in the launcher, and 5120x2160 in the launcher. F1's **Presets** set a 16:9 one: choose yours again afterwards.
+- **Blue dots on Radeon RX 9000** — The grid over fog, sky and dark places is hidden by itself on those cards. The cause is not known.
+- **Textures** — 3.1.0 could move all of them at once by itself after Windows had taken memory from the card, which could cause a pause. 3.1.1 no longer does so by itself.
+- **Error at the start** — "no low addresses are to be had": the game now takes those addresses before anything else, which should avoid it.
+
+### Launcher
+
+- **Updates** — With 3.1.0 installed it could offer to "update" Suspect Native to 3.0.1. It no longer offers a version earlier than the one you have.
+- **Reports** — The ZIP of **Diagnostics** has Suspect Native's log and settings too, and **Problems in the last log** reads its log as well. The ZIP has the last three runs of each engine, and leaves out what online play writes in the log: chat, players' names, room codes and addresses. So does the ZIP that F1 makes in Suspect Native.
+- **Antivirus** — The first start of Suspect Native, and the first after an update, says on the screen that it makes its own program on your PC, that it is not signed and that an antivirus may warn about it. The guide and the FAQ explain what to do.
+- **The notice that the output exceeds your desktop** — It goes by the monitor chosen for the game.
+- **Ray tracing on the card, in Suspect Classic** — Its explanation says that, with it off, interiors can look washed out.
+
+### Known problems and not tried
+
+- On Intel Arc cards, Suspect Native may close when the world loads. There is no fix yet.
+- In Suspect Native at 3840x2160, the HUD can flicker or show double with frame generation. Another resolution avoids it.
+- The other known problems of 3.1.0 stay, except the blue dots.
+- Not tried: a real ultrawide screen; a Radeon RX 9000; a PC that had the error at the start; Linux.
 
 ## v3.1.0
 

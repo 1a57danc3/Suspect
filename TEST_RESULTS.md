@@ -1,4 +1,24 @@
-**Windows v3.1.0** · [Setup](docs/v3.1.0/release/README.txt) · [Changes](docs/v3.1.0/release/notes.md) · [Español](docs/v3.1.0/release/notas.md)
+**Windows v3.1.1** · [Setup](docs/v3.1.1/release/README.txt) · [Changes](docs/v3.1.1/release/notes.md) · [Español](docs/v3.1.1/release/notas.md)
+
+## v3.1.1
+
+Suspect Classic is the same file as in 3.1.0, and its results are below. One PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB, with a 16:9 screen.
+
+| What | Result |
+| --- | --- |
+| Suspect Native: ray-traced sun shadows on high, two places by day | 3.1.0 shows the rows of squares, the fix does not. Same places, same settings |
+| Suspect Native: HUD, menus and map at 2560x1080 and 3840x1080, on a 16:9 screen with black bars | The pause menu and the map reach both sides. At 3840x1080 the HUD's money lies at the right end. The strip behind the map's tabs does not reach the sides. The minimap and the marks in the world were not seen |
+| Suspect Native: the map's cursor and the menus' pointer with a wide resolution | The map's cursor starts in the middle of the picture, on the player. Not tried with a mouse |
+| Suspect Native: first start over 3.1.0 and over 3.0.1 | Both ended with no errors |
+| Suspect Native: VIrage at 4K with DLSS Quality | 20.1 FPS in one run; 3.1.0 had 19.5 and 19.9 in the same conditions. Not lower; one run does not show a gain |
+| Launcher: Suspect Native updated from 3.1.0 and from 3.0.1, and back to 3.0.1 | Saved games and settings made for the test stayed the same. The launcher updating itself was not tried |
+| Launcher: the ZIP of Diagnostics and the problems in the last log, with Suspect Native | Only the automatic tests; not tried from its window |
+| Automatic tests of the launcher | 620 pass, 0 fail, 16 are not run by themselves |
+| Automatic tests of Suspect Native | 1,075 pass, 9 fail, 56 are not run by themselves. Eight are the ones of 3.1.0; the ninth failed with all of them at once and passes by itself, three times of three |
+| A real ultrawide screen | Not tried |
+| The blue dots on a Radeon RX 9000 | Not tried |
+| The error at the start "no low addresses are to be had", on a PC that had it | Not tried |
+| Linux | Not tried |
 
 ## v3.1.0
 

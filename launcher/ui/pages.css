@@ -131,7 +131,7 @@
 :root.is-launch .progress .measure{font-size:max(18px,var(--fs-min));min-height:0;line-height:1.2;color:var(--text-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root.is-launch .progress .p-keys{position:absolute;inset-inline:0;top:calc(100% + 10px);justify-content:center;gap:10px 34px;flex-wrap:nowrap}
 :root.is-launch .progress .p-keys .btn{font-size:21px}
-:root.is-launch .vs-quick{display:block;position:absolute;inset-inline:-270px;bottom:calc(100% + 12px);text-align:center;font:var(--t-foot);color:var(--text-2);text-wrap:balance}
+:root.is-launch .vs-quick{display:block;position:absolute;inset-inline:-270px;bottom:calc(100% + 12px);text-align:center;font:var(--t-foot);color:var(--text);text-shadow:0 0 3px #000,0 0 10px #000,0 0 22px #000;text-wrap:balance}
 
 /* ═════════ PÁGINAS DE PANEL (1090x809 en 471,90) ═════════ */
 .g-inner{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:calc(43px - var(--bw))}

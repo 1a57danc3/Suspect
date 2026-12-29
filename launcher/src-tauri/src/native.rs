@@ -17,6 +17,7 @@ use crate::engine::{self, Ended, Progress, Running, Start};
 use crate::gpu::{Arch, Pc};
 use crate::home::{self, Config, Home, GAME_EXE};
 use crate::rate::Rate;
+use crate::update::Release;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -92,6 +93,14 @@ pub fn too_old(tag: &str) -> bool {
 pub fn no_later_than(noted: &str, tag: &str) -> bool {
     let noted = engine::version_key(noted);
     noted.0 >= 2000 || noted <= engine::version_key(tag)
+}
+
+/// The release to fetch over `have`: the signed list's (`listed`), or the launcher's own (`own`) while the list still
+/// names an earlier one. Never one earlier than the install, and none when that very program is there. (An install too
+/// old to start is replaced whichever release it was, and never by another such.)
+pub fn offer(listed: Option<Release>, own: Option<Release>, have: Option<&Note>) -> Option<Release> {
+    let r = listed.filter(|r| !too_old(&r.tag) && own.as_ref().is_none_or(|o| no_later_than(&o.tag, &r.tag))).or(own)?;
+    have.is_none_or(|n| n.old || no_later_than(&n.version, &r.tag) && !n.exe_sha256.eq_ignore_ascii_case(&r.sha256)).then_some(r)
 }
 
 /// The program a start runs: [`FIRST`] or a later one.
@@ -361,6 +370,15 @@ pub fn first_start(home: &Home) -> bool {
     let made = dir(home).join(NATIVE);
     // (A pack Native found damaged is made again.)
     !made.join("render.pack").is_file() || made.join("render.pack.damaged").is_file()
+}
+
+/// Whether this start is to write the game's own program (not signed: antivirus programs may ask about it): there is none, or Native was brought up
+/// to date since and has not been started yet.
+fn writes_program(home: &Home) -> bool {
+    let at = |p: PathBuf| p.metadata().and_then(|m| m.modified()).ok();
+    let (engine, made) = (at(starter(home)), at(program(home)));
+    let started = || std::fs::read_dir(home.logs()).into_iter().flatten().flatten().any(|e| e.file_name().to_string_lossy().ends_with("native.log") && at(e.path()) > engine);
+    made.is_none() || made < engine && !started()
 }
 
 pub(crate) fn spawn(start: &Start, log: &Path) -> Result<Child, String> {
@@ -657,7 +675,8 @@ pub fn play(home: &Home, start: &Start, discord: Option<&str>, say: &dyn Fn(Prog
     let log = home.logs().join(engine::log_name("native.log"));
     let launch = serde_json::json!({ "Engine": NATIVE, "Version": start.tag, "Console": start.console, "Picture": start.picture, "Settings": start.settings });
     home::write_atomic(&engine::with_end(&log, ".launch.json"), launch.to_string().as_bytes())?;
-    say(Progress { state: "preparing", stage: "native_files", engine: NATIVE, ..Progress::default() });
+    let message = if writes_program(home) { "native_new" } else { "" };
+    say(Progress { state: "preparing", stage: "native_files", message: message.into(), engine: NATIVE, ..Progress::default() });
     let mut child = spawn(start, &log)?;
     let out = engine::with_end(&log, ".stdout.log");
     let (mut read, mut held, mut game_log, mut began, mut last) = (0u64, None::<Held>, None::<PathBuf>, None::<Instant>, None::<Progress>);
@@ -674,7 +693,7 @@ pub fn play(home: &Home, start: &Start, discord: Option<&str>, say: &dyn Fn(Prog
             step = if line.trim() == "steps done" { None } else { step_of(&line).or(step) };
         }
         // At every look while a step works, new line or not: one that stands still loses its pace.
-        let now = step.as_ref().filter(|_| held.is_none()).map(|(said, cost)| pace.of(since.elapsed(), said, *cost));
+        let now = step.as_ref().filter(|_| held.is_none()).map(|(said, cost)| Progress { message: message.into(), ..pace.of(since.elapsed(), said, *cost) });
         if let Some(now) = now.filter(|now| last.as_ref() != Some(now)) {
             last = Some(now.clone());
             say(now);
@@ -1016,6 +1035,31 @@ mod tests {
         }
     }
 
+    /// A window opened before a release is out keeps the list of the one before it: 3.1.0 was told to update to 3.0.1.
+    #[test]
+    fn a_list_that_is_behind_takes_nobody_back() {
+        let of = |v: &str| Release { version: v.into(), tag: format!("v{v}"), sha256: v.into(), ..Release::default() };
+        let note = |v: &str| Note { version: format!("v{v}"), exe_sha256: v.into(), old: too_old(v), ..Note::default() };
+        for (listed, own, have, gets) in [
+            ("3.0.1", "3.1.0", "3.1.0", ""),
+            ("3.0.1", "3.1.0", "3.0.1", "3.1.0"),
+            ("3.0.1", "3.1.0", "", "3.1.0"),
+            ("3.1.0", "3.1.0", "3.1.0", ""),
+            ("3.2.0", "3.1.0", "3.1.0", "3.2.0"),
+            ("3.1.0", "3.1.0", "3.2.0", ""),
+            ("3.0.0", "3.1.0", "3.0.0", "3.1.0"),
+            ("", "3.1.0", "3.0.1", "3.1.0"),
+            ("", "3.1.0", "3.1.0", ""),
+            ("3.0.0", "", "3.0.0", ""),
+        ] {
+            let some = |v: &str| (!v.is_empty()).then(|| of(v));
+            let have = (!have.is_empty()).then(|| note(have));
+            assert_eq!(offer(some(listed), some(own), have.as_ref()), some(gets), "{listed} {own} {have:?}");
+        }
+        // Another build of the same number is one to fetch, as before.
+        assert_eq!(offer(Some(of("3.1.0")), None, Some(&Note { exe_sha256: "local".into(), ..note("3.1.0") })), Some(of("3.1.0")));
+    }
+
     /// The process we start ends ten seconds into the game, the game may start itself again, and the same program
     /// compiles pipelines before and behind it: only the game is a session.
     #[test]
@@ -1176,6 +1220,23 @@ mod tests {
         cfg.picture.clear();
         assert_eq!(plan(home, &cfg, &pc).unwrap().args.len(), 2, "the console of the game's own menu");
         assert!(first_start(home) && !compiling(home));
+        // The word about antivirus programs: until the game's program is there, and once after Native was brought up to date.
+        let put = |at: PathBuf, s: u64| {
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+            std::fs::File::create(at).unwrap().set_modified(std::time::UNIX_EPOCH + Duration::from_secs(s)).unwrap();
+        };
+        let made = home.root.join("native").join("native").join("suspect-native.exe");
+        assert!(writes_program(home));
+        put(starter(home), 100);
+        put(made.clone(), 200);
+        assert!(!writes_program(home));
+        put(starter(home), 300);
+        put(home.logs().join("1-native.log"), 250);
+        assert!(writes_program(home), "brought up to date since");
+        put(home.logs().join("2-native.log"), 400);
+        assert!(!writes_program(home), "started since: what it makes is the same");
+        std::fs::remove_file(&made).unwrap();
+        assert!(writes_program(home), "taken away, by an antivirus program for one");
         // Discord: on, as Classic has it, or as said here.
         assert!(discord_on(home, &cfg));
         let file = crate::settings::path(home);
