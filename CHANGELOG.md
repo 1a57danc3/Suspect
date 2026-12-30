@@ -6,7 +6,43 @@
 
 Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
 
-[v3.2.0](#v320) · [v3.1.1](#v311) · [v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+[v3.2.1](#v321) · [v3.2.0](#v320) · [v3.1.1](#v311) · [v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.2.1
+
+A version of fixes: the launcher, Suspect Native and Suspect Classic ([credits](docs/v3.2.1/release/notes.md#credits)).
+
+### Suspect Native
+
+- **MVFG** — With the camera looking back while driving, a light strip of asphalt flickered under your car. Fixed in our tests; not seen in the game yet.
+- **Frame generation with few FPS** — F1 warns when it works from fewer than 20 real FPS, which is when the generated pictures come out broken.
+- **Finer hair with DLSS** — A new switch in F1 > Picture, on by default. Off, hair looks as it did before 3.2.0.
+- **Intel Arc, on Windows** — The lamps light the whole screen and not only its left part: confirmed by a tester with an Arc B580, who now gets in and plays. Several fixes for the game closing when the world loads, for the B series. With ray tracing off, a fix for reflections in the water that came out in blocks, not seen on an Arc yet. All the shaders are prepared again once.
+- **Radeon, on Windows** — Fixes, not confirmed, for the freeze after a few minutes on RX 7000, the flashes in the lights of cars and, on RX 6000, the coloured stripes in the rain. On RX 7000, power lines far away can look thinner or have gaps. A part of the shaders is made again.
+- **Radeon, on Linux** — On RX 7000 and later, glass and signs should no longer flicker in green and red. Those cards prepare all the shaders once more.
+- **Ray Reconstruction on NVIDIA** — With a mirror in view, the card's memory kept filling up. Fixed; no tester has tried it.
+- **RAM→VRAM texture cache** — Its queue grew without end. Fixed.
+- **With ray tracing off** — At night there should no longer be frames in which the light went away. Not confirmed.
+- **At the start** — A mod that changes the game's controller code no longer keeps the game from starting. If another program has the file of the compiled shaders open, Suspect Native reads it all the same, where it used to make them all again.
+
+### Suspect Classic
+
+- **MVFG** — The same fix under your car. Nothing else changes, and its shaders are not made again.
+
+### Launcher
+
+- **Saved games** — They go both ways between Suspect Classic and Suspect Native, with a warning if newer ones would be replaced.
+- **MFG Unlocker** — On a PC with two graphics cards it goes by the one the game runs on.
+- **Reset all** — In Suspect Native's options, if something fails halfway, the copies that **Undo** uses are not left mixed.
+- **Benchmarks** — VIrage 1.0.1, with PortWatch's profiles for Series X (4K, ray-traced shadows on Ultra) and Series S (1080p, on Low), of about 24 minutes each. Series X results made with 1.0.0 cannot be compared with the new ones. VIrage has to be downloaded again.
+
+### Known problems and not tried
+
+- With MVFG, in both engines, a light strip can still show under other cars while they move, and signs very close to you can come out broken.
+- On Intel Arc, with Suspect Native: few FPS (about 25 at 1080p on a B580, in the only measurement), wrong light with ray tracing on, and areas that are too bright at sunset.
+- On Linux, Suspect Native runs at about 5 FPS on Radeon cards, and on NVIDIA cards it can stop the card and it stutters.
+- The other known problems of 3.2.0 stay.
+- Not tried: Intel Arc of the A series, and what was not tried in 3.2.0, except Linux.
 
 ## v3.2.0
 

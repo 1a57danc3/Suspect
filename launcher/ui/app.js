@@ -1481,6 +1481,21 @@ async function savesDo(what, id, question, danger) {
   draw();
 }
 
+/** Puts the saved games of one engine (`from`) in the place of the other's (`to`), each `[engine, its saved games]`.
+ * Asked first where some are replaced, and warned of when those are the newer ones. */
+async function savesBring([from, theirs], [to, ours], yes) {
+  if (ours.length) {
+    const newer = ours[0].modified > theirs[0].modified;
+    const warning = newer ? ` ${say('ns_newer', ENGINES[to], when(ours[0].modified), ENGINES[from], when(theirs[0].modified))}` : '';
+    if (!(await ask(say('ns_q', ENGINES[from], ENGINES[to]) + warning, { danger: newer, yes }))) return;
+  }
+  if ((await attempt('saves_do', { native: to === 'native', what: 'bring', id: '' })) !== undefined) {
+    if (ours.length) toast(say('ns_done', ENGINES[to], say('ns_before', ENGINES[from])), false, 9000);
+    else toast(say('done'));
+  }
+  draw();
+}
+
 /** The title of a part of the library, with what is done to the whole of it at its far end. */
 const partHead = (title, ...actions) => h('div', { class: 'lib-head' }, h('h2', null, title), actions.some(Boolean) && h('div', { class: 'row-flex' }, actions));
 /** A part that is one thing to do: its name and its words on one side, its button on the other. */
@@ -1501,10 +1516,13 @@ function copiesPanel(s) {
     const text = d.toLocaleDateString(locale(), { dateStyle: 'full' });
     return text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
   };
+  const [here, there] = nativeOn() ? [ENGINES.native, ENGINES.classic] : [ENGINES.classic, ENGINES.native];
   const row = (c) => {
     const played = c.kind === 'played';
-    const asked = played ? `${say('saves_played')}, ${when(c.created)}` : c.name;
-    return h('tr', null, h('td', null, played ? say('saves_played') : h('bdi', null, c.name), c.kind === 'safety' && h('span', { class: 'tag' }, say('saves_auto'))),
+    // The name the program gives the copy it makes before `bring` (saves.rs, BROUGHT).
+    const name = c.kind === 'safety' && c.name === "Before bringing the other engine's games" ? say('ns_before', there) : c.name;
+    const asked = played ? `${say('saves_played')}, ${when(c.created)}` : name;
+    return h('tr', null, h('td', null, played ? say('saves_played') : h('bdi', null, name), c.kind === 'safety' && h('span', { class: 'tag' }, say('saves_auto'))),
       h('td', { class: 'note' }, new Date(c.created * 1000).toLocaleTimeString(locale(), { timeStyle: 'short' })), h('td', { class: 'r note' }, say(c.slots === 1 ? 'saves_slots_1' : 'saves_slots', c.slots)),
       h('td', { class: 'r lib-use' }, btn(say(played ? 'saves_back' : 'v_use'), () => savesDo('restore', c.id, say('saves_q_use', asked)), '', { title: say('saves_use') })),
       h('td', { class: 'r' }, btn(say('yes_delete'), () => savesDo('delete_copy', c.id, say('saves_q_copy', asked), true), 'quiet danger')));
@@ -1515,7 +1533,7 @@ function copiesPanel(s) {
     if (!days.has(day(at))) days.set(day(at), [h('tr', null, h('th', { colspan: 5, scope: 'colgroup' }, named(at)))]);
     days.get(day(at)).push(row(c));
   }
-  return panel(say('saves_copies'), say('saves_copies_sub'), copyFailed(s),
+  return panel(S.engines ? `${say('saves_copies')} \u00b7 ${here}` : say('saves_copies'), say('saves_copies_sub'), copyFailed(s),
     days.size ? h('div', { class: 'tw' }, h('table', null, [...days.values()].map((rows) => h('tbody', null, rows)))) : h('p', { class: 'note' }, say('saves_no_copies')));
 }
 
@@ -1527,10 +1545,18 @@ PAGES.saves = async () => {
   const [here, there] = nativeOn() ? [ENGINES.native, ENGINES.classic] : [ENGINES.classic, ENGINES.native];
   const bring = async (options) => {
     const path = await T.dialog.open(options);
-    if (path) await savesDo('import', path);
+    if (!path || (await attempt('saves_do', { native: nativeOn(), what: 'import', id: path })) === undefined) return;
+    // It is a copy like the others, and nothing changes in the game until it is chosen: asked at once.
+    const made = (await attempt('saves_list', { native: nativeOn() }))?.copies.find((c) => !s.copies.some((o) => o.id === c.id));
+    if (made && (await ask(say('saves_q_use', made.name), { yes: say('v_use') }))) return savesDo('restore', made.id);
+    toast(say('done'));
+    draw();
   };
+  const [ours, others] = [[nativeOn() ? 'native' : 'classic', s.slots], [nativeOn() ? 'classic' : 'native', s.other]];
   const other = s.other.length > 0 && rowPanel(there, say('ns_sub', there, here, when(s.other[0].modified)),
-    btn(say('ns_bring', there), () => savesDo('bring', '', s.slots.length ? say('ns_q', there, here) : ''), s.slots.length ? '' : 'primary', { disabled: gameBusy(), 'data-focus': 'other-saves' }));
+    h('div', { class: 'row-flex' },
+      btn(say('ns_bring', there), () => savesBring(others, ours, say('ns_bring', there)), s.slots.length ? '' : 'primary', { disabled: gameBusy(), 'data-focus': 'other-saves' }),
+      s.slots.length > 0 && btn(say('ns_send', there), () => savesBring(ours, others, say('ns_send', there)), '', { disabled: gameBusy() })));
   // Always in sight, at the foot of the panel.
   const keys = h('div', { class: 'g-actions' }, btn(say('saves_keep'), async () => {
     const name = await dialog(say('saves_copy_name'), { input: '' });

@@ -8,14 +8,14 @@
 
 ## Choose your download
 
-| File in [v3.2.0](https://github.com/DKSus17/Suspect/releases/tag/v3.2.0) | When to use it |
+| File in [v3.2.1](https://github.com/DKSus17/Suspect/releases/tag/v3.2.1) | When to use it |
 | --- | --- |
-| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/Suspect-Launcher.exe) | Start here if this is a new installation. The launcher downloads the engine you choose, Suspect Native or Suspect Classic. |
-| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/VIctory-Suspect-Launcher.exe) | The same launcher, byte for byte, under the name it had up to 2.4.0. Use it to [replace an earlier launcher by hand](#upgrade-or-switch-engines). It is also the file that the launchers of 2.x download to update themselves. |
-| [Suspect-Classic-3.1.0.zip](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/Suspect-Classic-3.1.0.zip) | Only to install Suspect Classic by hand. It is about 380 MB. Do not extract it. |
-| `Suspect-Native-3.2.0.exe` | Suspect Native 3.2.0, a modified version of another free project (GPL-3.0-or-later, [credits](../README.md#license-and-notices)), with Suspect's identity. The launcher downloads it, checks it and puts it in its place by itself. |
-| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/SHA256SUMS.txt) | To check that a download is the published file. |
-| Archives ending in `-source.zip` or `-licenses.zip` | To read or build the source and review the licenses: `Suspect-v3.2.0-source.zip` and `Suspect-v3.2.0-licenses.zip`. `Suspect-Native-3.2.0-source.zip` is the source of Suspect Native, apart from ours. They cannot be installed as engines. |
+| [Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/Suspect-Launcher.exe) | Start here if this is a new installation. The launcher downloads the engine you choose, Suspect Native or Suspect Classic. |
+| [VIctory-Suspect-Launcher.exe](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/VIctory-Suspect-Launcher.exe) | The same launcher, byte for byte, under the name it had up to 2.4.0. Use it to [replace an earlier launcher by hand](#upgrade-or-switch-engines). It is also the file that the launchers of 2.x download to update themselves. |
+| [Suspect-Classic-3.2.1.zip](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/Suspect-Classic-3.2.1.zip) | Only to install Suspect Classic by hand. It is about 380 MB. Do not extract it. |
+| `Suspect-Native-3.2.1.exe` | Suspect Native 3.2.1, a modified version of another free project (GPL-3.0-or-later, [credits](../README.md#license-and-notices)), with Suspect's identity. The launcher downloads it, checks it and puts it in its place by itself. |
+| [SHA256SUMS.txt](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/SHA256SUMS.txt) | To check that a download is the published file. |
+| Archives ending in `-source.zip` or `-licenses.zip` | To read or build the source and review the licenses: `Suspect-v3.2.1-source.zip` and `Suspect-v3.2.1-licenses.zip`. `Suspect-Native-3.2.1-source.zip` is the source of Suspect Native, apart from ours. They cannot be installed as engines. |
 
 The files of the versions up to 2.4.0 keep the names they were published with, such as `VIctory-Suspect-Engine-2.4.0.zip`.
 
@@ -38,7 +38,7 @@ You do not have to look your card up: the launcher asks it, and says for each en
 1. Open `Suspect-Launcher.exe`. Choose **Settings → Game folder** and select the folder that has `game_scarlett_master.exe`.
 2. Open **Library → Versions** and install your engine. You can have both.
    - **Suspect Native** — Press **Install** on SUSPECT NATIVE.
-   - **Suspect Classic** — Choose **Download engine**. To install it by hand, choose **Add local ZIP** and select `Suspect-Classic-3.1.0.zip` without extracting it. Check that 3.1.0 says **In use**.
+   - **Suspect Classic** — Choose **Download engine**. To install it by hand, choose **Add local ZIP** and select `Suspect-Classic-3.2.1.zip` without extracting it. Check that 3.2.1 says **In use**.
 3. Choose **SUSPECT NATIVE** or **SUSPECT CLASSIC** on the first page. The launcher remembers the last one you used.
 4. Suspect Classic only: in **Graphics → Advanced settings**, apply the **Starting point** for your card.
 5. Suspect Classic only, recommended: in **Tools → Windows & PC → Driver profile**, choose **Set the profile**. Without it the game may close by itself. It changes a single driver value, for the game's own file only (`suspect-classic.exe`, and the names it had before), and Windows asks for administrator permission. The driver knows the game by its file name, so if you set the profile in an earlier version you have to set it again once when you move to 3.0.0.
@@ -70,11 +70,12 @@ DLSS 5 stays off until you turn on **DLSS 5 (Neural Rendering)** in **Graphics**
 
 **Benchmarks** has [VIrage](https://github.com/VIrage-bench/VIrage), an open benchmark for this game made by another project (GPL-3.0-or-later). It works with Suspect Classic and Suspect Native from 3.1.0 on.
 
-- **Tests** — Quick: one 60-second route, about 1 min 30 s. Reference: the seven passes, each after a warm-up flight, about 24 min. The PortWatch choice is those same seven without the warm-up, about 12 min.
-- **The first time** — VIrage is downloaded (3.5 MB) and your engine's cache is copied for it (about 5 GB per engine, or as much as yours takes). If you have not played with that engine before, the first test is much longer. **Storage** lets you delete those copies.
+- **Tests** — Quick: one 60-second route, about 1 min 30 s. Reference: the seven passes, each after a warm-up flight, about 24 min. The PortWatch choice is those same seven as PortWatch asks for them: with the warm-up, and the ray-traced shadows at its level (Ultra on Series X, Low on Series S), about 24 min. Keep the game in front meanwhile, as VIrage takes pictures of it.
+- **The first time** — VIrage is downloaded (3.7 MB) and your engine's cache is copied for it (about 5 GB per engine, or as much as yours takes). If you have not played with that engine before, the first test is much longer. **Storage** lets you delete those copies.
+- **If you used VIrage before 3.2.1** — The launcher now uses VIrage 1.0.1, and downloads it again. Series X results made with 1.0.0 cannot be compared with the new ones.
 - **Profiles** — Series S (1080p output) and Series X (4K output). Series X is validated only on a 4K screen.
 - It needs DLSS or FSR. It uses no frame generation and no motion blur, and does not change your settings, mods or saved games.
-- **Nothing is uploaded.** **Export to PortWatch** copies the files to a folder; you send them yourself, and PortWatch decides whether it accepts them.
+- **Nothing is uploaded.** **Export to PortWatch** copies the files and a picture to a folder; you send them yourself, and PortWatch decides whether it accepts them.
 
 ## Mods
 
@@ -111,7 +112,7 @@ The launchers of 2.x put in or downloaded four mods: the menu on **Insert** (SUS
 
 ## Linux
 
-Linux support is experimental: releases are tested on Windows only, and nobody has played 3.2.0 on Linux yet. The release has no Linux executable. On Linux, you build the launcher from this repository, and it runs the Windows engine of Suspect Classic through Proton with umu-launcher. It does not start Suspect Native. You need the same processor, memory, NVIDIA GPU and game files as on Windows.
+Linux support is experimental: we test the releases on Windows only. Testers have tried Suspect Native on Linux with a Radeon and with an NVIDIA card, and it has problems with both. With an NVIDIA card it can stop the graphics card, and it stutters: there is no fix for it. With a Radeon it is [very slow](#radeon-on-linux-suspect-native-from-steam). The release has no Linux executable. On Linux, you build the launcher from this repository, and it runs the Windows engine of Suspect Classic through Proton with umu-launcher. It does not start Suspect Native. You need the same processor, memory, NVIDIA GPU and game files as on Windows.
 
 1. Install the dependencies and the launcher as the [Linux launcher guide](../launcher/linux/README.md) describes. The install script needs no administrator rights and adds **Suspect Launcher** to the applications menu.
 2. Start the launcher and follow step 4 of that guide: **Versions → Download engine**, the game folder and **PLAY**. The launcher downloads the same engine as the Windows one. On the first start, it also downloads Microsoft's shader compiler and sets up Proton.
@@ -120,12 +121,12 @@ The Linux launcher has no self-update or NVIDIA driver profile. To update it, pu
 
 ### Radeon on Linux: Suspect Native from Steam
 
-The Linux launcher needs an NVIDIA card. With a Radeon, Suspect Native can be started from Steam through Proton instead. **We have not tried this on Linux**, so we cannot say whether it works on your PC or how fast it runs. The card needs mesh shaders: a Radeon RX 6000 or newer, with an up-to-date Mesa.
+The Linux launcher needs an NVIDIA card. With a Radeon, Suspect Native can be started from Steam through Proton instead. **It runs at about 5 FPS.** 3.2.1 has a fix for that inside, but it is off, because it can freeze the picture after some minutes. On RX 7000 and newer, panes of glass and signs should no longer flicker in green and red. We have not tried these steps ourselves. The card needs mesh shaders: a Radeon RX 6000 or newer, with an up-to-date Mesa.
 
 1. Install a Proton: GE-Proton 11-19 or newer from [its releases](https://github.com/GloriousEggroll/proton-ge-custom/releases), unpacked in Steam's `compatibilitytools.d` folder, or Proton Experimental from Steam. Do not use GE-Proton 11-18: its author withdrew it. Restart Steam after you unpack one.
-2. Download [`Suspect-Native-3.2.0.exe`](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/Suspect-Native-3.2.0.exe) and put it in your game folder, next to `game_scarlett_master.exe`. It makes a folder called `native` there.
+2. Download [`Suspect-Native-3.2.1.exe`](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/Suspect-Native-3.2.1.exe) and put it in your game folder, next to `game_scarlett_master.exe`. It makes a folder called `native` there.
 3. In Steam, choose **Games → Add a Non-Steam Game to My Library → Browse**, select that file and add it.
-4. Open the **Properties** of the new entry. In **Compatibility**, force the use of a compatibility tool and choose the Proton of step 1. Leave the launch options empty.
+4. Open the **Properties** of the new entry. In **Compatibility**, force the use of a compatibility tool and choose the Proton of step 1. In **Launch Options**, type `radv_wait_for_vm_map_updates=true %command%`: without it, a tester with an RX 9070 got a black screen soon after the world loaded.
 5. Press **Play** in Steam. The first start makes the game's programs from your own game files and compiles its shaders, which takes long. Let it finish.
 6. In the game, F1 opens the menu. Close the game from there, not with **Stop** in Steam.
 
@@ -137,11 +138,11 @@ For a setup problem, check [Troubleshooting](TROUBLESHOOTING.md#the-game-will-no
 
 First make a copy in **Library → Saved games → Make a copy**.
 
-**From 3.1.0 or 3.1.1.** Update the launcher, then Suspect Native in **Library → Versions**. Suspect Classic stays at 3.1.0: there is nothing to do. The first start of Suspect Native takes longer, because it prepares again what changed. Leave it open.
+**From 3.1.0, 3.1.1 or 3.2.0.** Update the launcher, then your engines in **Library → Versions**: Suspect Native, Suspect Classic or both, to 3.2.1. Classic's shaders do not change, so you do not wait for them again. The first start of Suspect Native can take longer, because it prepares again what changed: on Intel cards, all the shaders; on Radeon cards, part of them, or all on Linux with an RX 7000 or 9000. Leave it open.
 
-**From v1.2.0 or newer.** Update the launcher first. After it restarts, open **Library → Versions**, install the Classic engine and check that **v3.1.0** says **In use**, or install Suspect Native, or both. Everything of Classic stays: its versions, settings, saved games, your own mods, caches and session history. The mods that the 2.x launcher put in, like the menu on Insert, [do not come with the 3.0.0 engine](#if-you-had-the-mods-of-the-2x-launcher).
+**From v1.2.0 or newer.** Update the launcher first. After it restarts, open **Library → Versions**, install the Classic engine and check that **v3.2.1** says **In use**, or install Suspect Native, or both. Everything of Classic stays: its versions, settings, saved games, your own mods, caches and session history. The mods that the 2.x launcher put in, like the menu on Insert, [do not come with the 3.0.0 engine](#if-you-had-the-mods-of-the-2x-launcher).
 
-**From an earlier version, or by hand.** Close the game and the launcher, replace `VIctory-Suspect-Launcher.exe` with the [file of that same name](https://github.com/DKSus17/Suspect/releases/download/v3.2.0/VIctory-Suspect-Launcher.exe) and install your engine in **Library → Versions**. Your shortcuts, your pins and your Steam entry go on working, because the file keeps its name. `Suspect-Launcher.exe` is the same program for new installations. If you put it beside an earlier `VIctory-Suspect-Launcher.exe`, the launcher says so and offers to replace that one with this version, because your shortcuts and Steam may still open the earlier one.
+**From an earlier version, or by hand.** Close the game and the launcher, replace `VIctory-Suspect-Launcher.exe` with the [file of that same name](https://github.com/DKSus17/Suspect/releases/download/v3.2.1/VIctory-Suspect-Launcher.exe) and install your engine in **Library → Versions**. Your shortcuts, your pins and your Steam entry go on working, because the file keeps its name. `Suspect-Launcher.exe` is the same program for new installations. If you put it beside an earlier `VIctory-Suspect-Launcher.exe`, the launcher says so and offers to replace that one with this version, because your shortcuts and Steam may still open the earlier one.
 
 - Keep your data folder. It has your saves, your settings and your shaders.
 - If you come from 1.x, check your keys in F10. The launcher can [bring back the ones you had](FAQ.md#my-keys-changed-after-updating-from-1x-how-do-i-get-them-back).
@@ -163,7 +164,7 @@ Since 3.0.0 the project is called Suspect, and its folder and its programs have 
 
 **To go back to a 2.x launcher**, close the game and the 3.x launcher first: a 2.x launcher does not know when a 3.0 game is running. Then either rename `%LOCALAPPDATA%\Suspect` to `VIctorySuspect`, or set the environment variable `VICTORY_SUSPECT_HOME` to the full path of `%LOCALAPPDATA%\Suspect`. A 2.x launcher does not install 3.0 engines.
 
-**To change engine**, choose the other one on the first page or in **Library → Versions**. Each engine keeps its own files, caches, settings and saved games. **Library → Saved games** can bring those of the other engine, in both directions: the ones it replaces are copied first.
+**To change engine**, choose the other one on the first page or in **Library → Versions**. Each engine keeps its own files, caches, settings and saved games. **Library → Saved games** takes them from either engine to the other: the ones replaced are copied first, and it warns you if they are the newer ones.
 
 ---
 

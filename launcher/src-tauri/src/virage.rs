@@ -19,12 +19,12 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 
-pub const URL: &str = "https://github.com/VIrage-bench/VIrage/releases/download/v1.0.0/virage-v1.0.0-headless-win-x64.zip";
-const NAME: &str = "virage-v1.0.0-headless-win-x64";
-const ZIP_SIZE: u64 = 3_527_629;
-const ZIP_SHA256: &str = "6349c732b1658376436b6b7ad213a1a1cd4df438bfdd2c5229542698dcdf62a0";
+pub const URL: &str = "https://github.com/VIrage-bench/VIrage/releases/download/v1.0.1/virage-v1.0.1-headless-win-x64.zip";
+const NAME: &str = "virage-v1.0.1-headless-win-x64";
+const ZIP_SIZE: u64 = 3_714_086;
+const ZIP_SHA256: &str = "8c3bd87a42d93a3a68c2c02e982b9618bc62392d2370a5ee2dbffa8b111ffa42";
 /// Of `mods\VIrage.asi`, the one module an engine loads for a run.
-pub const MODULE_SHA256: &str = "ea953503209a1b5439a56950408894ff0be76fbc5c580fc081c5ad9d2f63a5de";
+pub const MODULE_SHA256: &str = "a700f103a076a08519fc223be22c4bb0448ca1d94f3864a35ebc179760f3a51d";
 const TRACK: &str = "tracks/virage-reference.toml";
 const QUICK: &str = "routes/city_60s.flight";
 
@@ -40,7 +40,7 @@ fn sessions(home: &Home) -> PathBuf {
     root(home).join("sessions")
 }
 fn package_dir(home: &Home) -> PathBuf {
-    root(home).join("package").join("v1.0.0")
+    root(home).join("package").join("v1.0.1")
 }
 fn current() -> Option<PathBuf> {
     CURRENT.lock().unwrap_or_else(|e| e.into_inner()).clone()
@@ -99,7 +99,7 @@ fn ensure(home: &Home, tell: &dyn Fn(u64, u64)) -> Result<Package, String> {
     if !update::sha256_file(&zip).is_ok_and(|h| h == ZIP_SHA256) {
         // One download at a time, also with the updates: they share their Cancel.
         let _operation = crate::UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
-        let release = update::Release { version: "1.0.0".into(), tag: "v1.0.0".into(), url: URL.into(), size: ZIP_SIZE, sha256: ZIP_SHA256.into(), ..Default::default() };
+        let release = update::Release { version: "1.0.1".into(), tag: "v1.0.1".into(), url: URL.into(), size: ZIP_SIZE, sha256: ZIP_SHA256.into(), ..Default::default() };
         let done = AtomicU64::new(0);
         FETCHING.store(true, Ordering::SeqCst);
         // What says the progress stays on this thread; the download goes on another.
@@ -249,11 +249,11 @@ fn request(engine: &str, console: &str, kind: &str) -> Result<Request, String> {
     let engine = [native::CLASSIC, native::NATIVE].into_iter().find(|e| *e == engine).ok_or("unknown_engine")?;
     let console = ["series-s", "series-x"].into_iter().find(|c| *c == console).ok_or("unknown")?;
     // `auto` flies no prewarm run with one measured run. The quick test asks for one, and so does the reference:
-    // VIrage's `1080p-standard` seal needs it. PortWatch keeps `auto`.
+    // VIrage's own seals need it, PortWatch's two boards among them.
     let (route, preset, warmup) = match kind {
         "quick" => (QUICK, "custom", "1"),
         "reference" => (TRACK, if console == "series-s" { "1080p-standard" } else { "custom" }, "1"),
-        "portwatch" => (TRACK, "custom", "auto"),
+        "portwatch" => (TRACK, if console == "series-s" { "portwatch-series-s" } else { "portwatch-series-x" }, "1"),
         _ => return Err("unknown".into()),
     };
     Ok(Request { engine, console, route, preset, runs: 1, warmup })
@@ -796,7 +796,18 @@ fn documents(at: &Path, under: &str, out: &mut Vec<String>) -> Result<(), String
     Ok(())
 }
 
-/// VIrage's documents of one session, byte for byte and under their own paths, in a new folder of their own.
+/// The picture VIrage marks as the one to send with the documents, beside the one of `files` that names it.
+fn picture(series: &Path, files: &[String]) -> Option<String> {
+    files.iter().filter(|f| f.ends_with("run_01.json")).find_map(|f| {
+        let doc = json(&series.join(f))?;
+        let first = doc["snapshots"]["items"].as_array()?.iter().find(|i| i["send_first"] == Value::Bool(true))?;
+        let name = first["file"].as_str().filter(|n| n.ends_with(".png") && one_folder(n))?;
+        let at = format!("{}{name}", f.strip_suffix("run_01.json")?);
+        std::fs::symlink_metadata(series.join(&at)).is_ok_and(|m| m.is_file()).then_some(at)
+    })
+}
+
+/// VIrage's documents of one session and its picture, byte for byte and under their own paths, in a new folder of their own.
 pub fn export(home: &Home, id: &str) -> Result<Exported, String> {
     let dir = session_dir(home, id)?;
     if current().as_ref() == Some(&dir) {
@@ -811,6 +822,7 @@ pub fn export(home: &Home, id: &str) -> Result<Exported, String> {
         return Err("virage:no_results".into());
     }
     files.sort();
+    files.extend(picture(&series, &files));
     let (_, to) = claim(&root(home).join("exports"), id)?;
     for file in &files {
         let bytes = std::fs::read(series.join(file)).map_err(|e| e.to_string())?;

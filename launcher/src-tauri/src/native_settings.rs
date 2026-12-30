@@ -446,7 +446,7 @@ pub fn view(home: &Home, pc: &Pc) -> Result<View, String> {
     let console = if picture.is_empty() { said(&menu, "console") } else { picture.into() };
     let ps5_on = picture != "series-s" && said(&menu, "console") != "series-s" && ps5_for(pc).all(|(d, v)| value(d) == v);
     let s_size = size_on_s(home, pc, &settings);
-    let arch = pc.card.as_ref().map(|c| c.arch);
+    let arch = pc.card_for(true).map(|c| c.arch);
     let ada = arch == Some(gpu::Arch::Ada);
     // Who paces the frames, as Native has it (its `render/streamline.rs`, `stays_out`): by its name Streamline goes with Frame Warp too.
     let backend = said(&menu, "fg_backend");
@@ -530,6 +530,42 @@ pub fn change(home: &Home, pc: &Pc, changes: &[Change]) -> Result<View, String> 
     view(home, pc)
 }
 
+/// A file as it is; `None` where there is none.
+fn bytes(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// Makes the two `copies` what `is` says. They are of one moment, or an undo would mix two resets: both are written in full beside their places
+/// before either takes it, and where the second cannot, the first is again what it was (`now`).
+fn keep(copies: &[PathBuf; 2], is: &[Option<Vec<u8>>; 2], now: &[Option<Vec<u8>>; 2]) -> Result<(), String> {
+    let new = copies.each_ref().map(|copy| copy.with_extension("before-reset-new"));
+    let place = |at: usize| match &is[at] {
+        Some(_) => std::fs::rename(&new[at], &copies[at]),
+        None if copies[at].exists() => std::fs::remove_file(&copies[at]),
+        None => Ok(()),
+    };
+    let written = new.iter().zip(is).try_for_each(|(new, is)| is.as_ref().map_or(Ok(()), |is| home::write_atomic(new, is)));
+    let mut first = false;
+    let done =
+        written.and_then(|()| (0..2).try_for_each(|at| place(at).map(|()| first = true).map_err(|e| format!("{}: {e}", copies[at].display()))));
+    if done.is_err() {
+        for new in &new {
+            let _ = std::fs::remove_file(new);
+        }
+        if first {
+            let _ = match &now[0] {
+                Some(now) => home::write_atomic(&copies[0], now),
+                None => std::fs::remove_file(&copies[0]).map_err(|e| e.to_string()),
+            };
+        }
+    }
+    done
+}
+
 /// Every option back to the game's own, those that are not for this card too; the rest of both files stays. Both are kept as they were
 /// first, unless nothing is set. `nvapi_cvv` stays as F1's own reset leaves it: without it Native does not start on some PCs. So do the
 /// keys left to the player's mods, which are on another page.
@@ -540,20 +576,17 @@ pub fn reset(home: &Home, pc: &Pc) -> Result<View, String> {
     let set = |d: &&Def| !said(if d.at == At::Menu { &menu_text } else { &settings_text }, d.key).is_empty();
     let sets: Vec<_> = DEFS.iter().filter(|d| d.key != "nvapi_cvv" && d.page != "mods").filter(set).map(|d| (d, "")).collect();
     if !sets.is_empty() {
-        for (path, text) in [(&menu, &menu_text), (&settings, &settings_text)] {
-            let kept = before_reset(path);
-            if path.exists() {
-                home::write_atomic(&kept, text.as_bytes())?;
-            } else if kept.exists() {
-                // Of an earlier reset: the two are of one moment.
-                std::fs::remove_file(&kept).map_err(|e| format!("{}: {e}", kept.display()))?;
-            }
-        }
+        let copies = [before_reset(&menu), before_reset(&settings)];
+        let older = [bytes(&copies[0])?, bytes(&copies[1])?];
+        let was = [bytes(&menu)?, bytes(&settings)?];
+        keep(&copies, &was, &older)?;
         if let Err(e) = write(home, pc, &sets, None) {
             // Half done: back to what the player had, or the next reset would keep the half as theirs.
             for (path, text) in [(&menu, &menu_text), (&settings, &settings_text)].into_iter().filter(|(_, text)| !text.is_empty()) {
                 let _ = home::write_atomic(path, text.as_bytes());
             }
+            // Nothing was reset, so what an undo brings back is still the reset before this one.
+            let _ = keep(&copies, &older, &was);
             return Err(e);
         }
     }
@@ -708,7 +741,8 @@ mod tests {
         std::fs::create_dir_all(ini(home).parent().unwrap()).unwrap();
         std::fs::write(&dll, b"MZ").unwrap();
         native::install(home, &dll, "v3.2.0").unwrap();
-        let look = |arch| view(home, &Pc { card: Some(gpu::Card { vendor: gpu::NVIDIA, arch, ..Default::default() }), ..Pc::default() }).unwrap();
+        let card = |arch| Some(gpu::Card { vendor: gpu::NVIDIA, arch, ..Default::default() });
+        let look = |arch| view(home, &Pc { card: card(arch), native_card: card(arch), ..Pc::default() }).unwrap();
         let says = |arch| {
             let v = look(arch);
             (v.fsr_frames, v.unlocker, v.rtx40, v.streamline)
@@ -717,6 +751,11 @@ mod tests {
         assert_eq!([ampere, ada, blackwell].map(says), [(true, false, "", true), (false, false, "on", false), (false, false, "", true)]);
         Config { mfg_unlocker: dll.display().to_string(), ..Config::default() }.save(home).unwrap();
         assert_eq!([ampere, ada].map(says), [(true, true, "", true), (false, false, "on", false)]);
+        // Of two cards, the one Native draws with counts, not Classic's.
+        for (classic, native) in [(ampere, ada), (ada, ampere), (ampere, blackwell)] {
+            let v = view(home, &Pc { card: card(classic), native_card: card(native), ..Pc::default() }).unwrap();
+            assert_eq!((v.fsr_frames, v.unlocker, v.rtx40, v.streamline), says(native), "{native:?} beside {classic:?}");
+        }
         // What keeps Streamline out, and the player's word in Native's own menu.
         let menu = ini(home).with_file_name("menu_style.ini");
         for (settings, own, streamline, rtx40, off) in [
@@ -825,6 +864,63 @@ mod tests {
         std::fs::remove_file(&menu).unwrap();
         reset(&home, &pc).unwrap();
         assert!(before_reset(&settings).is_file() && !before_reset(&menu).exists());
+        let _ = std::fs::remove_dir_all(&home.root);
+    }
+
+    #[test]
+    fn a_reset_whose_copies_cannot_be_kept_leaves_the_pair_of_the_one_before() {
+        let home = Home { root: std::env::temp_dir().join(format!("suspect-native-pair-{}", std::process::id())) };
+        let _ = std::fs::remove_dir_all(&home.root);
+        let [menu, settings] = files(&home);
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        let pc = Pc::default();
+        let read = |path: &Path| std::fs::read_to_string(path).unwrap();
+        let set = |hdr: &str, aniso: &str| {
+            std::fs::write(&settings, hdr).unwrap();
+            std::fs::write(&menu, aniso).unwrap();
+        };
+        let (old, new) = (("[picture]\nhdr = on\n", "aniso = 8\n"), ("[picture]\nhdr = off\n", "aniso = 4\n"));
+        set(old.0, old.1);
+        assert!(reset(&home, &pc).unwrap().undo);
+        set(new.0, new.1);
+        let nothing_changed = || {
+            assert_eq!((read(&before_reset(&settings)).as_str(), read(&before_reset(&menu)).as_str()), old, "the copies are of the first reset");
+            assert_eq!((read(&settings).as_str(), read(&menu).as_str()), new, "and nothing is reset");
+            let left = std::fs::read_dir(settings.parent().unwrap()).unwrap().flatten().filter(|f| f.path().is_file()).count();
+            assert_eq!(left, 4, "nothing else is left beside them");
+        };
+        // The second copy cannot be written.
+        let taken = before_reset(&settings).with_extension("before-reset-new");
+        std::fs::create_dir(&taken).unwrap();
+        assert!(reset(&home, &pc).is_err());
+        nothing_changed();
+        std::fs::remove_dir(&taken).unwrap();
+        // It is written, and cannot take its place: another program has the older one.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(before_reset(&settings)).unwrap();
+            assert!(reset(&home, &pc).is_err());
+            nothing_changed();
+            drop(held);
+            // The copies are kept, and a file cannot be reset.
+            let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(&menu).unwrap();
+            assert!(reset(&home, &pc).is_err());
+            nothing_changed();
+            drop(held);
+            // Nor are the copies mixed when the earlier ones cannot be put back then.
+            let copies = [before_reset(&menu), before_reset(&settings)];
+            let (older, was) = (copies.each_ref().map(|c| bytes(c).unwrap()), [bytes(&menu).unwrap(), bytes(&settings).unwrap()]);
+            keep(&copies, &was, &older).unwrap();
+            let held = std::fs::OpenOptions::new().read(true).share_mode(1).open(&copies[1]).unwrap();
+            assert!(keep(&copies, &older, &was).is_err());
+            drop(held);
+            assert_eq!(copies.each_ref().map(|c| bytes(c).unwrap()), was);
+            keep(&copies, &older, &was).unwrap();
+            nothing_changed();
+        }
+        undo_reset(&home, &pc).unwrap();
+        assert_eq!((read(&settings).as_str(), read(&menu).as_str()), old);
         let _ = std::fs::remove_dir_all(&home.root);
     }
 }

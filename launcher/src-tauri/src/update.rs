@@ -923,7 +923,7 @@ mod tests {
         assert!(!redirect_allowed(&[url("https://github.com/other/other/releases/download/v1/other.zip")], &cdn));
         // But VIrage's one package.
         assert!(redirect_allowed(&[url(crate::virage::URL)], &cdn));
-        assert!(!redirect_allowed(&[url(&crate::virage::URL.replace("v1.0.0", "v1.0.1"))], &cdn));
+        assert!(!redirect_allowed(&[url(&crate::virage::URL.replace("v1.0.1", "v1.0.0"))], &cdn));
     }
 
     #[test]

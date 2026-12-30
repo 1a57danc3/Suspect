@@ -356,6 +356,27 @@ for (const [query, text] of [
 
 // ---- the copies of the saved games ----
 
+// What is imported is a copy like the others: it is offered at once, and only the player's yes puts it in use.
+for (const yes of [true, false]) {
+  const w = await open('?later&rich');
+  w.use('en');
+  await w.go('saves');
+  const invoke = w.core.invoke;
+  let imported = false;
+  w.core.invoke = async (name, args) => {
+    const r = await invoke(name, args);
+    imported ||= name === 'saves_do' && args.what === 'import';
+    return name === 'saves_list' && imported ? { ...r, copies: [{ id: 'copy-9-0', name: 'Imported: mine', kind: 'own', automatic: false, created: 9, slots: 1 }, ...r.copies] } : r;
+  };
+  w.dialog.open = async () => 'D:\\Saves';
+  const done = [...w.main.querySelectorAll('button')].find((b) => b.textContent === w.words.saves_import[0]).fire('click');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(w.document.getElementById('modal').textContent.includes('Imported: mine'));
+  await [...w.document.querySelectorAll('#modal button')].find((b) => b.textContent === w.words[yes ? 'v_use' : 'cancel'][0]).fire('click');
+  await done;
+  assert.deepEqual([...w.calls].filter(([name]) => name === 'saves_do').map(([, { what, id }]) => [what, id]), [['import', 'D:\\Saves'], ...(yes ? [['restore', 'copy-9-0']] : [])]);
+}
+
 {
   const w = await open('?later&rich&bad');
   w.use('en');
@@ -1794,9 +1815,25 @@ const button = (label) => later.main.querySelectorAll('button').find((b) => b.te
     if (asks) {
       await new Promise((r) => setTimeout(r));
       assert.ok(w.document.getElementById('modal').textContent.includes(text('ns_q')), query);
+      assert.ok(w.document.getElementById('modal').textContent.includes(w.words.ns_newer[0].split('(')[0].replace('{0}', `SUSPECT ${here}`)), `${query}: those that go are the newer ones`);
       assert.equal(count(w, 'saves_do'), 0, 'not before the answer');
-      await [...w.document.querySelectorAll('#modal button')].find((b) => b.textContent === w.words.v_use[0]).fire('click');
+      await [...w.document.querySelectorAll('#modal button')].find((b) => b.textContent === text('ns_bring')).fire('click');
     }
+    await done;
+    assert.deepEqual({ ...w.calls.filter(([name]) => name === 'saves_do').at(-1)[1] }, { native, what: 'bring', id: '' }, query);
+    assert.equal(w.document.getElementById('toasts').textContent.includes(text('ns_before')), asks, `${query}: where the replaced ones are`);
+  }
+  // The other way without changing the engine first: those here go to the other engine.
+  for (const [query, there, native] of [['?engines&nativesaves', 'NATIVE', true], ['?engines=native&nativesaves', 'CLASSIC', false]]) {
+    const w = await open(query);
+    w.use('en');
+    await w.go('saves');
+    const send = w.words.ns_send[0].replace('{0}', `SUSPECT ${there}`);
+    const done = [...w.main.querySelectorAll('button')].find((b) => b.textContent === send).fire('click');
+    await new Promise((r) => setTimeout(r));
+    const asked = w.document.getElementById('modal').textContent;
+    assert.ok(asked.includes(`Replace the saved games of SUSPECT ${there}`) && !asked.includes(w.words.ns_newer[0].split(':')[0]), asked);
+    await [...w.document.querySelectorAll('#modal button')].find((b) => b.textContent === send).fire('click');
     await done;
     assert.deepEqual({ ...w.calls.filter(([name]) => name === 'saves_do').at(-1)[1] }, { native, what: 'bring', id: '' }, query);
   }

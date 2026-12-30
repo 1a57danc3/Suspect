@@ -84,7 +84,7 @@ Open **Settings** and choose one of the 13: English, Spanish, French, Brazilian 
 
 ### Can I play on Linux?
 
-Only experimentally, with the Linux launcher: nobody has played 3.0.0 on Linux yet. Releases are tested on Windows only and include no Linux executable, so you build the launcher from source. It runs the Windows engine of Suspect Classic through Proton with umu-launcher, and does not start Suspect Native. Follow [Installation → Linux](INSTALLATION.md#linux). To update it, pull the repository and run the install script again, as the [Linux launcher guide](../launcher/linux/README.md#update) shows. If the game does not start, see [Troubleshooting](TROUBLESHOOTING.md#the-game-will-not-start-on-linux). If you start the engine with a Proton command of your own, use the [Proton guide](../launcher/linux/PROTON.md).
+Only experimentally, with the Linux launcher. Releases are tested on Windows only and include no Linux executable, so you build the launcher from source. It runs the Windows engine of Suspect Classic through Proton with umu-launcher, and does not start Suspect Native. Follow [Installation → Linux](INSTALLATION.md#linux). To update it, pull the repository and run the install script again, as the [Linux launcher guide](../launcher/linux/README.md#update) shows. If the game does not start, see [Troubleshooting](TROUBLESHOOTING.md#the-game-will-not-start-on-linux). If you start the engine with a Proton command of your own, use the [Proton guide](../launcher/linux/PROTON.md).
 
 ### How do I update the Linux launcher from 1.1.0?
 

@@ -1,4 +1,22 @@
-**Windows v3.2.0** · [Setup](docs/v3.2.0/release/README.txt) · [Changes](docs/v3.2.0/release/notes.md) · [Español](docs/v3.2.0/release/notas.md)
+**Windows v3.2.1** · [Setup](docs/v3.2.1/release/README.txt) · [Changes](docs/v3.2.1/release/notes.md) · [Español](docs/v3.2.1/release/notas.md)
+
+## v3.2.1
+
+One PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB, with a 16:9 screen, December 30, 2026. The frame rates are of this PC only.
+
+| What | Result |
+| --- | --- |
+| Both engines: first start on an installation of 3.2.0, with its shaders already made | Neither engine made them again |
+| Both engines: VIrage 1.0.1 quick test, Series S, from the launcher's window | Completed and validated. Both looked right and closed with no errors. 18.8 FPS with Suspect Native and 21.0 with Suspect Classic, one run of each, with VIrage's own settings. One of them, `disable_dof`, slows Suspect Native down |
+| Suspect Native: the seven passes of PortWatch, Series S, from the launcher's window | Completed and validated. From 29.5 to 41.9 FPS, by pass |
+| Suspect Native: frame rate against 3.2.0, at 1080p with DLSS Quality | 31.7 FPS with 3.2.1 and 31.6 with 3.2.0. 1% low: 20.3 and 19.7. One run of each, same conditions, with VIrage 1.0.0 and `disable_dof` off |
+| Suspect Native on an Arc B580, in a test build of 3.2.1 | 14 minutes of play with the whole screen lit, by the tester's account and log. It closed with no problems |
+| MVFG under the player's car | Our tests with saved pictures get it right. Not seen while driving in the game |
+| Automatic tests of the launcher | 638 pass, 0 fail, 16 not run |
+| Automatic tests of Suspect Native | 1,501 pass, 1 fails, 68 are not run by themselves. The one that fails is the one of 3.2.0: it only compares a small shader's file with what its source gives today, and they are not the same byte for byte |
+| The changes for Radeon, on Windows and on Linux | Not confirmed in the game |
+| VIrage 1.0.1: PortWatch with Suspect Classic, and on Series X | Not tried |
+| Linux, on our PC | Not tried |
 
 ## v3.2.0
 

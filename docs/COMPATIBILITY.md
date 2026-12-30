@@ -81,7 +81,7 @@ Software tests cover resolutions and HUD positions up to 64:9. Physical displays
 
 ## Linux
 
-The [Linux launcher](../launcher/linux/README.md) runs the Windows engine of Suspect Classic through Proton and needs the same NVIDIA GPU as on Windows. It does not start Suspect Native. Linux support is experimental: releases are tested on Windows only, and nobody has played 3.0.0 on Linux yet. The Linux launcher has no NVIDIA driver profile. Its guide lists [its limits and what is untested under Proton](../launcher/linux/README.md#limitations).
+The [Linux launcher](../launcher/linux/README.md) runs the Windows engine of Suspect Classic through Proton and needs the same NVIDIA GPU as on Windows. It does not start Suspect Native. Linux support is experimental: releases are tested on Windows only. Testers have tried Suspect Native on Linux, started by hand, and it has [problems with both NVIDIA and Radeon](INSTALLATION.md#linux). The Linux launcher has no NVIDIA driver profile. Its guide lists [its limits and what is untested under Proton](../launcher/linux/README.md#limitations).
 
 ---
 

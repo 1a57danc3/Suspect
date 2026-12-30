@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! All the data here is synthetic, in the shape of VIrage 1.0.0's `run.v1` documents; VIrage's own tool is stood in
+//! All the data here is synthetic, in the shape of VIrage 1.0.1's `run.v1` documents; VIrage's own tool is stood in
 //! for by [`Fake`]. `with_viragesown_tool` runs the real one over documents VIrage's writer made (see its note).
 
 use super::*;
@@ -153,7 +153,8 @@ fn the_kinds_of_run_and_their_folders() {
     assert_eq!(of("series-s", "quick"), ("routes/city_60s.flight", "custom", 1, "1"));
     assert_eq!(of("series-s", "reference"), (TRACK, "1080p-standard", 1, "1"));
     assert_eq!(of("series-x", "reference"), (TRACK, "custom", 1, "1"));
-    assert_eq!(of("series-s", "portwatch"), (TRACK, "custom", 1, "auto"));
+    assert_eq!(of("series-s", "portwatch"), (TRACK, "portwatch-series-s", 1, "1"));
+    assert_eq!(of("series-x", "portwatch"), (TRACK, "portwatch-series-x", 1, "1"));
     assert!(request("other", "series-s", "quick").is_err() && request("classic", "ps5", "quick").is_err() && request("classic", "series-s", "x").is_err());
     let s = Scratch::new("virage-claim");
     assert_eq!(claim(&s.0.root, "a").unwrap().0, "a");
@@ -358,6 +359,14 @@ fn the_export_is_virage_s_documents_alone_byte_for_byte() {
     std::fs::write(Path::new(&done.folder).join("mine.txt"), "x").unwrap();
     let again = export(&s.0, &session.id).unwrap();
     assert!(again.folder != done.folder && !Path::new(&again.folder).join("mine.txt").exists());
+    // Of the pictures, the one VIrage marks to send; a name that leads elsewhere, or no such file, is none.
+    let at = dir.join("series").join("pass_01_abismo");
+    std::fs::write(at.join("run_01_snap_02.png"), "png").unwrap();
+    for (file, more) in [("run_01_snap_02.png", 1), ("../pass_01_abismo/run_01_snap_02.png", 0), ("none.png", 0)] {
+        edit(&at.join("run_01.json"), |d| d["snapshots"] = json!({ "items": [{ "file": "run_01_snap_01.png", "send_first": false }, { "file": file, "send_first": true }] }));
+        let done = export(&s.0, &session.id).unwrap();
+        assert_eq!((done.files.len(), done.files.contains(&"pass_01_abismo/run_01_snap_02.png".to_string())), (14 + more, more == 1), "{file}");
+    }
 }
 
 /// The reference flies each pass twice: what the warm-up writes is no measured pass, and goes to PortWatch with it.

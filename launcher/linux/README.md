@@ -1,6 +1,6 @@
 # Suspect Launcher for Linux
 
-The launcher runs the Windows engine through Proton with umu-launcher. **Linux support is experimental.** Releases are tested on Windows only, and nobody has played 3.0.0 on Linux yet.
+The launcher runs the Windows engine through Proton with umu-launcher. **Linux support is experimental.** Releases are tested on Windows only.
 
 The installer builds the [Linux client](../../launcher-linux/PLATFORM.md) from `launcher-linux/` on your PC. It downloads the same engine as the Windows launcher, from this project's GitHub releases, and checks its size and SHA-256. Keep the full checkout: the build also reads files of `launcher/src-tauri` and `legacy/1.x/engine`.
 
@@ -92,7 +92,7 @@ Then delete the `Suspect` folder. Saved games, engine versions and the Proton pr
 
 ## Limitations
 
-- Suspect Native is not in this client: it starts Suspect Classic only. With a Radeon, Native can be started [from Steam](../../docs/INSTALLATION.md#radeon-on-linux-suspect-native-from-steam) (we have not tried it on Linux).
+- Suspect Native is not in this client: it starts Suspect Classic only. With a Radeon, Native can be started [from Steam](../../docs/INSTALLATION.md#radeon-on-linux-suspect-native-from-steam) (testers have, and it is very slow).
 - No self-update or NVIDIA driver profile. The launcher answers the engine's question about NVIDIA's shader heap through dxvk-nvapi instead.
 - The choices of the launcher's 1.x pages are not carried over to `suspect.toml`: set them once with F10. Saved games are kept.
 - **Start once with gentle settings** uses a copy of your settings: what you change with F10 in that run is not kept.

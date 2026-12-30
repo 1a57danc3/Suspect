@@ -389,6 +389,11 @@ fn start_over(p: &Places) -> Result<(), String> {
 
 /// Plays a copy of the library: the current saves are kept first, then replaced.
 fn restore(p: &Places, id: &str) -> Result<(), String> {
+    replace(p, id, "Before choosing another saved game")
+}
+
+/// `why`: the name of the copy of the saves that go.
+fn replace(p: &Places, id: &str, why: &str) -> Result<(), String> {
     let from = p.library.join(id).join("saves");
     // One with nothing in it is no copy of the launcher's: it was emptied since.
     if !valid_copy(id) || !plain_dir(&from) || containers(&from).is_empty() {
@@ -407,7 +412,7 @@ fn restore(p: &Places, id: &str) -> Result<(), String> {
     let swap = || {
         safe::patiently(|| safe::copy_whole(&from, &next))?;
         // After `next` is made: keeping this one may push the oldest automatic copy out.
-        keep(p, "Before choosing another saved game", true)?;
+        keep(p, why, true)?;
         let had = p.saves.exists();
         if had {
             safe::rename(&p.saves, &before)?;
@@ -419,6 +424,9 @@ fn restore(p: &Places, id: &str) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(if done.is_ok() { &before } else { &next });
     done
 }
+
+/// The copy of the saves that [`bring`] replaces; the window says it in the player's language (`ns_before`).
+const BROUGHT: &str = "Before bringing the other engine's games";
 
 /// Puts the saved games of the other engine in the place of these, which are copied to the library first. Both engines
 /// keep them the same way, and those of `from` are only read. The game's own settings stay each engine's; one that has
@@ -432,7 +440,7 @@ pub fn bring(p: &Places, from: &Places, in_use: &dyn Fn() -> bool) -> Result<(),
         return Err("no_saves".into());
     }
     let id = import_dir(p, &from.saves, "From the other engine")?;
-    let done = restore(p, &id);
+    let done = replace(p, &id, BROUGHT);
     // The other engine still has them.
     let _ = safe::take_away(&p.library.join(id));
     done?;
@@ -792,7 +800,7 @@ mod tests {
         assert_eq!((read(&classic, settings, "v3").as_deref(), read(&classic, settings, "v9")), (Some("classic's"), None));
         assert_eq!(read(&native, SLOT, "v2").as_deref(), Some("two"), "only read");
         let kept = list(&classic).copies;
-        assert_eq!((kept.len(), kept[0].kind), (1, "safety"));
+        assert_eq!((kept.len(), kept[0].kind, kept[0].name.as_str()), (1, "safety", BROUGHT));
         assert!(list(&native).copies.is_empty(), "each engine has its own copies");
         restore(&classic, &kept[0].id).unwrap();
         assert_eq!(read(&classic, SLOT, "v3").as_deref(), Some("one"));
