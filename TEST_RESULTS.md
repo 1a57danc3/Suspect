@@ -1,4 +1,15 @@
-**Windows v3.2.1** · [Setup](docs/v3.2.1/release/README.txt) · [Changes](docs/v3.2.1/release/notes.md) · [Español](docs/v3.2.1/release/notas.md)
+**Windows v3.2.2** · [Setup](docs/v3.2.2/release/README.txt) · [Changes](docs/v3.2.2/release/notes.md) · [Español](docs/v3.2.2/release/notas.md)
+
+## v3.2.2
+
+Suspect Classic is the same file as in 3.2.1, and its results are below. One PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB.
+
+| What | Result |
+| --- | --- |
+| Suspect Native on Radeon cards: that it starts | Not tried: we have no Radeon |
+| Suspect Native in the game, on our RTX 3070 | Not repeated. The code that changes is for Radeon cards only |
+| Automatic tests of the launcher | 638 pass, 0 fail, 16 not run |
+| Automatic tests of Suspect Native's renderer | 782 pass, 0 fail, 53 are not run by themselves. We left out the one that already failed in 3.2.1: nothing in it changes. The tests of the rest of Suspect Native were not repeated |
 
 ## v3.2.1
 

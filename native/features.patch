@@ -1,7 +1,7 @@
-From f1f4b8873578488afdeab21cbdd6a81f73b928e2 Mon Sep 17 00:00:00 2001
+From 46558a0535c2a0b55aed8dd4629015d81b71155c Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 22:53:36 +0100
-Subject: [PATCH 001/180] Native: one preload worker is one, however the game
+Subject: [PATCH 001/182] Native: one preload worker is one, however the game
  is started
 
 A single worker asked for in the environment or the menu became two when suspect-native.exe started the compile (n.max(2), for "1" means all but two threads there). Both starts now share one choice (render/workers.rs): auto or a number, and where it is from. What the two processes say to each other is as before ("1" auto, "one" a single one, "n" n), so versions go on understanding each other. The default stays auto. The log says what was asked for, by whom, and how many threads that is. A variable that is no number leaves it to the settings, in both starts.
@@ -419,10 +419,10 @@ index 66be6cc08de5a727772f8dbe8b09260345eb8c7b..6d71d051f3df896ae4dfc83cca561e75
          Ours::PauseBars => crate::render::canvas::set_pause_bars(value != Some(0.0)),
          Ours::CutsceneBars => {
 
-From 10b5281f0a50df5087eae133f4a77b34c497fb4b Mon Sep 17 00:00:00 2001
+From f6aa0a737e995872971f34b5cf26006542f35b1d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 22:54:42 +0100
-Subject: [PATCH 002/180] Native: where NVIDIA's profile cannot be changed, F1
+Subject: [PATCH 002/182] Native: where NVIDIA's profile cannot be changed, F1
  says so and which card it is
 
 Under Proton NVAPI reads the driver's profile and answers -104 to a change. One failed write threw the value away that had been read, and F1 said that no NVIDIA driver had answered and to try it as an administrator. Now the card, what the profile has, whether it can be changed and what the driver keeps on disk are told apart: what was read stays known, and with -104 the row names the card, says that this environment does not allow the profile to be changed, and starts nothing. -137 (administrators only) is as it was.
@@ -981,10 +981,10 @@ index 345f137f5d26bb2c7da41a075441fcd34fb1e0ce..754437ebb7cc4f672f38d281d6d47d05
  pub(crate) fn keep_room(mib: u32) -> Result<(), String> {
      driver_profile::keep_room(mib)
 
-From 23b151b3131b608abd4d7b617481e137aca156c9 Mon Sep 17 00:00:00 2001
+From 87b3dd21176955ed37447b62d9138fac3a737bcc Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 15:23:46 -0800
-Subject: [PATCH 003/180] Under Wine NVIDIA's driver meets the samplers in one
+Subject: [PATCH 003/182] Under Wine NVIDIA's driver meets the samplers in one
  order, too
 
 With VK_EXT_descriptor_heap vkd3d-proton hands them over with each pipeline, in the order our threads compile, and the driver found little of what it had kept: every start compiled again. Voryn traced it. Not tried under Wine by us.
@@ -1254,10 +1254,10 @@ index 1555ca78733b5b49ce4bf710f3205ddb7bfc4486..9d86dc61e02da2dbd552d836c108e641
      #[test]
      #[ignore = "a part of another test"]
 
-From 4b0933a870b1bb14eb20805713a13d7e1637d6e4 Mon Sep 17 00:00:00 2001
+From ed5dae68ae6b5d41c4b43230525eb796406afae1 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 15:36:28 -0800
-Subject: [PATCH 004/180] Under Wine our own passes' sampler is met with the
+Subject: [PATCH 004/182] Under Wine our own passes' sampler is met with the
  game's, after them
 
 It came from a compute pipeline on another thread, after the 27, in all four of Voryn's recordings.
@@ -1323,10 +1323,10 @@ index 9d86dc61e02da2dbd552d836c108e64178bf5b2a..19a1aabbba6f19608150b1ff01730528
      }
  
 
-From aa0e16c55de91f868a99605f376ca1626798e36f Mon Sep 17 00:00:00 2001
+From 3fa3b79093d120e02e929e0e974731cdabed2f86 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 15:13:55 -0800
-Subject: [PATCH 005/180] TrueKeys under Wine asks for a PlayStation pad
+Subject: [PATCH 005/182] TrueKeys under Wine asks for a PlayStation pad
  through Windows' file functions
 
 It read the kernel's list of devices by Linux system calls, from a Windows program. The game ended there at the first use of a controller, in a report under Wine 11.
@@ -1466,10 +1466,10 @@ index 773456f83f23ade8bfbc81273871c43d700432d2..dfde6055717a6da70285608fb0596bc6
      fn a_sony_gamepad_is_told_from_other_devices() {
          // Size, HID, vendor, product, version, usage page 1 | usage 5 (gamepad).
 
-From aa6a2ca9e4f81900ba904c3f0c66d0a6bb6a1fa2 Mon Sep 17 00:00:00 2001
+From a1cd8081c499fa0f754d2c9494ed3ecb437be521 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 23:12:13 +0100
-Subject: [PATCH 006/180] Native: what a second start had from the first one is
+Subject: [PATCH 006/182] Native: what a second start had from the first one is
  told, and that the driver's own cache is not known
 
 The log said how many pipelines came from disk, but not how many the driver refused, how many were taken away and wanted again, or whether a draw waited for a thread or for the driver. One line now has all of that for the whole session, with p50, p95, p99 and the number of samples of each wait; it is in the reports and once more at the end. A time costs one step of a counter.
@@ -2261,10 +2261,10 @@ index 727c2da510da1a3d8a13c79e5a49c71109251112..38ce1fc9a58fe52ec27e1a9c1356f272
          stop();
      }
 
-From c1c265b45d1ad5c1efcfd0461f4d0875dcb84ca9 Mon Sep 17 00:00:00 2001
+From 1f3a8c00a104f03682ac28dfc26e7408b6587a99 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 20:02:37 -0800
-Subject: [PATCH 007/180] The log says which textures nobody writes any more
+Subject: [PATCH 007/182] The log says which textures nobody writes any more
 
 The engine gives up few of the textures it draws into, so in long sessions their number grows: 1268 MiB after five minutes and 1794 after 95 on one card.
 The line of the textures names those nobody wrote for 3,600 frames, by size, and how much of them is surely over with. Nothing is done about them yet.
@@ -2579,10 +2579,10 @@ index aaab7371f1199463a3819da842772ede6d74bbde..00e3353cad737cc5c9242500bcc7967c
  
  `files.rs` (the books), `files_card.rs` (memory, textures, the queue that copies), `files_tiles.rs` (how a texture lies in its bytes).
 
-From 87f47b090134684535bbb5b2482c83097d3bdae8 Mon Sep 17 00:00:00 2001
+From 19408f3ea8d1e657d1239d98a451260797a41618 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 17:17:54 -0800
-Subject: [PATCH 008/180] What is surely over with leaves a full card first, a
+Subject: [PATCH 008/182] What is surely over with leaves a full card first, a
  second set of the frame's pictures after 1,200 frames
 
 From Darner's daa6ec589f8f537678a4930325ac4e9466abaded, with our names.
@@ -2916,10 +2916,10 @@ index 00e3353cad737cc5c9242500bcc7967cea6ca771..66da1cac8e839cb7f6f5eaaeb79f6715
  ## The files' textures
  
 
-From 86dc25f9cc8930c4ff00a73bac9be6c6ef32ef1e Mon Sep 17 00:00:00 2001
+From 1c269475f87452842b63e0839860ec88969c9f31 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 17:59:57 -0800
-Subject: [PATCH 009/180] The second set of the frame's pictures is known by
+Subject: [PATCH 009/182] The second set of the frame's pictures is known by
  its rounded size
 
 It is 3840x2176 beside a frame of 3840x2160 and 1920x1088 beside 1920x1080, so nearly all of it was missed there.
@@ -3001,10 +3001,10 @@ index 66da1cac8e839cb7f6f5eaaeb79f6715a57cf63c..587d8fd499fbe530c8ca65e24665e0db
  
  ## The files' textures
 
-From 16298c1910474ae2737fc979e85a98284408e275 Mon Sep 17 00:00:00 2001
+From 8a1863b69f95818d64715e3a58eec3fec0af3ac9 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 03:17:27 -0800
-Subject: [PATCH 010/180] Frame pacing on auto gets to a PC's rate within
+Subject: [PATCH 010/182] Frame pacing on auto gets to a PC's rate within
  seconds
 
 Auto begins with as many screen refreshes a frame as come closest to 30
@@ -3188,10 +3188,10 @@ index 587d8fd499fbe530c8ca65e24665e0dbdd15f84c..f6d2e7468fe6bae5d04315099f7198aa
  
  ## Memory
 
-From 34d0d6ae92c33314532f2ae1d9fde9c095b5efed Mon Sep 17 00:00:00 2001
+From 65f79432bc8bb65d7e96001e4e56cd66e48da6ba Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 19:24:10 -0800
-Subject: [PATCH 011/180] Textures Windows moved out of the card's memory come
+Subject: [PATCH 011/182] Textures Windows moved out of the card's memory come
  back when there is room
 
 In a peak Windows puts some of the card's memory into ordinary memory and leaves it there. The card then reads it over the bus: after two hours of a
@@ -3702,10 +3702,10 @@ index f6d2e7468fe6bae5d04315099f7198aa9b7b637a..d21db3615c5370a65dd30f93d89954cf
  
  By itself the renderer goes by what Windows gives the game of the card's memory, and keeps a part of that free (`SHORT`, `RESERVE`). `limit.rs` takes
 
-From 0418aaf59c8e67f951a8b5406f626b624ac0521d Mon Sep 17 00:00:00 2001
+From b0d51f139aa9fa40772e93808c50b9b602f3088b Mon Sep 17 00:00:00 2001
 From: HungrySharkNet <a.balashov.valknut@gmail.com>
 Date: Sun, 27 Dec 2026 01:30:15 +0300
-Subject: [PATCH 012/180] Native: faster recorder tables, runs and programs
+Subject: [PATCH 012/182] Native: faster recorder tables, runs and programs
 
 Precompute slot and half-view ranges in the pipeline plan and whether each
 run view is a half view. Add known-cell paths in slot_of/bytes_of and in plain
@@ -4230,10 +4230,10 @@ index 88038bc592c72f764be64a82195563c63948e68a..5699254285b427f38682381a0faefb58
  
      #[test]
 
-From 030313cd24b91fd062b9ce70a2b35aaf3f000313 Mon Sep 17 00:00:00 2001
+From 8ee2cf8fcd099ed48942ca3b2d9dc8fac797bb17 Mon Sep 17 00:00:00 2001
 From: Zenka <zenka@noreply.git.gtahub.st>
 Date: Sun, 27 Dec 2026 09:03:09 +0000
-Subject: [PATCH 013/180] Native: the level the engine adds to its textures for
+Subject: [PATCH 013/182] Native: the level the engine adds to its textures for
  an upscaler counts
 
 The engine gives each of its materials' samplers two numbers to add to the
@@ -4613,10 +4613,10 @@ index 2f525e5c0b2494babc81912505dcca3b4e04ce01..bdac63605684880bd18dc1a3d7854db0
  | Temporal anti-aliasing | `taa` | works |
  | Draw distance | `draw_distance` | works |
 
-From 3fec07c6f5eed10e6e120fcad6d1cd4263422f67 Mon Sep 17 00:00:00 2001
+From 83b11f0c750e6a157dd189623c1435029c11835f Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 15:06:29 -0800
-Subject: [PATCH 014/180] Recorder: no unsafe blocks inside one
+Subject: [PATCH 014/182] Recorder: no unsafe blocks inside one
 
 From Darner's c77d22cf9e898be12198d7631a4751db9741fbe2, with our names.
 ---
@@ -4660,10 +4660,10 @@ index 8398d0d8234a7dc7ee6decaa6874b8a6ec1c1b50..d158080b630b6cf848165f0502614ed8
                      };
                      words.push(word);
 
-From 6f42f0ea07cb7980be2ee6588a697ed0401a2f12 Mon Sep 17 00:00:00 2001
+From d29af83f6fd80c631f996a85448711b9b7b86783 Mon Sep 17 00:00:00 2001
 From: ntsthay <ntsthay@noreply.git.gtahub.st>
 Date: Sat, 26 Dec 2026 02:53:19 -0300
-Subject: [PATCH 015/180] feat(clock): say what each pass around the upscaler
+Subject: [PATCH 015/182] feat(clock): say what each pass around the upscaler
  costs the card
 
 From Darner's 225b9c1eb1a6c061d2d184f483ed83a023f564a8, with our names.
@@ -4905,10 +4905,10 @@ index 64cc253e94612301abe075c63e31d490dd09fdd5..309ad491ea0d0d9a5e98f2fccc80d6ac
      if pass.is_none() {
          *pass = Some(Pass::new(device, PROGRAM, WORDS as u32, 5, 3)?);
 
-From b97acb303deb0101eeff0e9188e26ca62f1eb695 Mon Sep 17 00:00:00 2001
+From 169a757d72a2b337b1b5ca5cf7d83c48119a381e Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 07:11:36 -0800
-Subject: [PATCH 016/180] Two filters of our own behind the engine's: fog and
+Subject: [PATCH 016/182] Two filters of our own behind the engine's: fog and
  smoke, and what water mirrors
 
 After PengVIn's external/fog and external/water (GPL-3.0-or-later), written for
@@ -7514,10 +7514,10 @@ index d21db3615c5370a65dd30f93d89954cfc56e3cfb..72d9739b2fb59f3fab62828baf9234ab
  | `SUSPECT_NATIVE_PC_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more, so that it compiles none again beside the game (`driver.rs`) |
  | `SUSPECT_NATIVE_PC_SCALE=<0.2 to 1>` | how much of the output's width and height the title draws itself under its own upscaler (`scale.rs`). Its own is two thirds: 1706x960 for 2560x1440. 1 draws every pixel |
 
-From a2e2878756dc6508cd4c16797110488495f31654 Mon Sep 17 00:00:00 2001
+From 66534340214f7eb6187e1b6eb47c57c955a26f31 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 04:00:20 +0100
-Subject: [PATCH 017/180] Merge what Linux and VIrage needed into the
+Subject: [PATCH 017/182] Merge what Linux and VIrage needed into the
  corrections of the picture and the pacing
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -8133,10 +8133,10 @@ index 38ce1fc9a58fe52ec27e1a9c1356f27274e7acd8..a52c7b1dfb9728cf0180abd4dda16237
      if !saves::settle(SAVES) {
          tracing::warn!("saves: not everything handed in is on disk yet, and the game ends");
 
-From f8e924dddc0ed735742b7ef86b79d6caa0ba5951 Mon Sep 17 00:00:00 2001
+From 59554962304a8f10a6e1f38683cd1f10989256d7 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 07:21:55 -0800
-Subject: [PATCH 018/180] The engine: a job that waits for loading work ends
+Subject: [PATCH 018/182] The engine: a job that waits for loading work ends
  with its list
 
 It asked a count all threads share whether to go on, not its own list, and with an empty one moved
@@ -8250,10 +8250,10 @@ index 0000000000000000000000000000000000000000..3be1d64ffbb62a450cd8acdf80de95cc
 +    }
 +}
 
-From cc45a2e6fdb66b9654d1c2dba8fe2b29eb05e829 Mon Sep 17 00:00:00 2001
+From 7713ad2754d50af2d97dabaf0cd9d84d0620024e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 04:43:26 +0100
-Subject: [PATCH 019/180] Docs: the notice is of 3.1.0, with what it has of
+Subject: [PATCH 019/182] Docs: the notice is of 3.1.0, with what it has of
  Darner's later work
 
 ---
@@ -8273,10 +8273,10 @@ index 6b1ac664b82c89669ec545ae4886a8e759abce68..b3752f2be4a84f1f6e21acef5a930b95
  Darner is free software under the **GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). This file is the one place where the projects Darner's code comes from are named. Elsewhere in the code and docs they are called "the original base", "an earlier fork" or "an earlier project".
  
 
-From 6404e5e5784f4559eb4a98606bf3c3e37507a3c3 Mon Sep 17 00:00:00 2001
+From c77b5892370647cdd603dcb9615866e50146f22e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:01:45 +0100
-Subject: [PATCH 020/180] Memory of the card: nothing is fetched back before it
+Subject: [PATCH 020/182] Memory of the card: nothing is fetched back before it
  was ever short
 
 In most starts some 590 MiB count as moved out by Windows after half a minute,
@@ -8359,10 +8359,10 @@ index 72d9739b2fb59f3fab62828baf9234abe4195ff9..fb3a7fa48c3a2b49b9db79348dab7eaf
  
  ## A limit for the card's memory
 
-From b0135eafb4ed536b61c072b4ac057654bb702a59 Mon Sep 17 00:00:00 2001
+From 8b86eba817b1140904127ff31ae0f1f784121072 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:01:46 +0100
-Subject: [PATCH 021/180] Old pictures: one that is used again while it is put
+Subject: [PATCH 021/182] Old pictures: one that is used again while it is put
  behind counts as before
 
 A draw between the note and the word to Windows took the note back, so the last
@@ -8390,10 +8390,10 @@ index ac465a5f9991f85edca0d3bfbbe78ac263219c33..663fd85cf310a799359c0687cacba3a5
  
      /// Those nobody wrote for long, for the log: which sizes have most of it, and how much is surely no part of the picture any more ([`stale`]).
 
-From 9151efbba78cd4eae23d4a608ea3e9c9e0039a70 Mon Sep 17 00:00:00 2001
+From d0785b8a243dc32eac3e9c4c0f88825b0c807a50 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:01:47 +0100
-Subject: [PATCH 022/180] Pipelines before play: the note that all are made
+Subject: [PATCH 022/182] Pipelines before play: the note that all are made
  says for which cache
 
 The note lies beside the programs, which a benchmark with a cache of its own
@@ -8498,10 +8498,10 @@ index de14368d7b3e24f38c4abeeecb20c148398948a5..c1d5f52f4c5ae72404134e207cd68b68
  
      /// The other process of the test below: this test program once more, which does what the game's does with the page.
 
-From a314ae49bbf8315ba629d8a8f8b2f3259e1599e6 Mon Sep 17 00:00:00 2001
+From 5ec58b1598c69830b1ae0c66decd848d104db403 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:02:09 +0100
-Subject: [PATCH 023/180] The benchmark's module: what the folders above ours
+Subject: [PATCH 023/182] The benchmark's module: what the folders above ours
  are called makes nothing foreign
 
 With the program or its data below a folder called mods, plugins or mfg every start
@@ -8590,10 +8590,10 @@ index 9de33da06f6ef516d81c50d04bd17462b15c55ee..5b5b068291205aaaca087e9cddfe5f59
      fn the_state_has_no_more_than_a_hash_and_a_word() {
          assert!(state("ab12", None).ends_with("\"module_sha256\":\"ab12\",\"loaded\":true,\"error\":null}\n"));
 
-From 0be164510ebd6afabc42607aab1cde9d60f4da71 Mon Sep 17 00:00:00 2001
+From 79b01c754af8a28b1cd6083bef5b8e47f5aeb5dd Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 07:53:58 +0100
-Subject: [PATCH 024/180] Pipelines: make ahead as many of the drawn ones as
+Subject: [PATCH 024/182] Pipelines: make ahead as many of the drawn ones as
  may stay
 
 A start made three quarters of the 4,096 that may stay and left the rest of the
@@ -8697,10 +8697,10 @@ index fb3a7fa48c3a2b49b9db79348dab7eaf8b6c0380..26d3bf4e79a42d812a5c91926344fe16
    next ones: 4,454 pipelines made one after the other took 1.1 GB when 1,000 could stay, and all of them together 2.0 (`ahead.rs` has the test that
    measures it).
 
-From ca248173fc884295e979d82eb05a3073ac53b9ee Mon Sep 17 00:00:00 2001
+From a50c4ed9a187cdf4e6aa4ed30d3e768db553ab7b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:21:09 +0100
-Subject: [PATCH 025/180] Pipelines before play: the note that all are made
+Subject: [PATCH 025/182] Pipelines before play: the note that all are made
  lies in the cache it speaks of
 
 Beside the programs there was one for all caches, so a benchmark with one of its
@@ -8843,10 +8843,10 @@ index 1facc1269d61c074844021496c91e90cd7d3fe23..4824d37efb0f4944464e983467d1dde7
  
  /// Why suspect-native.exe, which has just looked, wants no other look in this start.
 
-From c9a23137287006fb2ab31d98c219456ba8e770af Mon Sep 17 00:00:00 2001
+From 3b71899cb9ccc4ff64fdf0e4039774027f1af5e4 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:21:16 +0100
-Subject: [PATCH 026/180] Under Wine the frames' data lies in the card's memory
+Subject: [PATCH 026/182] Under Wine the frames' data lies in the card's memory
 
 The block needs memory of the card's right before ordinary memory, and only the two pieces of one try were looked at. Linux gives
 falling addresses, so they never matched there and all 220 MiB were ordinary memory, which the card reads over the bus. Now all pairs
@@ -9023,10 +9023,10 @@ index 26d3bf4e79a42d812a5c91926344fe161415bf11..b2a411dedd8fb67a12943a1e6f3a3c20
    (It was refused at first, and one PC, where it lay so in ten starts of twelve, had a sky and no world.)
  * **The engine says when the card is to see the copied part** (`cached.rs`). On the console it is memory the processor keeps in its caches, which the
 
-From 36f97971e626381bcbf4d0b1babe9b5fc5e5d228 Mon Sep 17 00:00:00 2001
+From a534d6367341e3667124bc9db9684c4655eae3f6 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:21:17 +0100
-Subject: [PATCH 027/180] No slow error record under Wine after a lost card
+Subject: [PATCH 027/182] No slow error record under Wine after a lost card
 
 After a lost card the next three starts kept a record of what the card did. Under Wine that record stays empty and makes each draw
 four times as long. SUSPECT_NATIVE_D3D12_DRED=1 still asks for it.
@@ -9053,10 +9053,10 @@ index 83e9c68d40b98dd0473709de6844dbe9e813ea6b..78e289298cf9b6cf5f39bd2cfb974f34
          tracing::info!("the card was lost lately: this start writes down what it is at, which costs a little speed (SUSPECT_NATIVE_D3D12_DRED=0: not)");
      }
 
-From d04908f4a8ec32f3685a3716dd4d03904d62b93e Mon Sep 17 00:00:00 2001
+From dcaef4ab464b7539ce8fcdf78a3d54c229e331ba Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:22:45 +0100
-Subject: [PATCH 028/180] Under Wine what the driver compiled is kept with our
+Subject: [PATCH 028/182] Under Wine what the driver compiled is kept with our
  pipelines
 
 vkd3d-proton keeps a cache of its own, and then a pipeline's blob is without what the graphics driver compiled: what we keep of
@@ -9192,10 +9192,10 @@ index b2a411dedd8fb67a12943a1e6f3a3c202944c821..cbfa16eb6ceadae6da164dbb1c6aa5ee
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
  | `SUSPECT_NATIVE_PC_RENDER_EVERY=<frames>` | how often the counts are logged |
 
-From ab12c5d1ee1d42bce82c7dd3f15465cdc6ace31f Mon Sep 17 00:00:00 2001
+From a9e02989346187bec9f11817ebbfa2c4d3c2ba75 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:26:24 +0100
-Subject: [PATCH 029/180] SUSPECT_NATIVE_FRAMES_ON_CARD=0 puts the frames' data
+Subject: [PATCH 029/182] SUSPECT_NATIVE_FRAMES_ON_CARD=0 puts the frames' data
  where it was under Wine
 
 For trying the change with and without it on the same program, and a test that Windows takes the way it took whatever the variable says.
@@ -9260,10 +9260,10 @@ index cbfa16eb6ceadae6da164dbb1c6aa5ee8bf0f4ad..61ca8d2e0454b51f7ae576cb10cc2cd6
  | `SUSPECT_NATIVE_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
 
-From 114b99adf0c4ed179d168110fe83cff6a6cf3780 Mon Sep 17 00:00:00 2001
+From 62ed835498645d992875f3b71ff99f48f513be03 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:26:59 +0100
-Subject: [PATCH 030/180] A test that Windows still keeps the error record
+Subject: [PATCH 030/182] A test that Windows still keeps the error record
  after a lost card
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -9310,10 +9310,10 @@ index 78e289298cf9b6cf5f39bd2cfb974f34eeacc963..fa86f06c46a5fa482a674b21531e1ede
      fn who_only_compiles_hears_of_the_cards_memory_and_writes_nothing() {
          let folder = std::env::temp_dir().join(format!("hustler-compiles-{}", std::process::id()));
 
-From 1728295da488e6fe32ff70b9774c451f20d0d48d Mon Sep 17 00:00:00 2001
+From fb47aa6e1d95928625ee7136bcda8d017361c8b5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:28:00 +0100
-Subject: [PATCH 031/180] SUSPECT_NATIVE_FRAMES_ON_CARD=0 is ordinary memory
+Subject: [PATCH 031/182] SUSPECT_NATIVE_FRAMES_ON_CARD=0 is ordinary memory
  for certain
 
 Not another search that may find something: with the search of Windows made better the two would have been the same.
@@ -9383,10 +9383,10 @@ index 61ca8d2e0454b51f7ae576cb10cc2cd679b30998..c31d875cb163a0ec40d24e9585854d5e
  | `SUSPECT_NATIVE_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
 
-From ca0868fb150a7f5e0695a73030a10763c4c35959 Mon Sep 17 00:00:00 2001
+From ce475318cb968d2bb8d2f28cc9636499d74d7221 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:28:11 +0100
-Subject: [PATCH 032/180] Merge darner/fps-imagen: one search for the frames'
+Subject: [PATCH 032/182] Merge darner/fps-imagen: one search for the frames'
  data on Windows, one under Wine
 
 Windows takes Darner's in_a_row as it stands on that branch; Wine takes in_a_row_under_wine, with the same ordinary_at.
@@ -39229,10 +39229,10 @@ index 0000000000000000000000000000000000000000..58d279011cb124865d9ff569efab4dc8
 +    return material.SampleLevel(samp, texcoord, sun_alpha_mip(smaller, radius)).w >= cutoff;
 +}
 
-From 39f785346f116e97d798d93b7d537eefce691aee Mon Sep 17 00:00:00 2001
+From 5d73da846a1b521b32b6ba08a0c29abb7bd2b19e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:29:46 +0100
-Subject: [PATCH 033/180] Merge branch 'linux/amd' into linux/amd-fusion
+Subject: [PATCH 033/182] Merge branch 'linux/amd' into linux/amd-fusion
 
 Brought by this merge:
 - What the driver compiled is kept under Wine only if it is asked for (DKSuspect)
@@ -39314,10 +39314,10 @@ index a6c06771c7369cf3dc3de0ca317a67e538607be5..7fdf00b1b90469d275500900bff9e4b3
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
  | `SUSPECT_NATIVE_PC_RENDER_EVERY=<frames>` | how often the counts are logged |
 
-From 6b9499d2843812d4dd6268596f9e742457882123 Mon Sep 17 00:00:00 2001
+From 2b79762f64e05e8d9d13fbcc745a407fbe7b0ead Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:30:08 +0100
-Subject: [PATCH 034/180] Merge branch 'incidencias/310' into integra/310
+Subject: [PATCH 034/182] Merge branch 'incidencias/310' into integra/310
 
 Brought by this merge:
 - Depth of field: put the engine's way back once, not in every frame (DKSuspect)
@@ -39958,10 +39958,10 @@ index e169de11e1c777a02bde1c0e4c26ca18d841017a..5a3599430e87b267260135b4202034e8
          }
          if let Some(clock) = clock::running() {
 
-From de514f34ef1d5cba86765d2f5b2b660c13607640 Mon Sep 17 00:00:00 2001
+From e5ec97d82975efeb1c010dccf08838f201be2830 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:30:09 +0100
-Subject: [PATCH 035/180] Merge branch 'ajustes/native' into integra/310
+Subject: [PATCH 035/182] Merge branch 'ajustes/native' into integra/310
 
 Brought by this merge:
 - F1: which monitor the game opens on (trustno1-coder)
@@ -40874,10 +40874,10 @@ index d3b9fff379105f57eeb82000a360dd1a8d219993..b29930fa81ed93afdcf0345bcb941759
  | RENDER THREAD PRIORITY BOOST | menu `record_side` | works |
  
 
-From dad1bf6f694fc5618554b5751ae6ef3b45f15238 Mon Sep 17 00:00:00 2001
+From f97f7c51cad609bbbfc98c7f4ad9f9b89e015806 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:30:10 +0100
-Subject: [PATCH 036/180] Merge branch 'gi/ultra' into integra/310
+Subject: [PATCH 036/182] Merge branch 'gi/ultra' into integra/310
 
 Brought by this merge:
 - Reflections of the screen's size are not scaled up, and are given back once (DKSuspect)
@@ -41119,10 +41119,10 @@ index a64786a7036ab22e7e7dc4428360d8782e9da4bf..80076495f555d44bcfaf379399f0e052
              return;
          }
 
-From baadb6a3351766a8c0a5a03609db13be1fe65a94 Mon Sep 17 00:00:00 2001
+From 44cb1bb20cc72c167abf06f13a275f93d40e13c5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:30:27 +0100
-Subject: [PATCH 037/180] Merge branch 'memoria/native' into integra/310
+Subject: [PATCH 037/182] Merge branch 'memoria/native' into integra/310
 
 Brought by this merge:
 - Textures: the log says how much of the depth twins nobody ever asked for (DKSuspect)
@@ -41629,10 +41629,10 @@ index 47bf0aecf9ebbe379caea5dd48ba0cf1bd9b024f..7aeb7967861b0529515b6d902a514f5a
          v.turn(104, None);
          (0..=FRAMES).for_each(|_| v.frame());
 
-From dfcf0e3684eb36bd93b86b3f59bd3064affd20e1 Mon Sep 17 00:00:00 2001
+From 41a37839c39b6da58f704cf7e01a9c89388d7dc3 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:26:46 +0100
-Subject: [PATCH 038/180] Scenes: a camera that glides, so that two pictures in
+Subject: [PATCH 038/182] Scenes: a camera that glides, so that two pictures in
  motion can be compared
 
 (cherry picked from commit 614eb518670e74bb0a8cbde1ed7ab62583c7408c)
@@ -41737,10 +41737,10 @@ index cede655d7bf271e262741ae36061f7788c3085df..15a7042678a5a0d4f6888c166bc1a275
  #   weather NAME                a weather by the title's name, like am_sunny
  #   wait SECONDS                nothing for that long
 
-From 06df9acb10c063c6e000c5619a4e3a9afb9dc92a Mon Sep 17 00:00:00 2001
+From 93cfe0284703fca20a775729d265720afd127a79 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:31:51 +0100
-Subject: [PATCH 039/180] Merge branch 'memoria/direcciones' into integra/310
+Subject: [PATCH 039/182] Merge branch 'memoria/direcciones' into integra/310
 
 Brought by this merge:
 - Constants: room for lasting copies when the second addresses run out (trustno1-coder)
@@ -41949,10 +41949,10 @@ index 7fdf00b1b90469d275500900bff9e4b3e6a84997..5ca152010234e5109f6ddf7457a33730
  beginning. That is given by where the buffers begin for all elements but one: **texels of 12 bytes** (three floats). For those there are more windows
  over the same memory, which begin one and two granules earlier (a granule is 4 more than a multiple of 12), so that one of the three fits any
 
-From 5f8bc2cc0a2c609c4c079cd19d09bdb8cf32d8df Mon Sep 17 00:00:00 2001
+From ae45a3fcdbed5e6ad1e02bde112eec00ce99f9df Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:31:52 +0100
-Subject: [PATCH 040/180] Merge branch 'darner/fps-imagen' into integra/310
+Subject: [PATCH 040/182] Merge branch 'darner/fps-imagen' into integra/310
 
 Brought by this merge:
 - A switch for pipelines made on the spot (DKSuspect)
@@ -42288,10 +42288,10 @@ index 7aeb7967861b0529515b6d902a514f5af32fe3cf..93f14ae612d405231e12b27a95c158cb
          }
      }
 
-From 85299774183bc5d4a5636f9878f1cb967d3d317a Mon Sep 17 00:00:00 2001
+From 3586c28201dc8c2ef5e0781faff1333e590c852b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:32:40 +0100
-Subject: [PATCH 041/180] Revert "Rays may hit as many materials with Series S
+Subject: [PATCH 041/182] Revert "Rays may hit as many materials with Series S
  settings as with Series X"
 
 This reverts commit 9a4221c81bd7843a664c81574c1bd1a3d3d134f3.
@@ -42497,10 +42497,10 @@ index 5ca152010234e5109f6ddf7457a33730914293f0..d1d1de9e8010b7eb8cc89e2d936c3ec7
    The build takes a copy of the list, in which `instances` of `rays.hlsl` has struck out (address 0) every instance whose structure is not a
    built one of ours or that lies nowhere. The list of places tells: `all ones` is "no structure here", one less is "a structure without
 
-From 6161f7bc14b5e353336c8b8e1745ad61ce7e71e7 Mon Sep 17 00:00:00 2001
+From 3e61e9d51b57edcbfc2b9a56030b6f13d9f90bf3 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:34:03 +0100
-Subject: [PATCH 042/180] Merge branch 'clasico/a-native' into integra/310
+Subject: [PATCH 042/182] Merge branch 'clasico/a-native' into integra/310
 
 # Conflicts:
 #	NOTICE.md
@@ -46394,10 +46394,10 @@ index 37da3826659a02ff5d699e835680abf8e4c6f205..d0b389da1174a2620526b55b1350011b
  
  `src/player/`, for the menu's rows. **Profiles**: `profiles.txt` in the player's folder lists them; the first has its saves where they always were, each
 
-From ad9822515fe0b002f8f20199206e6abbe47e7339 Mon Sep 17 00:00:00 2001
+From da18b991113555ab0c39f898478f4191c97e80e0 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:34:14 +0100
-Subject: [PATCH 043/180] Merge branch 'gi/ultra' into integra/310
+Subject: [PATCH 043/182] Merge branch 'gi/ultra' into integra/310
 
 Brought by this merge:
 - Reflections of the screen's size: a switch, off until pictures speak for it (DKSuspect)
@@ -46459,10 +46459,10 @@ index ac6c5a9efb88648c5eca2ccd6d7ee3d3b5ebd8e2..a8a3461f970526b71294bbcdd44d4bcd
      unsafe {
          super::before(base, &tiles.setup, made as *const () as usize, &SETUP, WHAT)?;
 
-From 06d6eaec8c40b5d97ddfd5a961543ebdb086ed63 Mon Sep 17 00:00:00 2001
+From 59058383432ac5bedff9ac69d5144cc63c8cac65 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:26:48 +0100
-Subject: [PATCH 044/180] What the processor reads goes over the bus by a queue
+Subject: [PATCH 044/182] What the processor reads goes over the bus by a queue
  of its own, not the graphics queue's: 1.2 ms a frame
 
 (cherry picked from commit 4eef67d98984725fcbf86ecd789d111fd0edd60b)
@@ -47112,10 +47112,10 @@ index d1d1de9e8010b7eb8cc89e2d936c3ec7ef30401b..e8d3372d056b05e588b723930c3c1598
  either a frame or more later, without a fence. The phone's photo is read by its item's pitch (`read_back.rs`, `photo_rows`): the engine took its rows to
  lie as close as their pixels, which slants a photo whose rows do not end on 256 bytes.
 
-From b19ac0c8f07e1d6794e7a6dda6c95fc3ffc071c7 Mon Sep 17 00:00:00 2001
+From b44e0e42bd202bb187f3ef0cd403710c7f897207 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:34:51 +0100
-Subject: [PATCH 045/180] Rows that go by a queue of their own: words behind
+Subject: [PATCH 045/182] Rows that go by a queue of their own: words behind
  them wait for them, nothing overtakes them, and what the card may look at
  stays with its lists
 
@@ -47743,10 +47743,10 @@ index e8d3372d056b05e588b723930c3c15983ede6011..8ede8d5768fe0bb4289f28f8ec4121ce
  either a frame or more later, without a fence. The phone's photo is read by its item's pitch (`read_back.rs`, `photo_rows`): the engine took its rows to
  lie as close as their pixels, which slants a photo whose rows do not end on 256 bytes.
 
-From ac89c0e34bb277dc704f4d54f93ce8fcee76e8f6 Mon Sep 17 00:00:00 2001
+From 91f8a7ec37d56456fdb0c715d99e22b4f994d063 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:35:52 +0100
-Subject: [PATCH 046/180] Merge branch 'clasico/a-native' into integra/310
+Subject: [PATCH 046/182] Merge branch 'clasico/a-native' into integra/310
 
 Brought by this merge:
 - The loading pictures: 1366x768 counts as 16:9 (DKSuspect)
@@ -47963,10 +47963,10 @@ index d0b389da1174a2620526b55b1350011b4a86a560..85173ae68079eed61f316e1033dc5746
  ## The trainer
  
 
-From ba911a751a52dce9ce341ba7fe02ef0bc1e04fa7 Mon Sep 17 00:00:00 2001
+From 54bcf4be5ced252f1e197695fd7f55eebd347bed Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:36:11 +0100
-Subject: [PATCH 047/180] Merge branch 'fg/arreglos' into integra/310
+Subject: [PATCH 047/182] Merge branch 'fg/arreglos' into integra/310
 
 Brought by this merge:
 - Native: "Tearing" off counts with Streamline's frame generation as well (trustno1-coder)
@@ -50788,10 +50788,10 @@ index 8ede8d5768fe0bb4289f28f8ec4121ce4eac16c0..52ed1db69f21ab8214ff1f3d13894bd2
  * HDR and Reflex are there, but only their parts are tested: nobody has yet seen the game run with them.
  * What Darner tells Ray Reconstruction besides: smudges of glass, colours before what is seen through.
 
-From 4362966cece85e04352e68bf673101dca826c4ed Mon Sep 17 00:00:00 2001
+From d4f53c17ffdc6d9c5c21619669e1ed3198e57c0f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:38:57 +0100
-Subject: [PATCH 048/180] Merge branch 'amd/windows' into integra/310
+Subject: [PATCH 048/182] Merge branch 'amd/windows' into integra/310
 
 # Conflicts:
 #	apps/suspect/src/native/making.rs
@@ -52427,10 +52427,10 @@ index fd0727b695c86ff72432340a13ad8d2c47d4adc1..36c3d2687f9ab6437c34b2f36587195c
      fn an_address_leads_to_its_piece() {
          let at = new(3 * PAGE + 1, 2 << 20).unwrap();
 
-From 2914dbb84199042dd8ae7676bdcc25da6ae1baab Mon Sep 17 00:00:00 2001
+From 5f694b88fd58aa757eceac331d76b10c68b83c19 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:39:55 +0100
-Subject: [PATCH 049/180] Merge branch 'fg/arreglos' into integra/310
+Subject: [PATCH 049/182] Merge branch 'fg/arreglos' into integra/310
 
 Brought by this merge:
 - F1 says that MVFG and DittoSR are in Classic only, and who generates here (DKSuspect)
@@ -52843,10 +52843,10 @@ index 1eddf8fe02237847fb8adbcc799b3228967623b1..aa51cb0309a2b98bc86f55845e8a34c0
          assert!(opt(&mut opts("upscaler = DLSS-RR\n"), "upscaler").value().is_some());
          let mut file = file::File::parse(theirs);
 
-From dbe9accb0a664121df0aa36b49ee3e0f9c64ff72 Mon Sep 17 00:00:00 2001
+From c9ad96abbc51451d99c5284acf590b9da134f481 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:40:11 +0100
-Subject: [PATCH 050/180] Merge branch 'amd/windows' into integra/310
+Subject: [PATCH 050/182] Merge branch 'amd/windows' into integra/310
 
 # Conflicts:
 #	apps/suspect/src/native/making.rs
@@ -52981,10 +52981,10 @@ index 77cfc074941818105824c6d676a54b1740476718..0911862b46a2e16e6e586280893edd26
              // SAFETY: the caller's.
              if let Some(seen) = unsafe { self.seen(n, roots, place) }.filter(&fits) {
 
-From 3a481debec455f9907769d9d639c8672857ac395 Mon Sep 17 00:00:00 2001
+From a81d4c3eab84c7bb5c5902adf2a80cb9368d83ed Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:42:54 +0100
-Subject: [PATCH 051/180] Merge branch 'amd/windows' into integra/310
+Subject: [PATCH 051/182] Merge branch 'amd/windows' into integra/310
 
 Brought by this merge:
 - AMD: which of the spared draws take something out of the picture (DKSuspect)
@@ -53007,10 +53007,10 @@ index 01dd6e186d66a927bcf3b8a2c826d5d3338aefac..65b959c3dc371483145f374b4bce2b8c
  //! * `wait` (`wait=<n>`): the draws of the power lines wait for each other behind every eighth (`n`th) of them, and those of the plants a car throws up
  //!   behind each. The picture stays as it is.
 
-From 28f8e91f4841c302c08283ffadbd616cf22024b9 Mon Sep 17 00:00:00 2001
+From a70bb54e929e49ebf7587343c9506b802c644769 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:22:15 +0100
-Subject: [PATCH 052/180] Two places the branches did not agree on: a closure
+Subject: [PATCH 052/182] Two places the branches did not agree on: a closure
  for the engine's own function, and where a view's kind is kept
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -53062,10 +53062,10 @@ index 93f14ae612d405231e12b27a95c158cb1a2927fe..0a95cdd43c5f37715f56f9b18e374fd5
              "views: {} textures ({} MiB) ended with a place that was given back; {unborn} textures nothing was done with yet have {its} ({written} have some for shaders to write); {} records written (highest number {}, {} past the title's slots; {} by the emulation, for want of room; {} kinds of placed textures), {} places of ready tables ({} of them another record's, {} given views of their own when that one changed): {} of buffers, {} of constants ({} off 256 bytes; {} copied, {} KiB, {} of some looked at again had changed), {} of our textures, {} of file textures without memory, {} of others ({} shown; {} waited for by the work that reads them, {} of them in vain, {:.1} ms in all, the longest {:.1}), {} samplers, {} for one draw, {} of memory without a buffer, {} constants without a short address; ring: at most {} of {} blocks in a frame, {} too many; showing nothing: {n:?}",
              c.ended.load(Relaxed),
 
-From 1a43d3e61da8c05563ef2851b2d36e60e0c7c327 Mon Sep 17 00:00:00 2001
+From aab9db65a637e39726db31760d79d5e00c220d42 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:24:50 +0100
-Subject: [PATCH 053/180] The pack's test of the environment names what is
+Subject: [PATCH 053/182] The pack's test of the environment names what is
  tried on AMD's cards
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -53086,10 +53086,10 @@ index f88b40e0aacdb083d132e45db91f2c0a5fd20b0e..a42ba8d39719c83992fe99aabd767965
      assert!(!rr_enabled(), "a pack's programs come out as they do for Ray Reconstruction in Classic");
  }
 
-From 603490f69b9c8b6ea8d90dea29db186316ac7856 Mon Sep 17 00:00:00 2001
+From db120c906af03df038c7171f5e437f456df916a5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:28:07 +0100
-Subject: [PATCH 054/180] Merge branch 'fg/arreglos' into integra/310
+Subject: [PATCH 054/182] Merge branch 'fg/arreglos' into integra/310
 
 Brought by this merge:
 - Streamline: a number it names and then refuses is asked for once, not at every present (DKSuspect)
@@ -53168,10 +53168,10 @@ index 6f4aea0126b8eefed73ce58a6cfcd6111a8513b1..7483b9952b14c5b12e75be575bda5ccc
  fn without_it_nothing_is_wanted_of_it_and_nothing_changes() {
      assert!(!live() && !has_reflex() && !needs_reflex() && !on() && !is_over());
 
-From d52aea366d3b3e75c1ce87eb9a28bc5f1005aa0a Mon Sep 17 00:00:00 2001
+From c18b51c3d44987b3e04d804425e9fdd0a9f2b3a5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:28:08 +0100
-Subject: [PATCH 055/180] Merge branch 'clasico/a-native' into integra/310
+Subject: [PATCH 055/182] Merge branch 'clasico/a-native' into integra/310
 
 Brought by this merge:
 - Sticky Keys and the like: put back after a panic and before an abort too (DKSuspect)
@@ -53363,10 +53363,10 @@ index 45baf85fbc7123893ce7bff52c5bc730b7b2c1d7..c0da7be8dbe1d61bc89f1fddffb7a6ec
      fn nothing_is_set_aside_once_the_run_ends() {
          static ENDED: AtomicBool = AtomicBool::new(false);
 
-From 0b313e762873d7cdb9f799ec3c7f68c90976a775 Mon Sep 17 00:00:00 2001
+From 8d6cddafae9ed7ac6f2919b3b5f215884c0875f9 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:27:25 +0100
-Subject: [PATCH 056/180] Rows that go by a queue of their own: the compute
+Subject: [PATCH 056/182] Rows that go by a queue of their own: the compute
  queues do not wait for them, and rows whose copies cannot go are brought the
  other way
 
@@ -53576,10 +53576,10 @@ index 3c3cc52e1d9ea14cfb0d90d2c6fcf670f88851e3..7ba07796e073efd66b3d4f17531113f9
          self.tracker.memory();
          self.worked = true;
 
-From c2a6f987f37fca87cd52ab4202fa77e9531de283 Mon Sep 17 00:00:00 2001
+From 3a1ca48bba8c2892af570dd359eab3c9bb6fc203 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 13:35:48 +0100
-Subject: [PATCH 057/180] The queue for the processor's rows is off unless
+Subject: [PATCH 057/182] The queue for the processor's rows is off unless
  SUSPECT_NATIVE_PC_RENDER_WITHOUT=none asks for it
 
 (cherry picked from commit 491963a0e8b1fbb5adda845f251ba7b05b658fd8)
@@ -53601,10 +53601,10 @@ index d990faf07d6d879fade85a34ec3663a790776af4..fd217f15a5ad02fb76b32198f3bb6a8e
              tracing::warn!(why, "PC renderer: SUSPECT_NATIVE_PC_RENDER_WITHOUT");
              0
 
-From 2b966a98f8592431eaa9a91cac222e4eefa52b22 Mon Sep 17 00:00:00 2001
+From da3162a1c749dd959fdfa58b342a795ead8c12c2 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:30:33 +0100
-Subject: [PATCH 058/180] Merge branch 'integra/huellas' into integra/310
+Subject: [PATCH 058/182] Merge branch 'integra/huellas' into integra/310
 
 Brought by this merge:
 - The digest and the prints of the joined converter, and the sun's shadow program by its hash (DKSuspect)
@@ -53655,10 +53655,10 @@ index 0861641226429575c1a932186b91115fd6b36ac6..a4a0fb05e0d722cdb84422a7a3fd13f1
  a1b20bc47e3c9597 1
  a2be9bb640eae61e 1
 
-From b2edf42400c01f813d51643033b4961fdce85572 Mon Sep 17 00:00:00 2001
+From ee12fab1848548e857a4f4e20ac626d7d2ed4bdf Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:31:14 +0100
-Subject: [PATCH 059/180] Merge branch 'clasico/a-native' into integra/310
+Subject: [PATCH 059/182] Merge branch 'clasico/a-native' into integra/310
 
 Brought by this merge:
 - The system's document: what a killed run leaves of the keyboard's shortcuts (DKSuspect)
@@ -53683,10 +53683,10 @@ index 85173ae68079eed61f316e1033dc57462e3df072..9c0a985f373673e509a00621a36de673
  ## The player's things
  
 
-From 6e545b02c54999176e056d5fd6df6b12c1552e4b Mon Sep 17 00:00:00 2001
+From b9f6dcce368ea4f80fdf7d5d734b3308cda51ee8 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 14:46:26 +0100
-Subject: [PATCH 060/180] A scene's shots can have every pixel of a picture
+Subject: [PATCH 060/182] A scene's shots can have every pixel of a picture
  that is larger than the screen
 
 (cherry picked from commit 8b043646ac94b5786dfca79f8cfbf9c6d8e183ce)
@@ -53748,10 +53748,10 @@ index 52ed1db69f21ab8214ff1f3d13894bd27076ede4..13ad569d2d045a4658f0a1aaf41f27b3
  | `SUSPECT_NATIVE_CARD_BUDGET_MB=<n>` | the game takes no more of the card's memory than this (4096, 6144, 8192, 10240, 12288) |
  | `SUSPECT_NATIVE_RRB=1` | textures of the files that the card has no room for lie in the PC's memory |
 
-From 18c77f51302443d6074b6de7702d6ae5d3c51269 Mon Sep 17 00:00:00 2001
+From edd19afb52dbcbd20040a864acdf34092b993189 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 17:46:46 +0100
-Subject: [PATCH 061/180] Merge: a card of 8 GB at 3840x2160 reads surfaces a
+Subject: [PATCH 061/182] Merge: a card of 8 GB at 3840x2160 reads surfaces a
  level less fine
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -53964,10 +53964,10 @@ index 5d196562d0d674584f49c78c742685bd500137f8..cec2e1ef4d999ee61e8139b966c2f3f8
  | Temporal anti-aliasing | `taa` | works |
  | Draw distance | `draw_distance` | works |
 
-From 4900e2ce246ce8a620d0ecfd5ac54c7c3c48968f Mon Sep 17 00:00:00 2001
+From 78372f1b2de2c0b9924bbb185a4a8bc322112f78 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 17:46:47 +0100
-Subject: [PATCH 062/180] Merge: DLSS model K by default on an RTX 20 or 30 in
+Subject: [PATCH 062/182] Merge: DLSS model K by default on an RTX 20 or 30 in
  Quality and Balanced (the owner's choice, from captures at 3840x2160)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54079,10 +54079,10 @@ index 13ad569d2d045a4658f0a1aaf41f27b3b8a3eee9..f3f3e5ddd97de4daa98d0b8015e6a159
  | `upscaler_sharpening` | `SUSPECT_NATIVE_SHARPENING` | how much the picture is sharpened after it (`sharpen.rs`), 0 to 1: 0.2 if not set. Nothing with the engine's own |
  | `upscaler_sharpener` | `SUSPECT_NATIVE_SHARPENER` | with what after DLSS: `rcas` or `cas` |
 
-From 47450770a07be9a761da64b3a2796de33e4e1406 Mon Sep 17 00:00:00 2001
+From 1daf3d9d68a6eae6583106e129077e28a9b9fa7b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 17:47:13 +0100
-Subject: [PATCH 063/180] The menu no longer says that DLSS's default model is
+Subject: [PATCH 063/182] The menu no longer says that DLSS's default model is
  M: it depends on the card
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54258,10 +54258,10 @@ index f3d80bbfa02aa3549e80beed80735b72dc523ab9..66db10a3f0f7cd7234043717b152bdba
          "look.export_save.about": "將目前存檔壓縮成 ZIP，寫入遊戲資料夾下的 Saves。可分享產生的 ZIP 檔。原存檔保留，匯出內容不含遊戲本身的設定。",
          "look.export_save.done": "已匯出到 Saves：{0}.zip",
 
-From bf75d7c1c617a73a8ecc761d004ebd24d270ac8a Mon Sep 17 00:00:00 2001
+From cc3b3b0bc9748faed12cb89d1418223ba3695062 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 17:52:59 +0100
-Subject: [PATCH 064/180] Merge: textures nobody shows any more stay below 768
+Subject: [PATCH 064/182] Merge: textures nobody shows any more stay below 768
  MiB on the card
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54427,10 +54427,10 @@ index f3f3e5ddd97de4daa98d0b8015e6a15924d6385f..7a2bd63d763fa73861e88e0862a9f655
  | `SUSPECT_NATIVE_PC_RENDER_PIPELINES=<n>` | so many pipeline states stay at the most, whatever memory the PC has (few of them: a test of taking away and making again) |
  | `SUSPECT_NATIVE_CARD_BUDGET_MB=<n>` | the game takes no more of the card's memory than this (4096, 6144, 8192, 10240, 12288) |
 
-From 0f8d449cb97bd8c8c1a2ef204c55e1496f723a37 Mon Sep 17 00:00:00 2001
+From 613da40c33c1e3ee5638c458b9ea106d7cba64c9 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:13:33 +0100
-Subject: [PATCH 065/180] Merge: heaps of 4 MiB again for buffers dealt out in
+Subject: [PATCH 065/182] Merge: heaps of 4 MiB again for buffers dealt out in
  pieces, as in 3.0.1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54518,10 +54518,10 @@ index fb2d5b80be4c26646390eb5a1b17ab8449c26b65..14c98d950be717cdacfbeb12972c1737
  
      #[test]
 
-From 5b3fd1a511782979f6ada1b9e2e988b1345a4bfa Mon Sep 17 00:00:00 2001
+From edf00a0df2889550b0de1b3845c29e4a7a3c81bc Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:13:35 +0100
-Subject: [PATCH 066/180] Merge: "off" for the texture level is no choice; hair
+Subject: [PATCH 066/182] Merge: "off" for the texture level is no choice; hair
  in the sun's shadow, on request
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54743,10 +54743,10 @@ index 9c0a985f373673e509a00621a36de673ccf8d7ff..96be67e4d92ce1c81b11a3c5695925e8
  | `phone_exposure` | taking the phone out leaves the exposure easing (only with `SUSPECT_NATIVE_PHONE_EXPOSURE=1`) |
  | `loading_art` | the loading pictures whole on a screen wider than 16:9 (only with `SUSPECT_NATIVE_LOADING_ART=1`) |
 
-From d95127f2929de2cbb08dc57314d1163e24de4b3f Mon Sep 17 00:00:00 2001
+From 12fc4b25327812353ca804640d0946daec145b7f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:26:21 +0100
-Subject: [PATCH 067/180] NOTICE: the authors of the commits brought from
+Subject: [PATCH 067/182] NOTICE: the authors of the commits brought from
  Darner
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -54770,10 +54770,10 @@ index 709acd996589ed43d50fbd29675670cfc596f99c..321070dbf9446f3d45017ebf154ef256
  - **Earlier forks named by commit in code comments:**
    - VIctory by Marvisak and contributors, `github.com/Marvisak/VIctory` (GPL-3.0-or-later), and these forks of it:
 
-From 2bb39844676bdeb3add948ae83a9e5ae2ab12954 Mon Sep 17 00:00:00 2001
+From 6d39a94751c3e86c486fe01fd3a80ea771995206 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:44:22 +0100
-Subject: [PATCH 068/180] DLSS: the record says which model is used where none
+Subject: [PATCH 068/182] DLSS: the record says which model is used where none
  was chosen
 
 Not compiled yet.
@@ -54808,10 +54808,10 @@ index 18266720d0a1e7702a02bd3178bcff07884f6221..29fc4db295e974766dab8f769098092f
  }
  
 
-From 0db2ab828fe4db35800ad9e20263c43fc17051a8 Mon Sep 17 00:00:00 2001
+From d456f588b9d4e9dde4751f3283658582f8e36e8b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:55:30 +0100
-Subject: [PATCH 069/180] The converter's own checks of its sources and labels
+Subject: [PATCH 069/182] The converter's own checks of its sources and labels
  pass again
 
 The tests of the sun's shadow rule lie beside the other tests and are counted
@@ -54966,10 +54966,10 @@ index 6b328433b2dab363fff9fd67f25d6d4cbec6d706..2788ba7ed7b86b3edf64bf2d04bb0fba
      "emit/validator.rs",
      "ir/tests.rs",
 
-From 92c1b1fd0e2a4b61b0abdee34eddc4e6f7582bf1 Mon Sep 17 00:00:00 2001
+From 57492e2e769469686d55f6ce303896a9931bc39a Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 18:55:31 +0100
-Subject: [PATCH 070/180] The test of the hair's bit compiles
+Subject: [PATCH 070/182] The test of the hair's bit compiles
 
 `map` does not take a function of another calling convention by itself, and no
 test of suspect-pc was built because of it.
@@ -54993,10 +54993,10 @@ index dbf73ec52dafac04b786a2e5fa2b1f2b5a9a0c37..cc6e19553b5cd01e9beab37fbf2bc1a8
  
      #[test]
 
-From 1e979b65eca3902f61c60438920ab453fdc367ab Mon Sep 17 00:00:00 2001
+From 77d7a79dfb7d3620e64e6d98e527dfd6125051bc Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 19:19:19 +0100
-Subject: [PATCH 071/180] Textures others were written over keep their memory
+Subject: [PATCH 071/182] Textures others were written over keep their memory
  unless asked for
 
 It gave back 65 to 79 MiB at 3840x2160, and no picture has been taken of such a texture coming back. SUSPECT_NATIVE_PC_RENDER_KEEPS_ALL=0 lets them go. Not compiled yet.
@@ -55024,10 +55024,10 @@ index 3dc6a118f923e21859c30541d81f5d3e36e9a77a..4f4aeb8e7fdb6ab485ef1ab46aca255b
  
  /// A view description from its words.
 
-From ce5bcfc543a29ae0029204f9075a7aba146547da Mon Sep 17 00:00:00 2001
+From 159338def7afa4cc5114ce8cf07cd081d11fe348 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 19:33:34 +0100
-Subject: [PATCH 072/180] Textures others were written over: the switch that
+Subject: [PATCH 072/182] Textures others were written over: the switch that
  keeps them compiles
 
 Same effect: they stay unless SUSPECT_NATIVE_PC_RENDER_KEEPS_ALL=0. Found by compiling d324f3a5.
@@ -55051,10 +55051,10 @@ index 4f4aeb8e7fdb6ab485ef1ab46aca255b242e7ae4..da7a5c15083603637dd01a73cb30f98e
  
  /// A view description from its words.
 
-From 86451072ad19471521d6654b2419322d9e2cde3e Mon Sep 17 00:00:00 2001
+From 2e5c9249715efeab141f1db28348efdefce65efa Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 00:41:44 +0100
-Subject: [PATCH 073/180] Ray-traced sun shadows: no sunlight missing in every
+Subject: [PATCH 073/182] Ray-traced sun shadows: no sunlight missing in every
  other row of tiles
 
 Twenty programs came along compiled, from before the word of a tile had room for wider pictures (x | y << 9), and ran in the
@@ -55143,10 +55143,10 @@ index 7a2bd63d763fa73861e88e0862a9f6551385ee13..1969fe080f0a6c899ef8038358708b82
  ### Leaves at night
  
 
-From 532e54437da64156c0f74a58607b609bc14a1551 Mon Sep 17 00:00:00 2001
+From 0a0c53f0c16d31be07600ba9872c43eb83e73f6c Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 18:10:18 -0800
-Subject: [PATCH 074/180] Native: on wide pictures the interface is as wide as
+Subject: [PATCH 074/182] Native: on wide pictures the interface is as wide as
  the picture (LooN)
 
 LooN's patch from issue 1211: the interface's picture has the output's shape, with two rows in F1 for it. What stands beside something in the world is where it belongs then: the engine works its place out for the whole picture, and laid the interface into the middle 16:9. The full-screen films of the loading screen are shown whole in the middle, by a hook of our own in place of the patch's machine code. That both go by 16:9 was found by outcome's VI-Ultrawide.
@@ -55964,10 +55964,10 @@ index 1969fe080f0a6c899ef8038358708b8203fbe126..bad5518b6557d5dbb7e2102649b9520b
  
  `screen.rs` (`Front`), `screen_generated.rs`, `Pace` in `generate.rs`. While we make the pictures ourselves, the window's buffers belong to a queue of their
 
-From 0e1506be157c6874d18bfedb255edd5edfb36619 Mon Sep 17 00:00:00 2001
+From bc21b44837a52fe72c43bd9c64b9f5009e38cff5 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 18:15:33 -0800
-Subject: [PATCH 075/180] Native: a film's place that is 16:9 but for a pixel
+Subject: [PATCH 075/182] Native: a film's place that is 16:9 but for a pixel
  counts as 16:9; packs of tests side by side have names of their own
 
 From Darner's 13e1d4e5621d8e82dd59f95962bfaa882d1bbf84, with our names.
@@ -56013,10 +56013,10 @@ index ac1f9a3acfe35ed34aa1e79854a2b67b361467be..18bdb89c58204b789157f8a5e4ab4dcb
          pack
      }
 
-From 709dfdc549fc78de93566af6117514e0332b8d11 Mon Sep 17 00:00:00 2001
+From 8d35a21cb81dca6a5bee4f7705a54ee91a780306 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 19:00:09 -0800
-Subject: [PATCH 076/180] F1: "Ultrawide compatibility" set to Enabled covers
+Subject: [PATCH 076/182] F1: "Ultrawide compatibility" set to Enabled covers
  16:10 and 4:3 too
 
 The engine squeezes its 16:9 interface into a picture that is narrower. With Enabled its picture has the shape of the output there as well, as wide as
@@ -56400,10 +56400,10 @@ index b7bbb0b84d25c2ffca03d71c88c44061485dd533..442bbb1142fb90833d92c0e7191678c9
  | Supersampling | menu `supersampling` | works, from the next start: 3840x2160 (2560x1440 on Series S) brought down to the Resolution, or nothing, as in Darner (`settings/shape.rs`) |
  | Stretch to the window | menu `stretch` | works |
 
-From 5fc4d36695ddb5d94ff8a15668b5c8db48abe521 Mon Sep 17 00:00:00 2001
+From 91a3cc2e1ede0e2c495efacfaae444c6eaea5387 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 06:29:33 -0800
-Subject: [PATCH 077/180] Native: the map's cursor is in its place on wide
+Subject: [PATCH 077/182] Native: the map's cursor is in its place on wide
  pictures (LazyRedCat)
 
 With an interface as wide as the picture the ring stood right of the place
@@ -56710,10 +56710,10 @@ index 6a980e9f027c9faf1ee946de645c3d2db4d4db72..c56a2b16254fb0298cb504a301e8f177
              crate::render::canvas::set_smaller(smaller);
              if let Some((sw, sh)) = smaller {
 
-From 5a5ff8551c2f3eddb72c6e33eb088316986c249e Mon Sep 17 00:00:00 2001
+From b98ff2d182abbf5d2904f4770315a99984e70694 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 05:37:50 -0800
-Subject: [PATCH 078/180] Ultrawide compatibility on Auto gives 16:10, 3:2 and
+Subject: [PATCH 078/182] Ultrawide compatibility on Auto gives 16:10, 3:2 and
  4:3 screens an interface of their shape too
 
 From Darner's 79ee0d9265ed030b93cd06badf876f1d4e50bcde, with our names.
@@ -56958,10 +56958,10 @@ index 442bbb1142fb90833d92c0e7191678c95c12241c..994efe8f6a8aaf5714696c76afa12fbe
  | Supersampling | menu `supersampling` | works, from the next start: 3840x2160 (2560x1440 on Series S) brought down to the Resolution, or nothing, as in Darner (`settings/shape.rs`) |
  | Stretch to the window | menu `stretch` | works |
 
-From 95bc151653c0c021d5dfe932a0cdfaebb834e881 Mon Sep 17 00:00:00 2001
+From c92194cb39adcb918ad8b611a1d38634363f6b05 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Mon, 28 Dec 2026 11:29:27 -0800
-Subject: [PATCH 079/180] F1: 3840x1200 and 3840x1080 among the resolutions
+Subject: [PATCH 079/182] F1: 3840x1200 and 3840x1080 among the resolutions
 
 Screens of 32:10 and 32:9 with 3840 columns had no size of their own.
 What goes by the picture's shape is worked out from it, as for the other
@@ -57048,10 +57048,10 @@ index 60f1061e30c8c82a187d6711ea99f9a236dc21e3..55cbd4f148f3189a1486067923a5cdea
              c("2560x1600", size(2560, 1600)),
              c("2560x1440", size(2560, 1440)),
 
-From 1b37a57bfbd6488db0b1e514002b8e79e16bf334 Mon Sep 17 00:00:00 2001
+From 60c940f8713b3a4d6d8c09c550a871fb574ef645 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 00:49:43 +0100
-Subject: [PATCH 080/180] Fog: the grid of lone dots on RX 9000 cards is taken
+Subject: [PATCH 080/182] Fog: the grid of lone dots on RX 9000 cards is taken
  out
 
 Only there, whatever F1's row says; for other cards the row stays off until it is asked for, and then has two rounds. From Darner's 24e20aed,
@@ -57713,10 +57713,10 @@ index 5dafe35cd4be7c167ecad954ee662127dd721ba2..f37aa2dd0df61652c71b33c96c2cef3d
      const SIZE: [u32; 2] = [2560, 1440];
      let [rays, distances, given] = [(0x400, 42), (0x500, 34), (0x600, 26)].map(|(o, f)| made(&all, o, SIZE.map(|s| s / 2), f));
 
-From 5a84cdef29a9a5947b37c4ef044694a76cbc9300 Mon Sep 17 00:00:00 2001
+From 29739eb63dc5c82fbb53e0997ebd8fa75e5b094f Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 17:09:05 -0800
-Subject: [PATCH 081/180] Native: the pointer in the menus and on the map is
+Subject: [PATCH 081/182] Native: the pointer in the menus and on the map is
  where the mouse is on wide pictures, with TrueKeys too
 
 From Darner's 85184fe2b2e5b43c484dd88e46a362a092b918e4, with our names.
@@ -57829,10 +57829,10 @@ index dfde6055717a6da70285608fb0596bc694ce2697..62af1b358aae11d60f202207d3e5d4e9
      fn a_sony_gamepad_is_told_from_other_devices() {
          // Size, HID, vendor, product, version, usage page 1 | usage 5 (gamepad).
 
-From 9d93074bf419882591b8e9dd9cdfde3d6b9d9805 Mon Sep 17 00:00:00 2001
+From d5a9b31c089525fd0294e07c2ae6b8e920159014 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 07:21:55 -0800
-Subject: [PATCH 082/180] NOTICE: VI-Ultrawide's license; docs: a pair of
+Subject: [PATCH 082/182] NOTICE: VI-Ultrawide's license; docs: a pair of
  Joy-Con needs no newer SDL (XBytez32)
 
 From Darner's 4ef6d8343f8fa8ae6bfc8fc1571029687ecafaf2, with our names.
@@ -57868,10 +57868,10 @@ index e21ad3321a95dc52d25e5740e03770dc66a1c15f..2a446572401bc0b997174ae560f267f4
  Darner's own contributors are in the git history.
  
 
-From 2c7cee5b9e3ef4b0f1cd5a82dac60c1e0914ff0d Mon Sep 17 00:00:00 2001
+From a04827dee6fb58c1c09752ca6f4e2191c383b1e3 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 00:50:57 +0100
-Subject: [PATCH 083/180] Native: on a screen that is not 16:9 the picture has
+Subject: [PATCH 083/182] Native: on a screen that is not 16:9 the picture has
  the screen's shape where no resolution is chosen
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -57966,10 +57966,10 @@ index c56a2b16254fb0298cb504a301e8f1771b1d809f..3fb697d526821f4569cb32f04b577775
          let mut all = options(Path::new("settings.ini"), &file::File::parse(text));
          // (Whoever runs the tests may have some of the variables.)
 
-From 22452c21a403cfdcabb5846a55e08c486b6ecc3c Mon Sep 17 00:00:00 2001
+From 2de2abff5cb93c5ff5b6172d50d4f87c6fdf81e4 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 17:18:08 -0800
-Subject: [PATCH 084/180] Native: the low addresses are taken as the program
+Subject: [PATCH 084/182] Native: the low addresses are taken as the program
  begins
 
 The finished programs name constants by an address below 2 GiB, and the renderer asked for a stretch of those only when it was made, after the drivers
@@ -58121,10 +58121,10 @@ index bad5518b6557d5dbb7e2102649b9520b8d7bb414..57ec053cc9b7b165c232bf8dfeccb6fc
  The stretch is 1 GiB, and a granule keeps its second address as long as it has memory, so in a long game all of them are given out (in the logs of 36
  players after 2 minutes to 98). Constants that get none are copied (`kept.rs`), once until they are written again. The copies need low addresses too:
 
-From d8cbefc61cd1cf6bad616dd5f3a95e301f5f98de Mon Sep 17 00:00:00 2001
+From 064f42183d976ff576b646e1312ff5d4327b1bfd Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 12:06:06 -0800
-Subject: [PATCH 085/180] Textures no longer move into new memory by themselves
+Subject: [PATCH 085/182] Textures no longer move into new memory by themselves
  after Windows took some
 
 v2026.12.27.01 did so always. In players' logs the frames were no shorter afterwards, one player's took twice as long for 45 seconds from the moment a
@@ -58204,10 +58204,10 @@ index 57ec053cc9b7b165c232bf8dfeccb6fc81e1559b..c047f92311415a13e64a4240f7dfeafc
  
  By itself the renderer goes by what Windows gives the game of the card's memory, and keeps a part of that free (`SHORT`, `RESERVE`). `limit.rs` takes
 
-From 983e5d41c382018628d494a5635cab0fb60cd7a5 Mon Sep 17 00:00:00 2001
+From 25d54296bdfda20a92bc13793b06da5759405ce2 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 00:55:10 +0100
-Subject: [PATCH 086/180] Prepared pipelines: whoever was done with 3.1.0 has
+Subject: [PATCH 086/182] Prepared pipelines: whoever was done with 3.1.0 has
  the twenty programs of sun shadows made before playing
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -58229,10 +58229,10 @@ index 4824d37efb0f4944464e983467d1dde738c35b05..566f20cb9dc636454ced225ab5e9d1a5
      /// `head`: names the card and what belongs to it ([`compiled::card`]). `files`: a file that is another one has another length or time.
      fn new(folder: &Path, program: &Path, head: &[u8], files: &[PathBuf]) -> Ready {
 
-From 95f417fafe21c06c4d537329772fcc91b9d1923a Mon Sep 17 00:00:00 2001
+From c16c28422b8563804857535ad125f7ce1165e4ce Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 00:56:40 +0100
-Subject: [PATCH 087/180] Docs: the dots in fog, the textures that move back,
+Subject: [PATCH 087/182] Docs: the dots in fog, the textures that move back,
  and the picture of a wide screen
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -58290,10 +58290,10 @@ index c047f92311415a13e64a4240f7dfeafc9b8a317b..9c6ca8284b94869a70326454050de92c
  | `SUSPECT_NATIVE_WHAT_LIMITS_FPS=1` | the panel that says what limits the frames (F2) is there from the start |
  | `SUSPECT_NATIVE_PC_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more, so that it compiles none again beside the game (`driver.rs`) |
 
-From a60712fc58d61b0012ad04202f729703ee16765b Mon Sep 17 00:00:00 2001
+From 71489eb006b140ffc7dec87b059f44945eb878b7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 01:00:58 +0100
-Subject: [PATCH 088/180] The card's memory: what is left, held and left again
+Subject: [PATCH 088/182] The card's memory: what is left, held and left again
  stays six frames after the second time
 
 One frame after it was last used it served another buffer, with lists still under way that read it.
@@ -58390,10 +58390,10 @@ index 670a1490f0682a750dee4440f11f56425a2149f9..76f9f1712d179bffa857956052396161
      #[test]
      #[ignore = "a measurement"]
 
-From 7deab7bbf5cb93151c226df534c83adfe9ef5816 Mon Sep 17 00:00:00 2001
+From 7adc7dbafaf70e7a069774634886c6c797311801 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 01:06:25 +0100
-Subject: [PATCH 089/180] F1: Ray-traced sun shadows is for the next start
+Subject: [PATCH 089/182] F1: Ray-traced sun shadows is for the next start
 
 Tried in the game: set while playing, the engine went on as it had begun, both ways.
 
@@ -58452,10 +58452,10 @@ index 55cbd4f148f3189a1486067923a5cdeae8cc14c7..efe1bfab54d93f4476f9cc09c528a2e8
      untested("rt_lod_light_shadows", "Ray-traced distant lights", "Ray-traced shadows of distant lights.", 0x590, Kind::Bool, SWITCH, When::Now),
      untested("rt_dynamic_shadows", "Ray-traced moving shadows", "Ray-traced shadows of moving objects.", 0x591, Kind::Bool, SWITCH, When::Now),
 
-From 398b92e90e8a51e962793fd23b8b647db583856e Mon Sep 17 00:00:00 2001
+From 2844ee423f0c5df96b33201b0298bc18baef6d52 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 01:38:30 +0100
-Subject: [PATCH 090/180] Native: the picture of a wide screen comes by itself
+Subject: [PATCH 090/182] Native: the picture of a wide screen comes by itself
  on more of them, and never stops the start
 
 The starter wrote a 16:9 size before the first start on most screens that are not 16:9, so the shape was only taken from 3840x2160 up. It leaves
@@ -58663,10 +58663,10 @@ index 3fb697d526821f4569cb32f04b577775a282f33b..b106041f1688ec6098cf654502358220
              engine::budget::fit(base, w, h)?;
              engine::shapes::fit(base, w, h)?;
 
-From feab9358b0d1de98a3f8ababc784aa27017b8510 Mon Sep 17 00:00:00 2001
+From 6120aa7572058c777b09f1c3c6652e47b7de8dc7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 01:44:49 +0100
-Subject: [PATCH 091/180] Native: lamps cast their ray-traced shadows
+Subject: [PATCH 091/182] Native: lamps cast their ray-traced shadows
 
 With rt_local_shadows above Low a lamp's rays are traced through a structure the program takes by a number in the game's data, and only from slots
 with the mark of a structure (0x80 in the list of shifts). The slots of those views held nothing and never had the mark, so every ray missed and
@@ -58901,10 +58901,10 @@ index 0a95cdd43c5f37715f56f9b18e374fd5091d7ee6..d401d99046266f07d66b4d9d3c0febee
      fn a_record_shows_nothing_of_what_came_after_its_object() {
          use crate::render::resources::tests::{another_at, buffer, plain};
 
-From 8ecc6aa9fdb938f31e204e5c961b9bd788fbf381 Mon Sep 17 00:00:00 2001
+From c24155cb41d371abb2b7ba917d4f098dd6130296 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 02:10:25 +0100
-Subject: [PATCH 092/180] Native: a slot's structure for rays comes and goes
+Subject: [PATCH 092/182] Native: a slot's structure for rays comes and goes
  without a view that lists under way cannot trace, and F1's ZIP leaves the
  online chat out
 
@@ -59059,10 +59059,10 @@ index d401d99046266f07d66b4d9d3c0febeea40892f1..dad492a73e980863c67833753603ec2c
              true
          });
 
-From b46bf4c14adcbbc1479b1a23ef5b6a2516154697 Mon Sep 17 00:00:00 2001
+From becc525f5b21a2b0049aa7a1f4f00cac17a92fc0 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 05:04:40 +0100
-Subject: [PATCH 093/180] Ray Reconstruction: no movement without the camera
+Subject: [PATCH 093/182] Ray Reconstruction: no movement without the camera
  before
 
 After a picture whose exact camera was not found, the next one took its own
@@ -59165,10 +59165,10 @@ index 9343b9909c9d628d98ba3a98086eab5ba5b1dc20..b939fe47fe9ac4f2de216e86a6992771
          let buffer = committed(&gpu.device, D3D12_HEAP_TYPE_DEFAULT, (PITCH * SIZE[1]).into(), D3D12_RESOURCE_FLAG_NONE);
          gpu.copy_rows(t, &buffer, format, SIZE, PITCH, false);
 
-From 4e78477d9bb48bdc128205c873bb63459e42b315 Mon Sep 17 00:00:00 2001
+From 719407171b0f67f39d91ee64d7a7f0d485f2bc0e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 06:26:17 +0100
-Subject: [PATCH 094/180] Merge upstream as of 28 December: XeSS frame
+Subject: [PATCH 094/182] Merge upstream as of 28 December: XeSS frame
  generation, hair, reflections, memory
 
 Everything of Darner up to 738fa445 (v2026.12.28), with this program's names. What
@@ -156100,10 +156100,10 @@ index e804ed3b01ce6d3a2c5233cd32c01599f49acfc7..00000000000000000000000000000000
 -if __name__ == '__main__':
 -    unittest.main()
 
-From bc89322d7d9cad36cbee3966ea1adaa54d7087c1 Mon Sep 17 00:00:00 2001
+From 6cbb60fd402fa4e87691fe992e4def15e27a121f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 06:40:42 +0100
-Subject: [PATCH 095/180] Known mods find this engine, and the card keeps only
+Subject: [PATCH 095/182] Known mods find this engine, and the card keeps only
  what is needed
 
 - A mod that asks for Darner's library by name gets this one's, so JF PC Native Controls works.
@@ -157184,10 +157184,10 @@ index 7e75290b228b5dc6e1178d6eb4d5e22202a48e96..939ddad09aee86e3b98823d3f6503f05
    The build takes a copy of the list, in which `instances` of `rays.hlsl` has struck out (address 0) every instance whose structure is not a
    built one of ours or that lies nowhere. The list of places tells: `all ones` is "no structure here", one less is "a structure without
 
-From 98044924c1bfc63de1ba9bc0550f9f78d89aa63c Mon Sep 17 00:00:00 2001
+From 92800d3fa30d8ad87c27917e5c2f2de7dc763430 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:14:11 +0100
-Subject: [PATCH 096/180] The tests go the way most cards do, and know our own
+Subject: [PATCH 096/182] The tests go the way most cards do, and know our own
  sizes and marks
 
 On a PC without Resizable BAR all of them went by copies, and what most players
@@ -157279,10 +157279,10 @@ index 5677173129bb8e3199359b6de7294213d049f59d..7fdd9cfded4ec8ba9ea9855fcf33d356
  }
  
 
-From 565cc80b9bb32b3d7f885525c9e847680e077729 Mon Sep 17 00:00:00 2001
+From 5d6ef0f6ebd959324d3141979588e3afab08574f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:25:17 +0100
-Subject: [PATCH 097/180] Docs: the buffers' heaps are of 4 MiB, and Intel's
+Subject: [PATCH 097/182] Docs: the buffers' heaps are of 4 MiB, and Intel's
  cards drain all mesh programs
 
 (Suspect's own.)
@@ -157324,10 +157324,10 @@ index 939ddad09aee86e3b98823d3f6503f05fa79caf7..e28bf31b367d3ddbe46ebac01fb7f68e
  | `SUSPECT_NATIVE_PC_RENDER_TEXTURE_HEAP=8` (or `16`) | the files' larger textures lie in heaps of that many MiB, not 32 ("The files' textures") |
  | `SUSPECT_NATIVE_PC_RENDER_WATCH=<width>x<height>x<format>` | logs every call, in every frame, that writes a texture of this size and format of the card's |
 
-From 71509bdc0f10d8929fb9573197d78254ffecf94e Mon Sep 17 00:00:00 2001
+From 989b462c8ceaa70a3fdad9eb3c2e0b07e5713fc5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 07:37:40 +0100
-Subject: [PATCH 098/180] Native: a start without low addresses says what the
+Subject: [PATCH 098/182] Native: a start without low addresses says what the
  player can do
 
 "no low addresses are to be had" ended the start and helped nobody (our issue 79). The addresses are taken as the program begins since 3.1.1, and that
@@ -157409,10 +157409,10 @@ index e28bf31b367d3ddbe46ebac01fb7f68ef1f2be86..39ebfa829d1ac4d6953f6339315f3f16
  The stretch is 1 GiB, and a granule keeps its second address as long as it has memory, so in a long game all of them are given out (in the logs of 36
  players after 2 minutes to 98). Constants that get none are copied (`kept.rs`), once until they are written again. The copies need low addresses too:
 
-From 8513ff3947bee376f689832385580ae5ae25f1b8 Mon Sep 17 00:00:00 2001
+From 8295d05abd6bbc0994405f4b9007025ef2efb269 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 07:37:40 +0100
-Subject: [PATCH 099/180] Native: an end at +0x1dac734 is told as a file of the
+Subject: [PATCH 099/182] Native: an end at +0x1dac734 is told as a file of the
  game that is missing or damaged
 
 The engine stops itself there (int3) at the check of a data item. The player of our issue 85, whose starts ended so, had deleted files of the game by
@@ -157450,10 +157450,10 @@ index f8bfdf9aed2746d7f65c4bde9a31ddb8b06a9248..f397d33bb472713eea4ece5f00bf4b60
          let ours = ends_here as *const () as usize;
          let said = ends_here(ours, 0x1_4000_0000);
 
-From 1dd7ffb086ccb7dbbefd7bf9260b3f213271688d Mon Sep 17 00:00:00 2001
+From 41e6fb2d6f1f994a7c147c3c65d9727f09b6b462 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:25:17 +0100
-Subject: [PATCH 100/180] Native: the advice for a start without low addresses
+Subject: [PATCH 100/182] Native: the advice for a start without low addresses
  is in the order that works
 
 The setting of Windows' counts from the next restart on, so the restart comes
@@ -157530,10 +157530,10 @@ index f397d33bb472713eea4ece5f00bf4b60cadd1d5f..3c0bc23f4d1de9f1ec1d9591d85ef9c7
          let ours = ends_here as *const () as usize;
          let said = ends_here(ours, 0x1_4000_0000);
 
-From fdf20549b97423cec8e4e2a89b4c4885f9b9fb17 Mon Sep 17 00:00:00 2001
+From fa34a68fe441720cbbfbfaa764ac9c774ac8d5aa Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:15:39 +0100
-Subject: [PATCH 101/180] Rooms are lit without ray tracing on AMD's and
+Subject: [PATCH 101/182] Rooms are lit without ray tracing on AMD's and
  Intel's cards too
 
 The program that resolves the light takes the picture's depth by its number
@@ -157644,10 +157644,10 @@ index 39ebfa829d1ac4d6953f6339315f3f16005eb9fe..654c8dddf14fdd2db74f11e44ae0d5b6
  ## Filters of our own
  
 
-From 1e9d62399dd70c188b6a683c4d861deb5562926e Mon Sep 17 00:00:00 2001
+From 1829dc70d032eb70770e7777daa0bb089762d11f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:26:17 +0100
-Subject: [PATCH 102/180] The HUD keeps still with frame generation at
+Subject: [PATCH 102/182] The HUD keeps still with frame generation at
  3840x2160
 
 At that size the engine draws its interface into the picture, unless Frame Warp was on at the start. DLSS, FSR and XeSS then
@@ -158167,10 +158167,10 @@ index 654c8dddf14fdd2db74f11e44ae0d5b66bfdb265..1bd3eb84bce69efd17726c9109564a52
  * With DLSS frame generation the engine's picture is turned before the others are made from it, only about the eye, and `warp_field.hlsl` writes for DLSS where
    everything went. If DLSS refuses that, pictures of that size are not turned any more. Streamline is told the same. With FSR's nothing is turned.
 
-From f1ea9cde8e2a2200c7467a0b472b54bf834bbbcf Mon Sep 17 00:00:00 2001
+From 49e8233b34baf4828e8f5f48b886dc14ad82592d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:26:18 +0100
-Subject: [PATCH 103/180] The strip of the map's tabs from end to end on wide
+Subject: [PATCH 103/182] The strip of the map's tabs from end to end on wide
  screens, off until it has been seen
 
 SUSPECT_NATIVE_MAP_STRIP=1 has the present's draw carry the strip on beside the map's film while the map is open, under what stands
@@ -158578,10 +158578,10 @@ index 1bd3eb84bce69efd17726c9109564a529bd43f9c..57920c0c253a70b65b76b475674caa5e
  
  `screen.rs` (`Front`), `screen_generated.rs`, `Pace` in `generate.rs`. While we make the pictures ourselves, the window's buffers belong to a queue of their
 
-From e70b8771c71cadb36e7c6363f01e079e813d2360 Mon Sep 17 00:00:00 2001
+From 14665870f5f58d102d056016577a44c4b7d142f7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:31:57 +0100
-Subject: [PATCH 104/180] The interface at 3840x2160 and rooms on AMD's and
+Subject: [PATCH 104/182] The interface at 3840x2160 and rooms on AMD's and
  Intel's cards: what the review found
 
 F1 said the HUD's scale cannot be changed at 3840x2160, though it can where frame
@@ -158720,10 +158720,10 @@ index 57920c0c253a70b65b76b475674caa5ebdb0cbc4..52a53e8a06030f7919b44417671fbc8c
  * With `frame_generator = fsr` at the start Streamline is not begun: the window would be its own. Changed to that while Streamline runs, it counts from the next start.
  * On a screen in HDR FSR is told that the picture is in PQ, up to 10000 nits.
 
-From 8cca836a19a2eb4504b992bbbd6357d99589b848 Mon Sep 17 00:00:00 2001
+From cf2093c467f948744ec3efee38b341a73d51b6e0 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:31:02 +0100
-Subject: [PATCH 105/180] FSR frame generation: a moving shadow stays whole and
+Subject: [PATCH 105/182] FSR frame generation: a moving shadow stays whole and
  with what throws it
 
 Each place of the road was looked at by itself, and only for a car right above
@@ -161977,10 +161977,10 @@ index 52a53e8a06030f7919b44417671fbc8ce3ac46b9..8be5c733824b6afc8a237b2387bfeb96
  Tested for XeSS, with Intel's files of SDK 3.0.2 (`HUSTLER_DLSSG=xess`, `SUSPECT_NATIVE_XESS_PATH`), on an NVIDIA card: that a window nobody sees gets a picture to each of ours but the
  first after a pause, with black beside it too, that it can be chosen and left, and that Windows' debug layer has nothing to say. Not in HDR, and not on Intel's or AMD's cards.
 
-From 93d20878b570c3ef3909224ceeb94aae9d0ab82f Mon Sep 17 00:00:00 2001
+From f97f0e50563e8086e7a8f0f76e6af808bb1ff54e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:37:04 +0100
-Subject: [PATCH 106/180] The test of the depth by its number finds what it
+Subject: [PATCH 106/182] The test of the depth by its number finds what it
  tests
 
 (Suspect's own.)
@@ -162018,10 +162018,10 @@ index 8340349ed9941ae5055bae44651459ee05ec34c2..63554e37e4d5199af5a90adb8cc9b7e7
  
  const SCENE: u8 = 0;
 
-From 880afe012a3a23ff090e83794d0d19f00426d08a Mon Sep 17 00:00:00 2001
+From 21dfd24f33eea7338b35adf939156ecdeb7a90ce Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 07:57:19 +0100
-Subject: [PATCH 107/180] Frame generation of our own (MVFG), 2x to 6x on any
+Subject: [PATCH 107/182] Frame generation of our own (MVFG), 2x to 6x on any
  card, by name only
 
 `frame_generator = mvfg`: Suspect Classic's generator, from the engine's
@@ -165221,10 +165221,10 @@ index 8be5c733824b6afc8a237b2387bfeb96138b8566..72e71b81b09139308af042fa8dcf7324
  
  `warp.rs`, for `frame_warp = on` (`SUSPECT_NATIVE_FRAME_WARP=1`), on cards that have DLSS. Right before a picture is shown it is turned to where the camera looks by
 
-From f82f557958ed6a518e4e44c5759c3428da20b21d Mon Sep 17 00:00:00 2001
+From e41f9ae235ac734984895c5b56524a871ff0697f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 08:34:40 +0100
-Subject: [PATCH 108/180] MVFG keeps the depth and movements with as many mips
+Subject: [PATCH 108/182] MVFG keeps the depth and movements with as many mips
  and slices as the copies
 
 What it keeps of the frame before is copied whole (CopyResource), and the copies
@@ -165303,10 +165303,10 @@ index a20297856bcbe2f8630c66706650f33038b1f3ec..c0a958ff969d4a12474d6bf243390a2f
  | Stay under the screen's rate | `stay_under_screen` | works; not in Classic |
  | Frame generation pacing | menu `fg_backend` | works from the next start on (`begin::rows`): `SUSPECT_NATIVE_FG_BACKEND`, `render/streamline.rs`; with `fsr` always our own. Where Windows' GPU scheduling is off, which Streamline needs, this row says so, and the one above if there is no frame generation then |
 
-From 7d6fcf8d89ea21925d53e12ed16fbd10ae8f9f92 Mon Sep 17 00:00:00 2001
+From 0bf61069302953299a2289adee729276b696a46e Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:00:04 +0100
-Subject: [PATCH 109/180] Merge fg/rtx-320: frame generation on every RTX,
+Subject: [PATCH 109/182] Merge fg/rtx-320: frame generation on every RTX,
  beside MVFG
 
 RTX 40: 3x and more unlocked by itself where nothing is lost by it, down to 2x if it
@@ -167261,10 +167261,10 @@ index 72e71b81b09139308af042fa8dcf7324ba529a76..1dc212a6b4c5e6825a5a360ede2f5c4f
  * Depth, movements and camera are gathered where the engine calls DLSS or FSR to make its picture as large as the screen; it does not matter which of the two. With
    `upscaler = off` the engine calls neither, so there is nothing to make pictures of: none are made, and the menu says why.
 
-From 97fc1f1982e2367ee79be3307afa20bae17ea379 Mon Sep 17 00:00:00 2001
+From 56370dae4591ada213ffaf04d7ed370a16a09393 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:00:47 +0100
-Subject: [PATCH 110/180] Spanish for what came with the merge
+Subject: [PATCH 110/182] Spanish for what came with the merge
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -167525,10 +167525,10 @@ index e97d418862ad3cb0ba8abed95b345fdf771fc9e5..c4af7e46d84cbb9057d05600a17ca894
          "menu.choice.rain": "rain",
          "menu.choice.varied": "varied",
 
-From bb3c72bc028bf023b822b1e8b8de271523a5ed3a Mon Sep 17 00:00:00 2001
+From 928cb7bc14cdf926c03a89a3cb5b7e9a7b84c86b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:00:47 +0100
-Subject: [PATCH 111/180] The tests' own variables have our names
+Subject: [PATCH 111/182] The tests' own variables have our names
 
 SUSPECT_TEST_* and SUSPECT_NATIVE_D3D_DEBUG; and SUSPECT_NATIVE_SHARED, which a start
 hands to its own helpers. (Suspect's own.)
@@ -168691,10 +168691,10 @@ index 856f9f4777cd36bce46db95be2f0087ada23191b..0745dd0e08a9de61b0a49660fddba220
 -`truekeys_finds_its_places_in_the_program` of `darner-input` (with `HUSTLER_TEST_PROGRAM`) then says whether every place in the game is found.
 +`truekeys_finds_its_places_in_the_program` of `darner-input` (with `SUSPECT_TEST_PROGRAM`) then says whether every place in the game is found.
 
-From e463bdd9a56f58c896882a0c9b7344bca363dfa7 Mon Sep 17 00:00:00 2001
+From 51b3ecbbb59799688860df0b3616c04c0fca1cd6 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:17:33 +0100
-Subject: [PATCH 112/180] What the joined pieces said of each other: files,
+Subject: [PATCH 112/182] What the joined pieces said of each other: files,
  mods and texts
 
 AMD's files are offered in F1 and at the start where FSR stands in for DLSS. A start
@@ -169484,10 +169484,10 @@ index c61a7b279962853c5b0dcdb1ae53a96fdb174114..5cc64da756fa6be750ab04a378133f38
  Not set or `dlss`, it is DLSS where that is offered, else FSR where its library is there; with `dlss` the menu says why it is not that one. If DLSS fails eight times in a row at 3x or more that an RTX 40 has by the
  unlock, it goes on at 2x until the next start; the log has the last error and the library's version. If one fails eight times in a row else, it is given up until the next start, with
 
-From 663e86f053fa24cc897ec7846e117dfb3c33cb6d Mon Sep 17 00:00:00 2001
+From b59590787afa36e45142669fda27d900dbea4b62 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:33:27 +0100
-Subject: [PATCH 113/180] The kept translations settled for 3.2.0: 36 of 19039
+Subject: [PATCH 113/182] The kept translations settled for 3.2.0: 36 of 19039
  programs come out changed
 
 Against the prints of 3.1.1 (ff11fadf). (Suspect's own.)
@@ -169691,10 +169691,10 @@ index d6eba3a83e8b670e8493fb461cbc09f6e78a9775..0e5d711e4285d7579a9e62d96db91fa8
  ffd9788ba9fec033 1
  ffffb523f2622ade 1
 
-From 8a45ea5756dcb3c53f3da26c20f138a55bcf8123 Mon Sep 17 00:00:00 2001
+From 6d19abaa60f0fa8e31de28ef417f5a004015e2d5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:44:26 +0100
-Subject: [PATCH 114/180] The switch registry knows the handles the start
+Subject: [PATCH 114/182] The switch registry knows the handles the start
  shares with its helper
 
 (Suspect's own.)
@@ -169717,10 +169717,10 @@ index 67986950d5c9de72e42488a5ae5be1c23670a4af..304fc476dc7c29992742732063c1fc6f
  
  /// Documented names that no literal holds, because the code builds them. Keep it honest: the
 
-From 5be3e79d6f8c3345fbbc8192e10fc89fa0ed01b6 Mon Sep 17 00:00:00 2001
+From bc02fe1268baa25547ef3fb402d8550bd0ca9f5d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 10:21:24 +0100
-Subject: [PATCH 115/180] FSR frame generation: a car's shadow at a town's
+Subject: [PATCH 115/182] FSR frame generation: a car's shadow at a town's
  speeds, and what stands before a shadow
 
 What the review of d31dab44 found, each measured against the pass before it with
@@ -173957,10 +173957,10 @@ index 5cc64da756fa6be750ab04a378133f380d11d905..05793e519c1294c33a95d46a083c3951
  
  Tested for FSR: what the library is given, and, where `SUSPECT_NATIVE_FSR_PATH` names a folder with it, that AMD's library puts a square that moves in the middle of its way and draws no
 
-From 8ec498869fad93f541ee520ed4fe76625fe49ee9 Mon Sep 17 00:00:00 2001
+From e74017e259976e049357fa1290babdb181d95b55 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 10:58:43 +0100
-Subject: [PATCH 116/180] Generated pictures: what a mirror shows moves as it
+Subject: [PATCH 116/182] Generated pictures: what a mirror shows moves as it
  does, not with the mirror
 
 Generators get one movement for each place, that of the surface, so a
@@ -174913,10 +174913,10 @@ index 05793e519c1294c33a95d46a083c395177958b1d..3a2fa48911c0a052b27ceb0640a11707
  Tested for FSR: what the library is given, and, where `SUSPECT_NATIVE_FSR_PATH` names a folder with it, that AMD's library puts a square that moves in the middle of its way and draws no
  second car on the road under one and leaves a shadow that is wider than its car, soft and noisy with it, and (`SUSPECT_TEST_DLSSG=fsr`) that a window nobody sees gets its pictures between ours. That was on an NVIDIA card, not in HDR.
 
-From cc070c3959710f4505e76c99f6d6f16d08e23df4 Mon Sep 17 00:00:00 2001
+From 7c7ffefd680197773a971cc212ea5e2412b4ca62 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 11:22:59 +0100
-Subject: [PATCH 117/180] Generated pictures: a mirror that moves itself keeps
+Subject: [PATCH 117/182] Generated pictures: a mirror that moves itself keeps
  its own movement
 
 How what a mirror shows moves is reckoned from the camera alone, as if the
@@ -175437,10 +175437,10 @@ index 3a2fa48911c0a052b27ceb0640a1170750869fd1..ad49ea203b51955b38ed47c23856eeb6
  Tested for FSR: what the library is given, and, where `SUSPECT_NATIVE_FSR_PATH` names a folder with it, that AMD's library puts a square that moves in the middle of its way and draws no
  second car on the road under one and leaves a shadow that is wider than its car, soft and noisy with it, and (`SUSPECT_TEST_DLSSG=fsr`) that a window nobody sees gets its pictures between ours. That was on an NVIDIA card, not in HDR.
 
-From 65ef98219196a6c2c3e22e1e3eeedccb36f0c58c Mon Sep 17 00:00:00 2001
+From 3ea59a3b8617626631a6762478c408f377282262 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 12:57:48 +0100
-Subject: [PATCH 118/180] Trees stay until their flat pictures begin; the
+Subject: [PATCH 118/182] Trees stay until their flat pictures begin; the
  light's cache is cleared after an option changes
 
 At the two finest qualities of the trees nothing was drawn between a tree and its flat picture. And the light kept colours from the memory its cache was made in when a graphics option changed in play. Both are the title's own faults, mended as WingVIn does (GPL-3.0). Not seen in the game yet.
@@ -175541,10 +175541,10 @@ index 53832ba8a52219a06b3845bb4528b6ac89e2e84c..51111e8d72cc9a3908f596d2661ab7ab
 +    }
  }
 
-From 98be2f97f22dbfc51abfa1710ad8c1b13c4a4dab Mon Sep 17 00:00:00 2001
+From f808df4ab9ce1c5197a06971040ea40690836cab Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 12:58:47 +0100
-Subject: [PATCH 119/180] Merge ports/cpu-320: room at Low for what moves in
+Subject: [PATCH 119/182] Merge ports/cpu-320: room at Low for what moves in
  rays, a texture's slot, the exposure's wait
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -175990,10 +175990,10 @@ index c659236e976e1beb65ef5bde755974f7f881c7be..ab6ebe4c4c35b8f42a5568cf26bbd1cc
  | `weather`, `rain` | only when asked for |
  | the guards from Suspect Classic: | `SUSPECT_NATIVE_GAME_GUARDS=0` leaves out all from `event_pool` to `addon_records` |
 
-From d0f71dd40527b131a5067ad9597240eb9b1e38c4 Mon Sep 17 00:00:00 2001
+From 1c7e8f8f340e0cc15898d3f5fa8397586adf432d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 12:58:47 +0100
-Subject: [PATCH 120/180] Merge ports/hlsl-320
+Subject: [PATCH 120/182] Merge ports/hlsl-320
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
@@ -176059,10 +176059,10 @@ index 23d59618fbf1c2fab510ea6582e809b5bd86ddc9..a3c08f32f92d4119d348ac9bc2827984
          uint _5867 = ((((7u < _5802) ? 7u : _5802) | _5820) << 1u) + 2052u;
          uint _5875 = _5841 + 2036u;
 
-From b71d03159b4031e5ad8ce87b996e25af40cd5384 Mon Sep 17 00:00:00 2001
+From 2eac1b90457e078132333f98502d62f99d7e31c7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 12:58:48 +0100
-Subject: [PATCH 121/180] Merge ports/trad-320
+Subject: [PATCH 121/182] Merge ports/trad-320
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
@@ -176236,10 +176236,10 @@ index f5eb0179225b3d6602786c7699cf646fd1c47c89..13f49b6e8ff3a81b9e0508f1784ee5b8
  **The depth is tested first where only the loops' limit discards (the same version).** The converter ends a loop that goes on for too long, and a pixel
  program then discards. That one discard kept the word from 674 programs that nothing but their colours comes of them, and with it the early test of the
 
-From 82458c8d5c2e15240c816522925d90858496b457 Mon Sep 17 00:00:00 2001
+From 93cf501fb9d26eef59733ad034d31099db82e57d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:01:00 +0100
-Subject: [PATCH 122/180] Merge ports/cpu-320: views of nothing
+Subject: [PATCH 122/182] Merge ports/cpu-320: views of nothing
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
@@ -176447,10 +176447,10 @@ index c56f75cc89df0e47ee34de4ce9e03600bbc5a770..0bdc6cf37b35562d989076bc8798f024
      /// reads the texels through the slot.
      #[test]
 
-From fdaef50398499a8d44e219cb2432e987cde6d762 Mon Sep 17 00:00:00 2001
+From 09ff691c2ea7f9876b36f2d094ff846e76205703 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:03:28 +0100
-Subject: [PATCH 123/180] Merge inc/native-320: F1's Reset all keeps what it
+Subject: [PATCH 123/182] Merge inc/native-320: F1's Reset all keeps what it
  replaces, auto-detect picks a picture of the monitor's shape and knows strong
  Radeons
 
@@ -177324,10 +177324,10 @@ index 6d2d7e3ea94e4611d275f1cd978d65335001a1fc..ebf1f176da4651cfa40d97ad6e5c65a5
  | Shaders: preload and restart | `look.preload` | works: looks for what is missing at the next start |
  | Shaders: clear and restart | `look.clear_shaders` | works: compiled pipelines only |
 
-From 3257164b99df85d6a1dcc44343ee95083124b26d Mon Sep 17 00:00:00 2001
+From 9c0d338d4f5ac4e36b531c2ad0f8c059c8af1cdf Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:03:44 +0100
-Subject: [PATCH 124/180] F1's auto-detect knows a laptop's Radeon by its name
+Subject: [PATCH 124/182] F1's auto-detect knows a laptop's Radeon by its name
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -177361,10 +177361,10 @@ index 8348931fa5d4d3988fcee1c2061db02ae0b16a7b..eb9c39b28786584016bab0afee11cb3c
      }
  }
 
-From 4e9c5de328d35f309f481d6a20951ae55b1a3e40 Mon Sep 17 00:00:00 2001
+From 4ff9a397af8bb6e90e49c751b968de1cbece194d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:11:45 +0100
-Subject: [PATCH 125/180] Merge ports/hlsl-320: seven short programs, off;
+Subject: [PATCH 125/182] Merge ports/hlsl-320: seven short programs, off;
  indirect light keeps its history where no normals are compared
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -182518,10 +182518,10 @@ index a67dbbb922a5f89b5f954304c26c488dfc54b47c..968a2888b5f39706279d54fdb17cc2bf
          if (normalRejParam > 0.0f)
          {
 
-From 608f2d5fa2d97be353c92e594dec749bbc455188 Mon Sep 17 00:00:00 2001
+From 1fedc066da98ae5207e0b887e0357443c51e7c23 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:26:03 +0100
-Subject: [PATCH 126/180] Merge ports/trad-320: reflections with twice the rays
+Subject: [PATCH 126/182] Merge ports/trad-320: reflections with twice the rays
  in their first pass, whole power cables, four mends for AMD's cards
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -183078,10 +183078,10 @@ index 13f49b6e8ff3a81b9e0508f1784ee5b894428a25..93c195955ae0ae228dde3299e537fe9f
  cards (4 elsewhere) changed some eighty programs. The next one (6 there, 5 elsewhere) changes some 900, most of them the 674 above, and on cards of
  neither maker those as well that name barycentrics. From an older version than the one before, everything is made again.
 
-From 839347b55582a1c77aa845e004961845c93150cf Mon Sep 17 00:00:00 2001
+From 2c022c704b51b23c0b87e113e563ab35a5de1bc4 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:28:12 +0100
-Subject: [PATCH 127/180] Merge fix/amd-320: what FSR gets of the engine, and
+Subject: [PATCH 127/182] Merge fix/amd-320: what FSR gets of the engine, and
  where to get FSR on a Radeon or an Arc
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -184000,10 +184000,10 @@ index af3c361374ed7128b81f5deec6f97de8623a4d91..0ca5a568182e88a599647504639fe7d9
  library has none and no folder has the file, the log and F1 say that it is missing. It needs the surfaces' colours, normals and roughness, how far mirrored light
  went, and the camera; all of those are the engine's, found by the formats of its targets and by a few of its programs. What is not found is said once
 
-From 6c3a5f413b0ca3876d1ec8a55e8676e6d5bd48a3 Mon Sep 17 00:00:00 2001
+From 115b2257792b5c288e6acdd77eeec6ab84c66f44 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:58:46 +0100
-Subject: [PATCH 128/180] Merge fix/nombres-320
+Subject: [PATCH 128/182] Merge fix/nombres-320
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
@@ -184458,10 +184458,10 @@ index aa42e1e569a063fb65e2d57e33f0a46b8ba999f9..090f135fa39106960f4fbaecd399d71c
  edition = "2021"
  license = "GPL-3.0-only"
 
-From 6ae0c254d63b4145d9cc14ca7aeb00ffe68ea97c Mon Sep 17 00:00:00 2001
+From 0c98df87be43956411f6b1394df7552d1ebb2485 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 13:58:47 +0100
-Subject: [PATCH 129/180] Merge fix/amd-320
+Subject: [PATCH 129/182] Merge fix/amd-320
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
@@ -184563,10 +184563,10 @@ index 77834ec1d62c7ec0d2bdcf280a977596b2b8a06b..b26ee912fda9d0613b34a28988abbea9
      let complaints = gpu.complaints();
      assert!(complaints.is_empty(), "{}", complaints.join(" | "));
 
-From 7b90c9ba301563ea086a9fcbb5f25f900b643e20 Mon Sep 17 00:00:00 2001
+From b8c956149d9e0ae1d224e041901cf7c17bdfd2e9 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 14:32:04 +0100
-Subject: [PATCH 130/180] Merge ports/bus-320: the frames' data in the card's
+Subject: [PATCH 130/182] Merge ports/bus-320: the frames' data in the card's
  own memory where copies take the place of Resizable BAR
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -186075,10 +186075,10 @@ index 0ca5a568182e88a599647504639fe7d907163449..ba355c00618254429e0fb71a4d482fe5
  | `SUSPECT_NATIVE_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
 
-From ff49ca87af265ad7cb7408ab2ab02a927aefe985 Mon Sep 17 00:00:00 2001
+From 8f73436ff93a174c4bfc84856c5290149ddc74e4 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:25:35 +0100
-Subject: [PATCH 131/180] DLSS frame generation turned on in play finds
+Subject: [PATCH 131/182] DLSS frame generation turned on in play finds
  NVIDIA's own file
 
 The launcher keeps nvngx_dlssg.dll in its folder for Streamline, and the
@@ -186132,10 +186132,10 @@ index 28a1d2ea7cc293e30e5f93e5648f0e395e9b1679..eb0b8a9aaeef552104c9d9ce5c399857
          assert_eq!(there(None, &[suspect.clone(), suspect.clone()], None), [suspect.join("dlss"), suspect]);
          std::fs::remove_dir_all(&root).unwrap();
 
-From 60f271cfeee4aefa77d053ec1bd3812cb37e0c34 Mon Sep 17 00:00:00 2001
+From fadc0f63c6c9f1145a62eee1f04eccf36c1e6fea Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:27:21 +0100
-Subject: [PATCH 132/180] F1 calls the choice about tearing by what it does:
+Subject: [PATCH 132/182] F1 calls the choice about tearing by what it does:
  "Allow tearing (VSync off)"
 
 "Tearing (no VSync)" set to On was read as VSync being on. Eleven languages;
@@ -186300,10 +186300,10 @@ index d1e1bab57c6d6155e9efa2f562e4844ea42bd0ab..a360530f2faf49d1b97e7518e42ca943
          "look.start.texture_no_wait.label": "紋理不等待",
          "look.start.texture_pass_budget.about": "每幀用於走訪紋理的最長時間。自動：依幀的餘裕在 8 到 16 毫秒之間。",
 
-From 3f2e05f16e223ebe7686e16cf099bfd518e2c73f Mon Sep 17 00:00:00 2001
+From 178c6a26ac8c97f90be80472d814b1d949a8e14a Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:32:49 +0100
-Subject: [PATCH 133/180] Merge ports/ajustes-320: a frame limit of 60 where
+Subject: [PATCH 133/182] Merge ports/ajustes-320: a frame limit of 60 where
  none is chosen, which FSR is at work, and clearer words in F1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -187634,10 +187634,10 @@ index ba355c00618254429e0fb71a4d482fe5c95673e9..c919725d2957a8459bf2bf8c99b60853
  | `SUSPECT_NATIVE_CACHED_LASTING_WATCH=0` | the lasting data is copied whole every frame instead of sending only the 4 KiB pages Windows' `MEM_WRITE_WATCH` saw written |
  | `SUSPECT_NATIVE_CACHED_LASTING_DIFF=1` | the lasting data is sent to the card only where it changed, not whole every frame (to compare) |
 
-From b0518e4224feaa553b031f2dac136d09c6796950 Mon Sep 17 00:00:00 2001
+From b0b20c7614fadc7cbfccf6598e2e5027f345a2fb Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:46:32 +0100
-Subject: [PATCH 134/180] Merge ports/reflejos-320: every pixel of the sun's
+Subject: [PATCH 134/182] Merge ports/reflejos-320: every pixel of the sun's
  shadows in rooms, no grain that stands still on half-rough ground, calmer
  reflections before DLSS (off)
 
@@ -189215,10 +189215,10 @@ index be03bfd991b53775908c66a91ddb36f48480203d..4e4313cf1b221b435d92cadd25993ec9
      float2 sc = gbufBit3 ? rtCurve.xy : rtCurve.zw;
      float2 c2 = gbufBit3 ? cb256.xy   : cb256.zw;
 
-From 4b297072cbea00e19e1044640f6d6d9257ffc973 Mon Sep 17 00:00:00 2001
+From 3034e0273ba14a0fa418f1d1a5764d5c1c532d56 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:46:54 +0100
-Subject: [PATCH 135/180] Merge ports/sombras-320: far trees cast the shadow of
+Subject: [PATCH 135/182] Merge ports/sombras-320: far trees cast the shadow of
  their leaves (off)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -192526,10 +192526,10 @@ index 88c510e0de361c13f75a4cc3ca90fd26c9ba52c2..34b084f53479b84aef857c4e96d7aa61
                           uint primitive, float2 bary, float radius, SamplerState samp)
  {
 
-From a15fcb052e9d776cfd5191657bf5865edc06158d Mon Sep 17 00:00:00 2001
+From 9731dab4315ecf1891e16df3df3de007cfd274ca Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:47:12 +0100
-Subject: [PATCH 136/180] PC_RENDER: the far trees' leaves beside the near ones
+Subject: [PATCH 136/182] PC_RENDER: the far trees' leaves beside the near ones
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -192579,10 +192579,10 @@ index 983240d891d76902d7ff1ff0421c3b0a931a41c4..c2453a1752484f87e8885a5dff4c6694
  
  The program that gathers the indirect light over the frames (`34fb51b8a0312e82`) takes a point's light from the four texels of the frame before that it
 
-From ab12bf799a5c42253dcac024b20c4e158c5b3a3a Mon Sep 17 00:00:00 2001
+From 70971c4e30483f4211fd032bc1e744de9cfd6ef5 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:55:37 +0100
-Subject: [PATCH 137/180] Merge fix/tras-4k-320: no tearing with generated
+Subject: [PATCH 137/182] Merge fix/tras-4k-320: no tearing with generated
  pictures once VSync is asked for, and a card overloaded for a try is not
  marked for ever
 
@@ -193439,10 +193439,10 @@ index c2453a1752484f87e8885a5dff4c66944940f4f2..df1c0b81cf040540253e3f389680fbea
  * `mvfg` is our own (`mvfg.rs`, `shaders/mvfg.hlsl`; Suspect Classic has the same): one to five pictures on any card, with no library and no file. It is experimental and
    only taken by name. It takes the engine's depth and movements and keeps the picture, depth and movements of the frame before. All it has goes when it is turned off, when
 
-From 8284bd9706b943cb87bd4eb87c75b3101a79b408 Mon Sep 17 00:00:00 2001
+From d62b20583f0f3ce3cf2d7fce1e129b2905db1d0f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 15:55:58 +0100
-Subject: [PATCH 138/180] Reset all gives the upscaler back to the default, not
+Subject: [PATCH 138/182] Reset all gives the upscaler back to the default, not
  to off
 
 It went off at native size, so whoever reset to mend something played without
@@ -193683,10 +193683,10 @@ index 7f18daa1cd8cf024f16df2dc3b4579c4f339829c..30f0ffc5421955cab14b1944deb2793f
  
  #[test]
 
-From 8c63eecf9ae55a411144daab4aec967df86d5d41 Mon Sep 17 00:00:00 2001
+From 3889c00e5f4ed1ce17634085bc6ec2881687b70d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 16:03:21 +0100
-Subject: [PATCH 139/180] Merge ports/cuentas-320: the frame heap only the card
+Subject: [PATCH 139/182] Merge ports/cuentas-320: the frame heap only the card
  writes can be the card's own memory (off)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -194287,10 +194287,10 @@ index df1c0b81cf040540253e3f389680fbea43475ced..c9db99803b094c91e51fb196f57d78f7
  | `SUSPECT_NATIVE_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
  | `SUSPECT_NATIVE_PC_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
 
-From 59a7dfe54b9ac1bf8327a9e96fa8642545a12a46 Mon Sep 17 00:00:00 2001
+From e0e89b871861945f62cff3a04192319d6b292906 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 16:03:21 +0100
-Subject: [PATCH 140/180] Merge ports/intel-320: the driver's compiles behind
+Subject: [PATCH 140/182] Merge ports/intel-320: the driver's compiles behind
  the game go to the slow cores, and a trial for Arc cards (off)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -195227,10 +195227,10 @@ index c9db99803b094c91e51fb196f57d78f7b2d3267f..d547fce31daaa1644a9de6c39b3923b2
  | `SUSPECT_NATIVE_PC_RENDER_GROUPS=1` | the log says how many groups the particles and the sorted rays of reflections ask for ("Too many groups") |
  | `SUSPECT_NATIVE_PC_RENDER_GPU_UPLOAD=0` | Windows is taken not to have heaps of the card's that the processor writes, to try those of NVIDIA's driver (`SUSPECT_NATIVE_CVV=1`), or copies in their place |
 
-From 482065e1a19a66cb8bc8b3f381439827cf7d06c1 Mon Sep 17 00:00:00 2001
+From d3b15ac0c91100b4df4022f2090ae49287da1cf8 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 16:45:52 +0100
-Subject: [PATCH 141/180] Name who wrote MVFG, and bring the MIT notice of the
+Subject: [PATCH 141/182] Name who wrote MVFG, and bring the MIT notice of the
  BCPack tables
 
 MVFG was called our own in the menu and in the notice. It is ps5-mvfg by Swordpdf
@@ -195502,10 +195502,10 @@ index 9670da1f6805284d08584f1b7949ef23225aec71..4be1bfbbd9c5b4ffe114935b41647d29
          choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0), c("xess", 5.0)],
          when: When::Now,
 
-From 865f48944fc1193dd5e53b5887ae93d938f4e2f6 Mon Sep 17 00:00:00 2001
+From 8dd3fa23f79705c30f4c19498063b5126af49283 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 17:17:36 +0100
-Subject: [PATCH 142/180] Credits: who else this stands on, and the MIT and
+Subject: [PATCH 142/182] Credits: who else this stands on, and the MIT and
  LGPL notices that go with it
 
 THIRD-PARTY-NOTICES.md gets the notices of FFmpeg's XMA2 decoder, AMD's addrlib, CAS,
@@ -195947,10 +195947,10 @@ index d547fce31daaa1644a9de6c39b3923b218cc8aac..c5dc1ec9376e17a011c0a413d44877c1
    another one is chosen and when the picture has another size; the log says how much of the card's memory it is. It gives the picture as it is, unmixed, after a cut or a pause.
    Frame Warp stands aside, and Streamline is not begun with it, as with FSR.
 
-From 67d668b4365b1806cac1d4e53e0ffda6036edd75 Mon Sep 17 00:00:00 2001
+From 5bf67bdbea418253b4b81af0c040d8cc49b62167 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 17:17:36 +0100
-Subject: [PATCH 143/180] F1's texts: MVFG is built in, and the pause menu's
+Subject: [PATCH 143/182] F1's texts: MVFG is built in, and the pause menu's
  entries by their names
 
 Three languages and the source still called MVFG the layer's own. The row for the pause
@@ -196143,10 +196143,10 @@ index 0150789a0d847c7194d062af4d508dc5c7f5c3b5..48312bd8ac415a34bd392bc516764df0
          "look.start.pause_entries.label": "Duraklatma menüsü öğeleri",
          "look.start.leave_out.about": "Çalıştır: yapım ikisini de yapar. Atlandı: üçgen yığını birleştirme ve sıcak pusu atlanır, biraz daha hızlı, ultra performanstaki gibi. Bir sonraki başlatmada etkili olur.",
 
-From 082390255e5801fa6b751815ee6fb2ea2a1427a9 Mon Sep 17 00:00:00 2001
+From 0239b745855ed72c5691f3ecbd9ff5f872b080ee Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 17:26:11 +0100
-Subject: [PATCH 144/180] Credits: RTXPT, whose method the mirrored motion
+Subject: [PATCH 144/182] Credits: RTXPT, whose method the mirrored motion
  follows, and MVFG no longer called our own
 
 What Ray Reconstruction is told of how mirrored things move follows the method of NVIDIA's
@@ -196199,10 +196199,10 @@ index cf269cc8a89c82c4ced1d7ab391cd0079041e49e..c33d10171c9f5e68eac592629a37849e
  fn a_library_makes_pictures_between_those_of_a_window() {
      use super::super::{dlss, fsr, generate, mvfg, neural, nvidia_files};
 
-From f56106436de624f1cc363bb0b18418e0382df047 Mon Sep 17 00:00:00 2001
+From 4ca618dc129f771917f4a96435ce00d66ce16ddc Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 19:25:41 +0100
-Subject: [PATCH 145/180] Merge arreglos/320: two shadow programs wait for
+Subject: [PATCH 145/182] Merge arreglos/320: two shadow programs wait for
  their group, two views keep their mark, and the files' textures can leave a
  full card first (off)
 
@@ -198376,10 +198376,10 @@ index 1ef359088ea0fd410aca5320488c460454ed2913..b72cbb660b0f51718b9c20850fce881e
                              _8497 = asuint(mad(0.00195503421127796173095703125f, float((_8481 >> 10u) & 1023u), -1.0f));
                              _8498 = asuint(mad(0.00195503421127796173095703125f, float((_8481 >> 20u) & 1023u), -1.0f));
 
-From d35edf52e12d337a93b82aea683fb10d4e300544 Mon Sep 17 00:00:00 2001
+From 53d81c526d38ec6a8cc3243cb04dbc839754ea70 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 19:46:02 +0100
-Subject: [PATCH 146/180] Merge arreglos/320: the credit for a tile's sums says
+Subject: [PATCH 146/182] Merge arreglos/320: the credit for a tile's sums says
  what Coroq has
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -198434,10 +198434,10 @@ index cffde5c3c63c14cc4c00e5c7d56dae1980f8a19b..aedd24ed67d4a29e8389a49a22a70d0f
  //   walk counts node visits, each lane's own instance
  //   fields, owner match and stride) and a heap slot past
 
-From 8f1bf195922ba5f32412dbcd195ca256450de2cc Mon Sep 17 00:00:00 2001
+From 02e74a468abe88f51605e383ffebc098b3e1dc7c Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 19:46:19 +0100
-Subject: [PATCH 147/180] Merge niebla/320: lone blue dots in fog are told by
+Subject: [PATCH 147/182] Merge niebla/320: lone blue dots in fog are told by
  their hue, in both pictures of fog, and AMD's programs for it count exactly
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -199325,10 +199325,10 @@ index 4a81b8869ad3ece0eef3ed1aea874d59c1e9bfbb..4f762c887f5976898b7491229c89a1c0
    them (`9a33a94e28209a2f`). Ours takes for each point the rays around it that fit the slope of its own wave, and its own light of the frames before from
    where that wave was, held to what the rays around it say. The camera of the frame before stands in the engine's constants (at 0x1a0). Two pictures of 8
 
-From 6eaac190cbea5d4a4342fc5dadf718ee342a822a Mon Sep 17 00:00:00 2001
+From 1d71f95f598d62b43675a096dbb9574e523c5a8b Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 19:52:25 +0100
-Subject: [PATCH 148/180] The light of lamps in fog counts exactly on AMD's
+Subject: [PATCH 148/182] The light of lamps in fog counts exactly on AMD's
  cards only where it is asked for (SUSPECT_NATIVE_RADEON_TRY=fog)
 
 Nobody has seen its quick floats make a dot, nor such a card run it exactly.
@@ -199512,10 +199512,10 @@ index 3b80b8b25b06ee979e3ed56331a431c0422cacda..c16e8ce7ec0cc44c7f5914e056827e92
  it here, is not known: one of those cards has to try. `7c1419b5888b6d38` is our own HLSL on AMD's cards; none of its sums is a quick one.
  
 
-From 3709ec63417378d85e217e53dcff12eb82f7da4d Mon Sep 17 00:00:00 2001
+From 37be76433da8aee19f8371a62cb33f60887159dd Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 20:19:52 +0100
-Subject: [PATCH 149/180] The fog filter for RX 9000 goes back to the rule of
+Subject: [PATCH 149/182] The fog filter for RX 9000 goes back to the rule of
  3.1.1
 
 Told by their blue, dots as the engine spreads them stayed, and thin blue beams in warm fog went out. This takes back 8608878e and 594da36b.
@@ -200250,10 +200250,10 @@ index 4f762c887f5976898b7491229c89a1c0e66c805d..4a81b8869ad3ece0eef3ed1aea874d59
    them (`9a33a94e28209a2f`). Ours takes for each point the rays around it that fit the slope of its own wave, and its own light of the frames before from
    where that wave was, held to what the rays around it say. The camera of the frame before stands in the engine's constants (at 0x1a0). Two pictures of 8
 
-From e1aa18eb83274f8fd252e55e4a968d8670c1d20d Mon Sep 17 00:00:00 2001
+From 617d688ce7451951cbda5df1b7f7de74eb08fa27 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 21:20:40 +0100
-Subject: [PATCH 150/180] RX 9000's dots in fog are taken out of the traced
+Subject: [PATCH 150/182] RX 9000's dots in fog are taken out of the traced
  picture, before the engine spreads them
 
 The engine spreads each traced point over five by five others by one over 1 + r^4, and behind
@@ -200982,10 +200982,10 @@ index 4a81b8869ad3ece0eef3ed1aea874d59c1e9bfbb..e49a611266e109b22a0d57f6f7f8750a
    them (`9a33a94e28209a2f`). Ours takes for each point the rays around it that fit the slope of its own wave, and its own light of the frames before from
    where that wave was, held to what the rays around it say. The camera of the frame before stands in the engine's constants (at 0x1a0). Two pictures of 8
 
-From b35dd9128891980a572b0d4dff57ccfdb734ab5f Mon Sep 17 00:00:00 2001
+From 005309ecc50c28a13d609d72657e7cedcc9364e9 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 21:30:31 +0100
-Subject: [PATCH 151/180] RTX 50 cards go without the pass for glass that
+Subject: [PATCH 151/182] RTX 50 cards go without the pass for glass that
  breaks
 
 It stops them for good, says ka1qux (clancy-larp 905af51). Not seen here.
@@ -201094,10 +201094,10 @@ index 8d0708aa5f2e64c9f5def6063e17b6eda0ef503d..e099fba7517f48734733aac4d9735270
  
      #[test]
 
-From 566135e1c55767067615ce599df2d57b704001fa Mon Sep 17 00:00:00 2001
+From 5080a46f36f951e00d63450035d02e7e445ab91d Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:37:28 +0100
-Subject: [PATCH 152/180] Compiled pipelines are read where another program is
+Subject: [PATCH 152/182] Compiled pipelines are read where another program is
  at their file
 
 Where a virus scanner, a copy program or an older start had pipelines.bin, the
@@ -201271,10 +201271,10 @@ index 721e6968d3764d9c3af6e317b69bb183229163ba..455364184e91f3baa4e409799ce4e637
      match Drawn::open(folder) {
          Ok((drawn, before)) => (compiled, Some(drawn), before),
 
-From 4fca7c0c5e22f4fa4bed1b11929da941bdbbe11c Mon Sep 17 00:00:00 2001
+From 658c5d1edfa0e409f6864738575d7741a3750f87 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:49:32 +0100
-Subject: [PATCH 153/180] Radeons go by themselves without what stops them or
+Subject: [PATCH 153/182] Radeons go by themselves without what stops them or
  sparkles, and nothing bound is nought everywhere
 
 RX 7000: the power lines without conservative rasterization, field plants one after another. All of them: two gathers of traced light wait for what is before them, and the pass before the glass of car lamps is left out. What nobody bound has 4 GiB of nought behind it, a structure that passes its piece of memory is not read, and the drain switch knows a pixel program behind a mesh. After Xiaohu Native 4.1.2 by larpxiaohu and others in NOTICE.md (GPL-3.0-or-later). Not tried on such a card here.
@@ -201714,10 +201714,10 @@ index 3ccb0bc491efaf06d035ba452b4f97b5fd896a6d..d3fced649ed24f4fdf2a09444e6f99c5
                  at => at + head,
              };
 
-From 87e7166b2f6538fc3133759fd630a242700eea92 Mon Sep 17 00:00:00 2001
+From 7500deadf95b00169bc6a37952a65ef48d286da7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:49:32 +0100
-Subject: [PATCH 154/180] The report of a lost card says where a read past all
+Subject: [PATCH 154/182] The report of a lost card says where a read past all
  bounds began
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -201782,10 +201782,10 @@ index 92445e3661f5c35ef2cb95d246a12031ee738f88..c2132a875ed4d9f68c0bf075dab073a0
      fn the_record_is_on_when_asked_for_and_after_a_loss() {
          assert_eq!([wanted(None, false), wanted(None, true)], [[false; 2], [true; 2]]);
 
-From c742720fa2849fa87c78b64b8885f95478153f79 Mon Sep 17 00:00:00 2001
+From 7273826f2999cdf194188d97e474978abfa0447c Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:49:33 +0100
-Subject: [PATCH 155/180] AMD's frame generation can be compared:
+Subject: [PATCH 155/182] AMD's frame generation can be compared:
  SUSPECT_NATIVE_FSR_FG_REMADE
 
 0: the depth and movements as the engine has them; plain: what is made of them in textures no program may write to. Unset: as before.
@@ -201905,10 +201905,10 @@ index 040d21c070f1b1eb6840ccb3ec2f582e9f86cc45..073f2aa232ef61ebf7a4f621d7632a71
 +    assert_eq!(gpu.complaints(), Vec::<String>::new());
 +}
 
-From 507de02ec837bfe971bdd4ea7042e433af876111 Mon Sep 17 00:00:00 2001
+From 8e947e730ef64344632efecb8077bab17df6945c Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:52:43 +0100
-Subject: [PATCH 156/180] AMD's compiler gets the threads the memory has room
+Subject: [PATCH 156/182] AMD's compiler gets the threads the memory has room
  for, and more of its ends count as the driver's
 
 After Xiaohu Native 4.1.2 by larpxiaohu (GPL-3.0-or-later).
@@ -202042,10 +202042,10 @@ index 455364184e91f3baa4e409799ce4e637e82fb7a6..72876e8ca42d7c7df3d4d3668d840fde
      let near = rest_near(crate::engine::threads::one_queue(), card::radeon().is_some(), std::env::var("SUSPECT_NATIVE_PC_RENDER_NEAR").ok().as_deref());
      tracing::info!("PC renderer: targets and depth rest in {}", if near { "the graphics queue's own layout" } else { "COMMON" });
 
-From 8e703fa3f897e34f65fb386c0b1395aecc71479a Mon Sep 17 00:00:00 2001
+From d80ebffd24a67efb0d16f0e42636ef53de94b235 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:53:35 +0100
-Subject: [PATCH 157/180] AMD's shader pack has a version of its own: more
+Subject: [PATCH 157/182] AMD's shader pack has a version of its own: more
  glass that leaves at the kill, rain on RX 6000, and an end to six walks along
  rays
 
@@ -202403,10 +202403,10 @@ index c90249ee5c8666a63a1f340044e5cb4053c2a468..d0cc8e3b1deff6ca057a2febe81d9aea
                                  _5707.Abort();
                                  site7_cap = 4294967295u;
 
-From bd7baeda7d465900c9e9750dfbe0a67eee941be0 Mon Sep 17 00:00:00 2001
+From 4bf173b7f5c78b52e7a4eb0c07cf030b7a4ba844 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 01:46:04 +0100
-Subject: [PATCH 158/180] A switch for the glass that breaks, to compare on RTX
+Subject: [PATCH 158/182] A switch for the glass that breaks, to compare on RTX
  50 cards
 
 RTX 50 cards go without the pass for glass that breaks. A tester's windscreen
@@ -202483,10 +202483,10 @@ index 8850ea42b27d24dd1e95edcfd19209ced0e45dac..eec0fadfa78ac8648186c275c44e2ef4
  
      #[test]
 
-From 18161d52beb254b3b196e9c4791b7a5d8fce0fa5 Mon Sep 17 00:00:00 2001
+From cd2a8063e6a438b99255dfc3cd307de54075d160 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:08:50 +0100
-Subject: [PATCH 159/180] Merge beta/3.2.1-beta2: Intel's long lists go on in
+Subject: [PATCH 159/182] Merge beta/3.2.1-beta2: Intel's long lists go on in
  the next one, 16-bit depth is 32-bit on the Arc B series
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -203591,10 +203591,10 @@ index e49a611266e109b22a0d57f6f7f8750a5099ecd0..68598f9f8c90176a4af03a0221a2f842
  | `SUSPECT_NATIVE_PC_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more. It does not stop the driver's own threads: on an RTX 2070 Super they worked as much as before (`driver.rs`) |
  | `SUSPECT_NATIVE_DRIVER_ASIDE=<0\|1>` | what the driver compiles behind the game goes on on the slow cores of a processor that has two kinds, in Windows' efficiency mode; by itself where there are four of those or more, with `1` where there are fewer too. Nothing is moved on a processor of one kind of core, and no other thread anywhere (`driver_aside.rs`) |
 
-From 068a6671fd7e19fa8c3d86cc8e0399bfadcfc1a1 Mon Sep 17 00:00:00 2001
+From 470d0c1eecbd9d1ce0226d04a6a7f7425e5cbc31 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:26:33 +0100
-Subject: [PATCH 160/180] Intel: programs its driver's compiler gets through
+Subject: [PATCH 160/182] Intel: programs its driver's compiler gets through
  with, in a pack of their own
 
 On an Arc B570 the compiler of driver 32.0.101.9175 ended with 0xC0000409. On Intel's cards under Windows no killed lane asks its quad, bytes from several distances are taken one by one, and a fence stands before each access to a group's memory. After OreoFR's work for Mandy (see NOTICE.md). Everybody else's programs stay as they are. Not tried on such a card yet.
@@ -204403,10 +204403,10 @@ index c16e8ce7ec0cc44c7f5914e056827e92a70c2622..0d872c942fa4bdc983c0decd7e8391d7
  
  With the packs named `amd-64` RX 6000 cards were lost within the first minutes, at addresses that belong to the heaps for views and hold nothing. AMD's compiler may
 
-From a79ce9e66d8db78a60ef86099943f7c7db07ba0f Mon Sep 17 00:00:00 2001
+From b5634e911aadb949fd17222159c21b2424c20631 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:26:34 +0100
-Subject: [PATCH 161/180] A lost card is not taken for pipelines that cannot
+Subject: [PATCH 161/182] A lost card is not taken for pipelines that cannot
  be, and Intel's masked targets are held
 
 When the card is lost while pipelines are compiled the process ends and another one goes on with what is left, up to a limit; before, 111,303 pipelines were written down as impossible on an Arc B570. On Intel's newer cards a colour target that is masked whole is written with what it holds, and ray structures that move are built to be built fast. After underlight3d and OreoFR for Mandy (see NOTICE.md).
@@ -205293,10 +205293,10 @@ index 68598f9f8c90176a4af03a0221a2f842e0771b4e..6242e3b0cd4e100c1dfd337ca5604413
  | `SUSPECT_NATIVE_PC_RENDER_RAW_KEEPS=screen,earlier,bright` | with raw reflections: which of these stay as the engine has them, one or more, to find where a fault comes from: rays of screen space, earlier frames, and samples as they are, without our work on how bright they are (`rr/filters.rs`, `rr/energy.rs`) |
  | `SUSPECT_NATIVE_PC_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more. It does not stop the driver's own threads: on an RTX 2070 Super they worked as much as before (`driver.rs`) |
 
-From 4e52aa75274bf6856af45accc2de735b8bad120b Mon Sep 17 00:00:00 2001
+From 63aa3119a943e0a4dd9a754861b778edbbbf8789 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:26:34 +0100
-Subject: [PATCH 162/180] Merge linux/memoria-amd: an AMD card under Wine sees
+Subject: [PATCH 162/182] Merge linux/memoria-amd: an AMD card under Wine sees
  only what it needs of the title's memory
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -206423,10 +206423,10 @@ index 6242e3b0cd4e100c1dfd337ca560441304ff09b0..9772eafdf75ea884d82af085ddaebd61
    go back to the card after 300 empty frames or five seconds, or at once when the card's memory is short. Places in the windows still show a
    heap's tiles after their buffers went, so before a heap goes those are pointed at
 
-From 1dcfa5f8f5e2d3617fe783ffbc5cdce0e8d4c332 Mon Sep 17 00:00:00 2001
+From 741098474e22bca48e5ba480168cfbd030918be7 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:28:18 +0100
-Subject: [PATCH 163/180] Linux: the log says when Mesa's word for waiting is
+Subject: [PATCH 163/182] Linux: the log says when Mesa's word for waiting is
  missing
 
 Without radv_wait_for_vm_map_updates=true the picture can freeze on an AMD card, and it can only be set before Proton starts.
@@ -206468,10 +206468,10 @@ index d6dc270b0d9ff5feb4021ea8267cf767621c3363..53a1864cb2d1337851536ede547a9a4b
  
      #[test]
 
-From 99609aaedeaedce0159858281e0d46749dbde553 Mon Sep 17 00:00:00 2001
+From 60d59b61446eabc68805e3af6dad6716d20ec8b4 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:29:40 +0100
-Subject: [PATCH 164/180] Linux: the test in which the card reads parts runs
+Subject: [PATCH 164/182] Linux: the test in which the card reads parts runs
  under Wine alone
 
 Windows does not lay memory opened by its address into reserved buffers (Microsoft, Shared heaps): an RTX 3070 was lost with the first mapping. The renderer takes that way under Wine only.
@@ -206507,10 +206507,10 @@ index a09daf265621f680574eb751143676f6e5e25516..e1af2edfd46e3f8a96ed6b4a8da635b4
          pieces::open_with(&gpu.device).expect("a device that opens memory");
          let from = pieces::new(8 << 20, 0).expect("a piece") as u64;
 
-From 2f0bcd329e0ba1f0fcdc50468cc69419836faf6e Mon Sep 17 00:00:00 2001
+From 69a47b676291a81b037331fba1aae98146058158 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:34:24 +0100
-Subject: [PATCH 165/180] Linux: a view that was refused for a moment is
+Subject: [PATCH 165/182] Linux: a view that was refused for a moment is
  written again, and nothing of this costs anything elsewhere
 
 What the review of the parts found: a lasting view whose memory could not be opened at once stayed empty, constants without a copy kept nothing open, and a slot that got a texture kept its buffer open. The books of what views keep open exist only where parts are closed.
@@ -206637,10 +206637,10 @@ index 53a1864cb2d1337851536ede547a9a4bb827d6db..401b6e36ee93f38c8b933a8364e0cb95
  
  /// (Mesa takes no other word for yes.)
 
-From cb5ab5acb7304c805de2c8ae4377d16619af44ff Mon Sep 17 00:00:00 2001
+From a5e4b287495d0fa01041e854a4c32684f82bec28 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 02:36:08 +0100
-Subject: [PATCH 166/180] Credits: Suspect's testers on Linux
+Subject: [PATCH 166/182] Credits: Suspect's testers on Linux
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -206664,10 +206664,10 @@ index 54277dc94ff4a589b1598cbd748faca725da5d81..379660f45d062a7b243f8f730c13a349
  
  - **DualSense haptics over Bluetooth** (`gameinput/playstation.rs`, and `playstation.rs` of the native `darner-input`, `bt_haptics_report`): the
 
-From b6cade7c92280b22e83b9a350474a5503fdcd51a Mon Sep 17 00:00:00 2001
+From 6daff718d2480a8cc39195f4c93d9927a77d7820 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 03:28:17 +0100
-Subject: [PATCH 167/180] Linux: memory opened in parts waits until it is asked
+Subject: [PATCH 167/182] Linux: memory opened in parts waits until it is asked
  for
 
 Its author saw the picture stand still after ten minutes on an RX 9070 and asked to wait. SUSPECT_NATIVE_PC_PIECES_LATER=1 turns it on; without it an AMD card under Wine has its memory open as a whole, as before.
@@ -206767,10 +206767,10 @@ index 9772eafdf75ea884d82af085ddaebd61e493776e..1cd12cd5da47b8ff3b30d9f503108243
  * **Memory goes back.** Granules are dealt out of 4 MiB heaps, the first heaps first. Up to 48 MiB of empty heaps stay for reuse. The rest
    go back to the card after 300 empty frames or five seconds, or at once when the card's memory is short. Places in the windows still show a
 
-From 3490f8367f8441993db4f55f378a9992f83bb230 Mon Sep 17 00:00:00 2001
+From 30c32ab5e0eda26861c845a5f61c576e206d71a9 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 13:59:09 +0100
-Subject: [PATCH 168/180] F1 warns where pictures are generated between fewer
+Subject: [PATCH 168/182] F1 warns where pictures are generated between fewer
  than 20 real frames a second
 
 With so few, what moves has gone too far from one frame to the next, and the generated pictures show torn faces, arms and water (seen on an RTX 2060 Super at 6 to 12 with MVFG at 3x). The rows of frame generation say so in the warning's colour, with the number; the player's choice stays as it is.
@@ -207018,10 +207018,10 @@ index 7468535ca0c06aa6ad2466dbe5707e7fa6a8be71..1a04ad20c2e29400bb4aaad1997975f3
  | Stay under the screen's rate | `stay_under_screen` | works; not in Classic |
  | Frame generation pacing | menu `fg_backend` | works from the next start on (`begin::rows`): `SUSPECT_NATIVE_FG_BACKEND`, `render/streamline.rs`; with `fsr` always our own. Where Windows' GPU scheduling is off, which Streamline needs, this row says so, and the one above if there is no frame generation then |
 
-From 21caed229b35a832ba2857a8ca42e743a60e5a42 Mon Sep 17 00:00:00 2001
+From de86731a91223a3f0f7623be4257f575709dbbc1 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 14:37:45 +0100
-Subject: [PATCH 169/180] MVFG keeps the shadow under the car dark when the
+Subject: [PATCH 169/182] MVFG keeps the shadow under the car dark when the
  camera looks back
 
 The road goes away under the car's nose there. Where the newer frame has the
@@ -207468,10 +207468,10 @@ index c391fb82a8af06dded168cdceef6748d4696b2f2..8b1b37fdff2cebb97841ddb65fd0cbd3
  fn what_it_keeps_of_the_inputs_has_as_many_parts_as_they() {
      let Some(gpu) = Gpu::get() else { return };
 
-From 5d517ed3c5461f894bb2cfe8793b9bad0e75946f Mon Sep 17 00:00:00 2001
+From b576e2413f6498aa8e9060dd7b75410a222a0a15 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 14:37:45 +0100
-Subject: [PATCH 170/180] Linux: panes of glass do not sparkle on RX 7000 and
+Subject: [PATCH 170/182] Linux: panes of glass do not sparkle on RX 7000 and
  newer cards
 
 Six programs of glass leave at the kill since the sixth version of AMD's pack,
@@ -207751,10 +207751,10 @@ index 0d872c942fa4bdc983c0decd7e8391d76a9c9bc8..70a7e38bfa5a0b8fdeb34e4c667200ff
  * `3e28ebd6128bd351` says of its places that they differ between lanes, on RX 6000 cards.
  
 
-From 320c9166900ec4c95ba7d72c5845f1bc36f21d4d Mon Sep 17 00:00:00 2001
+From 817967c937c72149df8d8ad6aa667ff57d8e9932 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 14:55:30 +0100
-Subject: [PATCH 171/180] Intel: the lamps light the whole screen, not its left
+Subject: [PATCH 171/182] Intel: the lamps light the whole screen, not its left
  quarter
 
 The game writes each lamp into its clusters with an atomic of a buffer it
@@ -208062,10 +208062,10 @@ index efb81a62cba449ba7b04ba8c2323e1b62bdc1246..b0a89d9c1b8616adb960a8f235fd8328
          match c.part(fourcc) {
              Some(part) => signature(part.data),
 
-From fd46d446e100fcbf2393e704a39ee6d6de3062c5 Mon Sep 17 00:00:00 2001
+From 9963dc81f73b0215c6a130d9b05aa263deb16b2a Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 14:56:23 +0100
-Subject: [PATCH 172/180] F1: finer hair with DLSS can be turned off, at once
+Subject: [PATCH 172/182] F1: finer hair with DLSS can be turned off, at once
 
 Asked for by a player who liked it better before 3.2.0. On by default.
 SUSPECT_NATIVE_PC_RENDER_HAIR=0 at the start does the same.
@@ -208392,10 +208392,10 @@ index 1cd12cd5da47b8ff3b30d9f5031082434018f863..5ec24f801f922e939fcbf7ec90aa4077
  | `SUSPECT_NATIVE_PC_RENDER_TIMES=1`, `=2`, `=0` | the card's clock for all frames, or for none (else a few of every 3,600) |
  | `SUSPECT_NATIVE_PC_RENDER_TIMES_NAMED=<n>` | how many kinds of work it names (36, and 14 kinds of draws) |
 
-From 35da5c1de143edcd301392223f5f12423e02b8ed Mon Sep 17 00:00:00 2001
+From 6a986da79a3c560ace4cb6e7e89846101d98062a Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 11:41:40 -0800
-Subject: [PATCH 173/180] Merge pull request 1378: a mirror in view no longer
+Subject: [PATCH 173/182] Merge pull request 1378: a mirror in view no longer
  has the guide of light under skin made anew twice a frame
 
 From Darner's 0b5cf487af1bfc6aaff2b49a5ff05888db91a1d8, with our names.
@@ -208690,10 +208690,10 @@ index 5ec24f801f922e939fcbf7ec90aa4077391279e3..91c55e4b654c23ee0e1351efce61546b
    (`rr::raw`): the three that begin rays take their two random numbers from a hash of the pixel and the frame in place of a table of 128 by 128 that repeats
    (`darner-shader`, `emit/lower/raw_rays.rs`), and the one that leaves rays out for the budget keeps all of them. The one that says which points take the light probes in place of a ray (`f0c91b4d2578f5bf`)
 
-From 9c464eebb21222c7b0a0d35235adae4076375e08 Mon Sep 17 00:00:00 2001
+From acd084cd53326448af9853f8c9f9992e61310f86 Mon Sep 17 00:00:00 2001
 From: Me <me@noreply.git.gtahub.st>
 Date: Tue, 29 Dec 2026 13:46:50 -0500
-Subject: [PATCH 174/180] Streamed memory: what came back last goes last, and
+Subject: [PATCH 174/182] Streamed memory: what came back last goes last, and
  its queue no longer grows
 
 A page that came back, was used again and came back once more kept its first
@@ -208845,10 +208845,10 @@ index ab6ebe4c4c35b8f42a5568cf26bbd1cc01b95898..808c4950892cb085056dd53f542e7efa
  - The renderer hears of memory that goes back **before** anybody else can get it (`render::memory_goes`).
  - A place a read is still going to rests until the read has landed (`reads::into`).
 
-From 58daaf981085a54bfd329d3863f75b4861d58bf4 Mon Sep 17 00:00:00 2001
+From 9f58ac23ee191a4e944f6c990de80125c121c468 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 16:32:42 -0800
-Subject: [PATCH 175/180] Without rays: a frame whose probes are not answered
+Subject: [PATCH 175/182] Without rays: a frame whose probes are not answered
  in time does not lose the engine's light
 
 The light was put over the picture in every frame that had no answered rays when its light was resolved. The lists of
@@ -208965,10 +208965,10 @@ index 91c55e4b654c23ee0e1351efce61546b150e5c25..73b241d02ac6fb6626b1de363ab9b6c1
  The settings count from the next frame on; their variables are `SUSPECT_NATIVE_AMBIENT`, `SUSPECT_NATIVE_PROBE_NEUTRAL`, `SUSPECT_NATIVE_AMBIENT_AIR`, `SUSPECT_NATIVE_AMBIENT_SPECULAR` and
  `SUSPECT_NATIVE_MIRROR_AMBIENT`, with any number. Water keeps the sky it reflects. The log says once for each program
 
-From 45a84fa796b0e5b2080a07c4e59b695046e29edd Mon Sep 17 00:00:00 2001
+From fe0b7fa4a16ea1a19680e2873a7608b9e2bd52b7 Mon Sep 17 00:00:00 2001
 From: trustno1-coder <361337194+trustno1-coder@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 10:20:15 -0800
-Subject: [PATCH 176/180] A mod that changed the game's controller code first
+Subject: [PATCH 176/182] A mod that changed the game's controller code first
  no longer keeps the game from starting
 
 Mods with a thread of their own sometimes reach the update of a pad before we
@@ -209105,10 +209105,10 @@ index aecfcae195a8958dc60f6ec0718d76e199399195..ae81f82099798d3a01f87ecc643cc23c
  pub use relocate::{MoveError, Moved, function_ends, move_data};
  pub use replay::{MAX_ADDED, detour_found, replay_bytes, replay_dirty, replay_for, replay_install, replayed};
 
-From f637e882420b38cf9ad20c64412f7f761dd9d845 Mon Sep 17 00:00:00 2001
+From 9a58a3d17d05c976c99b88e4c07c45bae3adb8ab Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 15:14:15 +0100
-Subject: [PATCH 177/180] Credits: what this beta took from others
+Subject: [PATCH 177/182] Credits: what this beta took from others
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -209129,10 +209129,10 @@ index 2f0a68b8ead6b7b1f54cff200b242155030e88b4..12eb6ebc0f3ef6e52e9ffe639f3d477b
    `native/crates/suspect-pc/src/render/renewed.rs` `FAR_LEAVES`): the test is CarpetHead's for the near shadows (Darner, `4bb0cb9e`); that these four lack it is from
    Leila (`leaf_shadows`, commit `c94ac03`), whose shaders are not in its repository and were not read. Both GPL-3.0-or-later.
 
-From c5712302ae8821355e73658d6d85d7ab6771ca65 Mon Sep 17 00:00:00 2001
+From 1e6b1b6a77016b50da01e2f2255816d286a59c70 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 17:19:44 +0100
-Subject: [PATCH 178/180] Our own programs count in the title's buffers by
+Subject: [PATCH 178/182] Our own programs count in the title's buffers by
  their format on Intel's cards
 
 An Arc B580 loses what a raw atomic adds past the first quarter of a buffer with
@@ -209946,10 +209946,10 @@ index 0000000000000000000000000000000000000000..4933da56b64fbbf36d108869a00256d5
 +
 +#endif
 
-From c17daf1d6200a79e6d1889a9822712bfcfd3d122 Mon Sep 17 00:00:00 2001
+From 9bfb071dae56d2ed61c1f2455df7aba200011674 Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 17:22:30 +0100
-Subject: [PATCH 179/180] native: the bytes a raw view shows begin where the
+Subject: [PATCH 179/182] native: the bytes a raw view shows begin where the
  view does
 
 Such a view is bound from the multiple of 16 below it, and the program adds the
@@ -210050,10 +210050,10 @@ index c706d4c22e5dcb5db1e4271831dd2be66ccd73ef..5cf41e6b496455b0f43de747ea08b42d
  
      /// The texture a slot's view really shows, for people. (A slot of the ring does not say.)
 
-From 39c8712a2a5dc3aae034cd03d7afa27bb59e6272 Mon Sep 17 00:00:00 2001
+From 0aeb0aa9eb4e84ad23c987489ed3c06eef261e7f Mon Sep 17 00:00:00 2001
 From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 17:44:35 +0100
-Subject: [PATCH 180/180] The notice says 3.2.1 and the day of its last change
+Subject: [PATCH 180/182] The notice says 3.2.1 and the day of its last change
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -210069,6 +210069,98 @@ index af258c4e26118c49ba9d1b37efc4632f0699c3ba..d302bea7ee79ca270b86485ddfcaea45
  
 -> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.2.0, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.28.01` as changed by the Suspect project from 2026-12-26 to 2026-12-29. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; the names of its switches, `SUSPECT_NATIVE_` and the rest where Darner's are `DARNER_*`, and of its crates, libraries, files and folders, `suspect` and the rest where Darner's are `darner` (what is below names them as Darner does); a start without its own window, for Suspect's launcher (`SUSPECT_NATIVE_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `SUSPECT_NATIVE_HOME` names; no question to Darner's site about new versions; the vibration of Xbox pads as Darner put it right in v2026.12.26.01 (`native/vibration.patch` in Suspect's repository); mods see their host as `darner.exe`, as they did; nothing is read from or written to the folder of a Darner of the player's own (`%LOCALAPPDATA%\darner`). Added in 3.1.0, from what Darner did after `v2026.12.25.01`, by its authors (trustno1-coder, HungrySharkNet, Zenka, ntsthay): corrections and improvements of the picture, of its pacing, of the memory of the graphics card, of the recording of its commands, of loading, of the log and of running under Wine; and by the Suspect project: a run for a benchmark's module, which is told what the picture is made with, one preload worker when one is asked for, and what F1 says where NVIDIA's profile cannot be changed and of a second start. From 3.2.0 on it stands on Darner as of 2026-12-28 (commit `738fa445`), with what is named above on top. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, with what the Suspect project brought from elsewhere added to it, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
 +> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.2.1, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.28.01` as changed by the Suspect project from 2026-12-26 to 2026-12-30. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; the names of its switches, `SUSPECT_NATIVE_` and the rest where Darner's are `DARNER_*`, and of its crates, libraries, files and folders, `suspect` and the rest where Darner's are `darner` (what is below names them as Darner does); a start without its own window, for Suspect's launcher (`SUSPECT_NATIVE_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `SUSPECT_NATIVE_HOME` names; no question to Darner's site about new versions; the vibration of Xbox pads as Darner put it right in v2026.12.26.01 (`native/vibration.patch` in Suspect's repository); mods see their host as `darner.exe`, as they did; nothing is read from or written to the folder of a Darner of the player's own (`%LOCALAPPDATA%\darner`). Added in 3.1.0, from what Darner did after `v2026.12.25.01`, by its authors (trustno1-coder, HungrySharkNet, Zenka, ntsthay): corrections and improvements of the picture, of its pacing, of the memory of the graphics card, of the recording of its commands, of loading, of the log and of running under Wine; and by the Suspect project: a run for a benchmark's module, which is told what the picture is made with, one preload worker when one is asked for, and what F1 says where NVIDIA's profile cannot be changed and of a second start. From 3.2.0 on it stands on Darner as of 2026-12-28 (commit `738fa445`), with what is named above on top. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, with what the Suspect project brought from elsewhere added to it, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
+ 
+ Darner is free software under the **GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). This notice records upstream projects, authorship, and license terms for code and other material used by Darner. Project and product names may also appear in source code and documentation when needed to identify a compatibility target, dependency, protocol, or upstream project. Those names remain the property of their respective owners. Where the code and docs say "the original base", "an earlier fork" or "an earlier project", this file names the project they mean.
+ 
+
+From 43e29d34972b2346edc21df73044377fbbad265b Mon Sep 17 00:00:00 2001
+From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:56:38 +0100
+Subject: [PATCH 181/182] Radeons begin as in 3.2.0 again
+
+3.2.1 stops at its start on RX 6000 and RX 7000 cards under Windows: AMD's driver no longer answers. Two things that Xiaohu Native has for the RX 9000 alone were on for every card. No Radeon has them now: 4 GiB of addresses without memory for what nobody bound, where a Radeon has 1 MiB of noughts again (as in Victory Bogdy and Hustler-AMD, which are made for Radeons), and ray structures that are built of nothing where their input goes past its piece of memory. NVIDIA and Intel cards go as in 3.2.1. RX 9000 cards go back too: Xiaohu's programs check their places first there, and ours do not.
+
+No record of such a stop names the cause, and nobody has tried this on such a card yet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ native/crates/suspect-pc/src/render/recorder.rs       | 7 ++++++-
+ native/crates/suspect-pc/src/render/recorder_tests.rs | 8 ++++++++
+ native/crates/suspect-pc/src/render/structures.rs     | 4 ++--
+ 3 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/native/crates/suspect-pc/src/render/recorder.rs b/native/crates/suspect-pc/src/render/recorder.rs
+index 1ac1c3070e4d1f6f26b0daa56f5f52305efeb5e0..1c97f79e55c4d631e3ecdb6ccb3d80cb9aea850d 100644
+--- a/native/crates/suspect-pc/src/render/recorder.rs
++++ b/native/crates/suspect-pc/src/render/recorder.rs
+@@ -2673,8 +2673,13 @@ fn why<T>(r: &Renderer, why: &str) -> Option<T> {
+ /// What stands for constants and raw bytes nobody bound: addresses for all that 32 bits reach, and no memory, as in the windows ([`super::space`]) where
+ /// nothing lies. What is read there is nought, and what is written is lost. A view by an address alone has no end for the card, and the converter takes an
+ /// offset out of all bounds for one just below 2 GiB: behind a buffer of [`NOTHING`] that was somebody else's memory, or none at all, and the card was
+-/// lost. (From Xiaohu Native 4.1.2 by larpxiaohu, GPL-3.0-or-later, who has it on RX 9000 alone.)
++/// lost. (From Xiaohu Native 4.1.2 by larpxiaohu, GPL-3.0-or-later, who has it on RX 9000 alone and with checks in the programs that ours lack.)
++/// A Radeon has real noughts, as in 3.2.0: RX 6000 and 7000 cards stopped as 3.2.1 began, which had this on every card.
+ fn nothing(device: &ID3D12Device) -> Result<Mapped, String> {
++    if card::radeon().is_some() {
++        tracing::info!("PC renderer: what nobody bound has {} KiB of noughts on this Radeon", NOTHING >> 10);
++        return Mapped::new(device, NOTHING);
++    }
+     let desc = super::space::buffer_desc(REACH, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
+     let mut made: Option<ID3D12Resource> = None;
+     // SAFETY: a plain creation.
+diff --git a/native/crates/suspect-pc/src/render/recorder_tests.rs b/native/crates/suspect-pc/src/render/recorder_tests.rs
+index c0b157dab56a0b2f543c0a29b4529c20931c681e..830463314c937af00fbb177a1c720b24b2fcb0bf 100644
+--- a/native/crates/suspect-pc/src/render/recorder_tests.rs
++++ b/native/crates/suspect-pc/src/render/recorder_tests.rs
+@@ -1948,5 +1948,13 @@ fn what_nobody_bound_is_nought_wherever_a_program_looks() {
+     for at in [0, 0x0fff_fffc, 0x7fff_ffc0, 0xffff_fff0] {
+         assert_eq!(gpu.read_buffer(&nothing.resource, at, 16), [0; 16], "{at:#x}");
+     }
++    // Radeons have memory there, as in 3.2.0.
++    use crate::render::card::{Radeon, TEST_RADEON};
++    for kind in [Radeon::Rdna2, Radeon::Rdna3, Radeon::Later] {
++        TEST_RADEON.set(Some(kind));
++        let nothing = super::nothing(&gpu.device).expect("a buffer");
++        assert_eq!((nothing.bytes, nothing.cpu != 0), (NOTHING, true), "{kind:?}");
++    }
++    TEST_RADEON.set(None);
+     assert_eq!(gpu.complaints(), Vec::<String>::new());
+ }
+diff --git a/native/crates/suspect-pc/src/render/structures.rs b/native/crates/suspect-pc/src/render/structures.rs
+index 2d500ca3be882fef3da3a3dcf0491dd91728948c..a69ff4dfa29dd85ba68eabcddf2bc74906295450 100644
+--- a/native/crates/suspect-pc/src/render/structures.rs
++++ b/native/crates/suspect-pc/src/render/structures.rs
+@@ -263,8 +263,8 @@ impl Recorder {
+             self.reach("a ray structure's input", address, len);
+         }
+         // (Bytes in two pieces of the title's memory cannot be shown, and the first piece may be there already: the builder would read on behind its end. From
+-        // Xiaohu Native 4.1.2, GPL-3.0-or-later.)
+-        if address != 0 && len - unread > space.room(address) {
++        // Xiaohu Native 4.1.2, GPL-3.0-or-later, who has it on RX 9000 alone: Radeons go as in 3.2.0.)
++        if address != 0 && card::radeon().is_none() && len - unread > space.room(address) {
+             self.shared().why_of("a ray structure's input goes past what the card is shown", || format!("{len} bytes at {address:#x}, {} there", space.room(address)));
+             return 0;
+         }
+
+From 91b82d48264f5c7dbb5944f3735e4b6a498f4e87 Mon Sep 17 00:00:00 2001
+From: DKSuspect <339978665+DKSus17@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:56:39 +0100
+Subject: [PATCH 182/182] The notice says 3.2.2
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ NOTICE.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/NOTICE.md b/NOTICE.md
+index d302bea7ee79ca270b86485ddfcaea452691de52..bcf77e554dfd0a8c2b04071aaee90d0d0d35c4b5 100644
+--- a/NOTICE.md
++++ b/NOTICE.md
+@@ -1,6 +1,6 @@
+ # Notices and credits
+ 
+-> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.2.1, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.28.01` as changed by the Suspect project from 2026-12-26 to 2026-12-30. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; the names of its switches, `SUSPECT_NATIVE_` and the rest where Darner's are `DARNER_*`, and of its crates, libraries, files and folders, `suspect` and the rest where Darner's are `darner` (what is below names them as Darner does); a start without its own window, for Suspect's launcher (`SUSPECT_NATIVE_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `SUSPECT_NATIVE_HOME` names; no question to Darner's site about new versions; the vibration of Xbox pads as Darner put it right in v2026.12.26.01 (`native/vibration.patch` in Suspect's repository); mods see their host as `darner.exe`, as they did; nothing is read from or written to the folder of a Darner of the player's own (`%LOCALAPPDATA%\darner`). Added in 3.1.0, from what Darner did after `v2026.12.25.01`, by its authors (trustno1-coder, HungrySharkNet, Zenka, ntsthay): corrections and improvements of the picture, of its pacing, of the memory of the graphics card, of the recording of its commands, of loading, of the log and of running under Wine; and by the Suspect project: a run for a benchmark's module, which is told what the picture is made with, one preload worker when one is asked for, and what F1 says where NVIDIA's profile cannot be changed and of a second start. From 3.2.0 on it stands on Darner as of 2026-12-28 (commit `738fa445`), with what is named above on top. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, with what the Suspect project brought from elsewhere added to it, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
++> **This is a modified version of Darner.** "SUSPECT NATIVE" 3.2.2, the program `suspect-native.exe` of Suspect, is Darner `v2026.12.28.01` as changed by the Suspect project from 2026-12-26 to 2026-12-30. Changed: the names the program, its windows, its logs, its messages and its menu texts show ("SUSPECT NATIVE" and "Suspect" where Darner's stood), the look of its windows and menus, its icon, version resource and version number; the names of its switches, `SUSPECT_NATIVE_` and the rest where Darner's are `DARNER_*`, and of its crates, libraries, files and folders, `suspect` and the rest where Darner's are `darner` (what is below names them as Darner does); a start without its own window, for Suspect's launcher (`SUSPECT_NATIVE_PRELOAD_WINDOW=0`); its list of folders and its achievements kept under the folder `SUSPECT_NATIVE_HOME` names; no question to Darner's site about new versions; the vibration of Xbox pads as Darner put it right in v2026.12.26.01 (`native/vibration.patch` in Suspect's repository); mods see their host as `darner.exe`, as they did; nothing is read from or written to the folder of a Darner of the player's own (`%LOCALAPPDATA%\darner`). Added in 3.1.0, from what Darner did after `v2026.12.25.01`, by its authors (trustno1-coder, HungrySharkNet, Zenka, ntsthay): corrections and improvements of the picture, of its pacing, of the memory of the graphics card, of the recording of its commands, of loading, of the log and of running under Wine; and by the Suspect project: a run for a benchmark's module, which is told what the picture is made with, one preload worker when one is asked for, and what F1 says where NVIDIA's profile cannot be changed and of a second start. From 3.2.0 on it stands on Darner as of 2026-12-28 (commit `738fa445`), with what is named above on top. It is not Darner: Darner's authors did not make it, do not endorse it and do not answer for it. Everything below is Darner's own notice, with what the Suspect project brought from elsewhere added to it, and holds for this version too. The licence stays the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).
  
  Darner is free software under the **GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). This notice records upstream projects, authorship, and license terms for code and other material used by Darner. Project and product names may also appear in source code and documentation when needed to identify a compatibility target, dependency, protocol, or upstream project. Those names remain the property of their respective owners. Where the code and docs say "the original base", "an earlier fork" or "an earlier project", this file names the project they mean.
  

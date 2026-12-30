@@ -6,7 +6,13 @@
 
 Since 3.0.0 the project is called Suspect. The entries of the versions up to 2.4.0 keep the names they were published with: VIctory Suspect, and its files and folders.
 
-[v3.2.1](#v321) · [v3.2.0](#v320) · [v3.1.1](#v311) · [v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+[v3.2.2](#v322) · [v3.2.1](#v321) · [v3.2.0](#v320) · [v3.1.1](#v311) · [v3.1.0](#v310) · [v3.0.1](#v301) · [v3.0.0](#v300) · [v2.4.0](#v240) · [v2.3.0](#v230) · [v2.2.1](#v221) · [v2.2.0](#v220) · [v2.1.0](#v210) · [v2.0.1](#v201) · [v2.0.0](#v200) · [v1.2.0](#v120) / [v1.1.0](#v110) · [v1.0.1](#v101) · [v1.0.0](#v100) · [Development history](#development-history)
+
+## v3.2.2
+
+The launcher and Suspect Native. Suspect Classic stays at 3.2.1, the same file.
+
+- **Radeon, on Windows** — Suspect Native 3.2.1 could close as it started, with AMD's driver timeout warning. The change that we think causes it is undone on Radeon cards. Not tried on one.
 
 ## v3.2.1
 
