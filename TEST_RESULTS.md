@@ -1,7 +1,23 @@
-**Windows v3.2.2** · [Setup](docs/v3.2.2/release/README.txt) · [Changes](docs/v3.2.2/release/notes.md) · [Español](docs/v3.2.2/release/notas.md)
+**Windows v3.3.0** · [Setup](docs/v3.3.0/release/README.txt) · [Changes](docs/v3.3.0/release/notes.md) · [Español](docs/v3.3.0/release/notas.md)
+
+## v3.3.0
+
+Suspect Classic is the same file as in 3.2.1, and its results are below. One PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB, with a 16:9 screen. The frame rates are of this PC only.
+
+| What | Result |
+| --- | --- |
+| Suspect Native: first start on an installation of 3.2.2, with its shaders already made | 401 of 114,401 made again, in 4 minutes. The next start made none |
+| Suspect Native: **Prepare shaders now** | The command the launcher uses ends well, and no game opens. Not tried with the button |
+| Suspect Native: frame rate against 3.2.2 | 34.5 FPS against 34.0 on average, 1% low of 23.2 against 19.8, and 3 frames of more than 50 ms against 19 over all runs. City route of VIrage 1.1.2, Series S at 1080p with DLSS Quality, no frame generation, no Resizable BAR, three runs of each in turns. One more run of 3.3.0 does not count: it made a shader in the middle of the test |
+| Suspect Native: VIrage 1.1.2 | The Series S quick test, run by the launcher's code, ends and is valid: 34.7 FPS, one run. Not started from the window |
+| The corrections of the picture, seen in the game | Seen: the shadows beside a spotlight, the thin cables, and the FPS panel without frame generation. The others have automatic tests only |
+| Launcher: the page of the keys, from its window | Not tried from the window. Its automatic tests pass |
+| Automatic tests of the launcher | 659 pass, 0 fail, 17 not run |
+| Automatic tests of Suspect Native | Its main part: 1597 pass, 0 fail, 75 not run |
+| Radeon, Intel, RTX 40 and 50 | Not tried: we have none of them |
+| Linux | Not tried in the game or on Linux. The part of the launcher for Linux alone was only read and is not built yet. Its other automatic tests, on Windows: 293 pass, 0 fail, 2 not run |
 
 ## v3.2.2
-
 Suspect Classic is the same file as in 3.2.1, and its results are below. One PC: Windows 11, a Ryzen 5 5600X and an RTX 3070 with 8 GB.
 
 | What | Result |

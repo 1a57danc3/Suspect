@@ -121,8 +121,7 @@ fn output(console: &str) -> &'static str {
 /// The level PortWatch asks of the ray-traced shadows, the sun's and the lamps'. Of the other runs it is the engine's own.
 fn traced_shadows(preset: &str) -> Option<&'static str> {
     match preset {
-        "portwatch-series-x" => Some("ultra"),
-        "portwatch-series-s" => Some("low"),
+        "portwatch-series-x" | "portwatch-series-s" => Some("low"),
         _ => None,
     }
 }
@@ -155,10 +154,6 @@ fn classic_start(home: &Home, cfg: &Config, pc: &Pc, request: &Request) -> Resul
     }
     for (name, folder) in [("SUSPECT_SCREENSHOTS", "screenshots"), ("SUSPECT_BUG_REPORTS", "reports")] {
         env.insert(name.into(), own.join(folder).display().to_string());
-    }
-    if traced_shadows(request.preset) == Some("ultra") {
-        // Without this it holds the sun's at Low: above it hair can glow in sunlight.
-        env.insert("SUSPECT_RT_SUN_ABOVE_LOW".into(), "1".into());
     }
     if let Some(card) = pc.card.as_ref().filter(|_| pc.others.iter().any(|o| o.vendor == crate::gpu::NVIDIA)) {
         env.insert("SUSPECT_ADAPTER".into(), card.name.clone());
@@ -239,7 +234,7 @@ fn native_start(home: &Home, cfg: &Config, pc: &Pc, request: &Request) -> Result
     }
     start.console = request.console;
     start.args = vec!["run".into(), Path::new(&cfg.game_dir).join(GAME_EXE).display().to_string(), "--console".into(), request.console.into()];
-    let dlss = start.env.contains_key("SUSPECT_NATIVE_DLSS_PATH") && pc.card.as_ref().is_some_and(|c| c.arch.rtx());
+    let dlss = start.env.contains_key("SUSPECT_NATIVE_DLSS_PATH") && pc.card_for(true).is_some_and(|c| c.arch.rtx());
     let chosen = std::fs::read_to_string(native::saves(home).saves.with_file_name("settings.ini")).unwrap_or_default();
     let fsr = chosen.lines().filter_map(|line| line.split_once('=')).any(|(key, value)| key.trim() == "upscaler" && value.trim() == "fsr");
     start.config = own.join("data").join(engine::TITLE).join("settings.ini");
@@ -270,7 +265,7 @@ fn native_settings(request: &Request, upscaler: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gpu::{features, Arch, Card, NVIDIA};
+    use crate::gpu::{features, Arch, Card, AMD, NVIDIA};
     use crate::home::scratch::Scratch;
     use std::process::{Child, Command, Stdio};
 
@@ -280,7 +275,7 @@ mod tests {
 
     fn pc() -> Pc {
         let card = Card { name: "NVIDIA GeForce".into(), vendor: NVIDIA, arch: Arch::Ampere, vram_mb: 8018, feature_level_12: true, mesh_shaders: true, binding_tier: 3, tiled_tier: 2, sm: 0x66, enhanced_barriers: Some(true), ray_tracing: 11, ..Card::default() };
-        Pc { features: features(Some(&card), Some(true)), card: Some(card), hags: Some(true), ram_mb: 16_384, height: 1080, ..Pc::default() }
+        Pc { features: features(Some(&card), Some(true)), native_card: Some(card.clone()), card: Some(card), hags: Some(true), ram_mb: 16_384, height: 1080, ..Pc::default() }
     }
 
     /// Both engines installed, with NVIDIA's files, and a player who changed things in each.
@@ -346,16 +341,19 @@ mod tests {
                 assert!(!start.env.contains_key(name), "{name}");
             }
         }
+        // A Radeon that draws beside this card has no DLSS.
+        let radeon = Pc { native_card: Some(Card { vendor: AMD, arch: Arch::Unknown, ..pc().card.unwrap() }), ..pc() };
+        assert!(native_start(&s.0, &cfg, &radeon, &request(native::NATIVE, "series-s")).unwrap().config_text.unwrap().contains("upscaler = fsr\n"));
         // The player's own upscaler draws the same size, so it is the one that is measured.
         home::write_atomic(&native::saves(&s.0).saves.with_file_name("settings.ini"), b"[picture]\nupscaler = fsr\n").unwrap();
         assert!(native_start(&s.0, &cfg, &pc(), &request(native::NATIVE, "series-s")).unwrap().config_text.unwrap().contains("upscaler = fsr\n"));
     }
 
-    /// PortWatch's boards: both kinds of ray-traced shadows at Ultra on Series X and at Low on Series S, and the port's figures in sight.
+    /// PortWatch's boards: both kinds of ray-traced shadows at Low, and the port's figures in sight.
     #[test]
     fn portwatch_gets_its_shadows_and_the_other_runs_do_not() {
         let (s, cfg) = ready("virage-portwatch");
-        for (console, preset, level) in [("series-x", "portwatch-series-x", "ultra"), ("series-s", "portwatch-series-s", "low"), ("series-x", "custom", "")] {
+        for (console, preset, level) in [("series-x", "portwatch-series-x", "low"), ("series-s", "portwatch-series-s", "low"), ("series-x", "custom", "")] {
             let classic = classic_start(&s.0, &cfg, &pc(), &Request { preset, ..request(native::CLASSIC, console) }).unwrap();
             let native = native_start(&s.0, &cfg, &pc(), &Request { preset, ..request(native::NATIVE, console) }).unwrap();
             let (doc, ini) = (settings::parse(classic.config_text.as_ref().unwrap()), native.config_text.unwrap());
@@ -366,7 +364,7 @@ mod tests {
             }
             assert_eq!(settings::find("suspect.monitor").unwrap().read(&doc) == "compact", !level.is_empty());
             assert_eq!(native.env.contains_key("SUSPECT_NATIVE_PERF_OVERLAY"), !level.is_empty());
-            assert_eq!(classic.env.contains_key("SUSPECT_RT_SUN_ABOVE_LOW"), level == "ultra");
+            assert!(!classic.env.contains_key("SUSPECT_RT_SUN_ABOVE_LOW"));
         }
     }
 

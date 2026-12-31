@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! All the data here is synthetic, in the shape of VIrage 1.0.1's `run.v1` documents; VIrage's own tool is stood in
+//! All the data here is synthetic, in the shape of VIrage 1.1.2's `run.v1` documents; VIrage's own tool is stood in
 //! for by [`Fake`]. `with_viragesown_tool` runs the real one over documents VIrage's writer made (see its note).
 
 use super::*;
@@ -142,6 +142,25 @@ fn a_bad_zip_or_module_and_a_path_out_of_the_folder_are_refused() {
     assert!(!s.0.root.join("out.txt").exists() && !s.0.root.parent().unwrap().join("out.txt").exists());
     let (zip, hash) = make("empty.zip", &[(&app, b"app")]);
     assert_eq!(unpack(&zip, &hash, &asi, &s.0.root.join("empty")).err().unwrap(), "virage:module_missing");
+}
+
+/// After a new VIrage the package of the one before goes, and a session that one flew is not held against the new one.
+#[test]
+fn an_earlier_version_leaves_no_package_and_its_cut_session_is_not_judged() {
+    let s = Scratch::new("virage-earlier");
+    let packages = root(&s.0).join("package");
+    for file in [packages.join("v1.0.0").join("virage-v1.0.0").join("mods").join("VIrage.asi"), package_dir(&s.0).join("package.zip"), sessions(&s.0).join("a").join("session.json")] {
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, "x").unwrap();
+    }
+    drop_earlier(&s.0);
+    assert!(!packages.join("v1.0.0").exists() && package_dir(&s.0).join("package.zip").is_file() && sessions(&s.0).join("a").join("session.json").is_file());
+    let (_, _, dir) = session(&s.0, "quick", &GOOD, good);
+    assert!(!of_another_version(&dir));
+    edit(&dir.join("bench-state.json"), |v| v["module_sha256"] = json!("e".repeat(64)));
+    assert!(of_another_version(&dir));
+    std::fs::remove_file(dir.join("bench-state.json")).unwrap();
+    assert!(!of_another_version(&dir), "cut before it was loaded");
 }
 
 #[test]

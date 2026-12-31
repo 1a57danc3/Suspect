@@ -19,12 +19,12 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 
-pub const URL: &str = "https://github.com/VIrage-bench/VIrage/releases/download/v1.0.1/virage-v1.0.1-headless-win-x64.zip";
-const NAME: &str = "virage-v1.0.1-headless-win-x64";
-const ZIP_SIZE: u64 = 3_714_086;
-const ZIP_SHA256: &str = "8c3bd87a42d93a3a68c2c02e982b9618bc62392d2370a5ee2dbffa8b111ffa42";
+pub const URL: &str = "https://github.com/VIrage-bench/VIrage/releases/download/v1.1.2/virage-v1.1.2-headless-win-x64.zip";
+const NAME: &str = "virage-v1.1.2-headless-win-x64";
+const ZIP_SIZE: u64 = 5_167_057;
+const ZIP_SHA256: &str = "ad61aef92d75afbdf7e4d49d50f48e9afc232d759b5cf028362a84e3d6b9a0d3";
 /// Of `mods\VIrage.asi`, the one module an engine loads for a run.
-pub const MODULE_SHA256: &str = "a700f103a076a08519fc223be22c4bb0448ca1d94f3864a35ebc179760f3a51d";
+pub const MODULE_SHA256: &str = "2580427766ef25a444a428f999bb4827416abc5f7e747dc63c3ab61119255116";
 const TRACK: &str = "tracks/virage-reference.toml";
 const QUICK: &str = "routes/city_60s.flight";
 
@@ -40,7 +40,7 @@ fn sessions(home: &Home) -> PathBuf {
     root(home).join("sessions")
 }
 fn package_dir(home: &Home) -> PathBuf {
-    root(home).join("package").join("v1.0.1")
+    root(home).join("package").join("v1.1.2")
 }
 fn current() -> Option<PathBuf> {
     CURRENT.lock().unwrap_or_else(|e| e.into_inner()).clone()
@@ -99,7 +99,7 @@ fn ensure(home: &Home, tell: &dyn Fn(u64, u64)) -> Result<Package, String> {
     if !update::sha256_file(&zip).is_ok_and(|h| h == ZIP_SHA256) {
         // One download at a time, also with the updates: they share their Cancel.
         let _operation = crate::UPDATE_ACTION.try_lock().map_err(|_| "busy")?;
-        let release = update::Release { version: "1.0.1".into(), tag: "v1.0.1".into(), url: URL.into(), size: ZIP_SIZE, sha256: ZIP_SHA256.into(), ..Default::default() };
+        let release = update::Release { version: "1.1.2".into(), tag: "v1.1.2".into(), url: URL.into(), size: ZIP_SIZE, sha256: ZIP_SHA256.into(), ..Default::default() };
         let done = AtomicU64::new(0);
         FETCHING.store(true, Ordering::SeqCst);
         // What says the progress stays on this thread; the download goes on another.
@@ -122,7 +122,19 @@ fn ensure(home: &Home, tell: &dyn Fn(u64, u64)) -> Result<Package, String> {
         std::fs::copy(&got, &part).and_then(|_| std::fs::rename(&part, &zip)).map_err(|e| e.to_string())?;
         let _ = std::fs::remove_file(got);
     }
-    unpack(&zip, ZIP_SHA256, MODULE_SHA256, &dir)
+    let package = unpack(&zip, ZIP_SHA256, MODULE_SHA256, &dir)?;
+    drop_earlier(home);
+    Ok(package)
+}
+
+/// The packages of the versions before go once this one is here: no run takes them again.
+fn drop_earlier(home: &Home) {
+    let own = package_dir(home);
+    for earlier in std::fs::read_dir(root(home).join("package")).into_iter().flatten().flatten().map(|e| e.path()) {
+        if earlier != own && storage::plain_dir(&earlier) {
+            let _ = std::fs::remove_dir_all(earlier);
+        }
+    }
 }
 
 /// Cancel: of the download here, and of the game's run through the engine's own.
@@ -724,6 +736,12 @@ fn view(dir: &Path, session: Session, state: &'static str) -> View {
     View { state, port: texts(&port["settings"]), unverified: port["info"]["unverified"].as_str().unwrap_or_default().into(), pass, session }
 }
 
+/// Whether the engine noted in `dir` that it was given the module of another version of VIrage, which is not this one's to judge. (Without its
+/// note nothing was flown.)
+fn of_another_version(dir: &Path) -> bool {
+    json(&dir.join("bench-state.json")).is_some_and(|state| state["module_sha256"].as_str().is_some_and(|h| h != MODULE_SHA256))
+}
+
 /// Newest first. A cut session is checked once, here, when its package is there.
 pub fn list(home: &Home) -> Vec<View> {
     let now = current();
@@ -737,7 +755,7 @@ pub fn list(home: &Home) -> Vec<View> {
             if now.as_ref() == Some(&dir) {
                 return Some(view(&dir, s, "running"));
             }
-            if !s.ended && s.check.is_none() {
+            if !s.ended && s.check.is_none() && !of_another_version(&dir) {
                 let package = package_at(&package_dir(home));
                 if update::sha256_file(&package.module).is_ok_and(|h| h == MODULE_SHA256) {
                     s.check = Some(check(&dir, &s, &package));
