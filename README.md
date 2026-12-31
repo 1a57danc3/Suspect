@@ -17,7 +17,7 @@ Windows x64 &nbsp; · &nbsp; NVIDIA graphics &nbsp; · &nbsp; AMD and Intel: Sus
 
 <p align="center">
   <a href="https://fluxer.gg/yH120KAu"><img src="docs/buttons/fluxer.svg" alt="Fluxer"></a>
-  <a href="https://ko-fi.com/dksuspect"><img src="docs/buttons/ko-fi.svg" alt="Support Suspect on Ko-fi"></a><br>
+  <a href="https://buymeacoffee.com/dksuspect"><img src="docs/buttons/coffee.svg" alt="Support Suspect on Buy Me a Coffee"></a><br>
   <a href="https://x.com/DKSuspect"><img src="docs/buttons/x.svg" alt="X · @DKSuspect"></a>
   <a href="https://www.tiktok.com/@dksuspect"><img src="docs/buttons/tiktok.svg" alt="TikTok · @dksuspect"></a>
 </p>
@@ -345,7 +345,7 @@ In v1.2.0, **SUSPECT recorded the highest real frame rate**, 2.43% ahead of VODK
 | Report a problem | [Crash or bug](https://github.com/DKSus17/Suspect/issues/new?template=01-bug-report.yml) · [Performance issue](https://github.com/DKSus17/Suspect/issues/new?template=03-performance.yml) |
 | Share your results | [Submit a benchmark](https://github.com/DKSus17/Suspect/issues/new?template=04-benchmark.yml) · [Compare test sessions](TEST_RESULTS.md) |
 | Improve the project | [Suggest a feature](https://github.com/DKSus17/Suspect/issues/new?template=02-feature-request.yml) · [Contribution guide](CONTRIBUTING.md) |
-| Support development | [Leave a tip on Ko-fi](https://ko-fi.com/dksuspect) |
+| Support development | [Leave a tip on Buy Me a Coffee](https://buymeacoffee.com/dksuspect) |
 | Disclose a vulnerability | [Private security report](https://github.com/DKSus17/Suspect/security/advisories/new) · [Security policy](SECURITY.md) |
 
 ### Project checks
